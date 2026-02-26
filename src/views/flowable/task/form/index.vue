@@ -46,7 +46,7 @@
       <el-table-column label="表单名称" align="center" prop="formName" />
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
+        <template #default="scope">
           <el-button
             size="mini"
             type="text"
@@ -137,209 +137,218 @@
   </div>
 </template>
 
-<script>
+<script setup name="Form">
+import { ref, reactive, toRefs, getCurrentInstance, onMounted, nextTick } from "vue";
+import { useRouter, useRoute } from 'vue-router';
 import { listForm, getForm, delForm, addForm, updateForm, exportForm } from "@/api/flowable/form";
 import Editor from '@/components/Editor';
-export default {
-  name: "Form",
-  components: {
-    Editor
-  },
-  data() {
-    return {
-      // 遮罩层
-      loading: true,
-      dialogVisible: false,
-      designerConfig: {
-        exportCodeButton: false,  //是否显示导出代码按钮
-      },
-      // 选中数组
-      ids: [],
-      // 非单个禁用
-      single: true,
-      // 非多个禁用
-      multiple: true,
-      // 显示搜索条件
-      showSearch: true,
-      // 总条数
-      total: 0,
-      // 流程表单表格数据
-      formList: [],
-      // 弹出层标题
-      title: "",
-      formRenderOpen: false,
-      formTitle: "",
-      formOpen: false,
-      // 是否显示弹出层
-      open: false,
-      // 查询参数
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        formName: null,
-        formContent: null,
-      },
-      // 表单参数
-      form: {
-        formId: null,
-        formName: null,
-        formContent: null,
-        remark: null
-      },
-      // 表单校验
-      rules: {},
-      formData: {},
-    };
-  },
-  created() {
-    this.getList();
-  },
-  activated() {
-    const time = this.$route.query.t;
-    if (time != null) {
-      this.getList();
-    }
-  },
-  methods: {
-    /** 查询流程表单列表 */
-    getList() {
-      this.loading = true;
-      listForm(this.queryParams).then(response => {
-        this.formList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-      });
-    },
-    // 表单重置
-    reset() {
-      this.form = {
-        formId: null,
-        formName: null,
-        formContent: null,
-        createTime: null,
-        updateTime: null,
-        createBy: null,
-        updateBy: null,
-        remark: null
-      };
-      this.resetForm("form");
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
-    },
-    // 多选框选中数据
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.formId)
-      this.single = selection.length!==1
-      this.multiple = !selection.length
-    },
-    /** 表单配置信息 */
-    handleDetail(row) {
-      this.formRenderOpen = true;
-      this.formTitle = "表单详情";
-      this.$nextTick(() => {
-        // 回显数据
-        this.$refs.vFormRef.setFormJson(JSON.parse(row.formContent))
-        this.$nextTick(() => {
-          // 表单禁用
-          this.$refs.vFormRef.disableForm();
-        })
-      })
-    },
-    /** 新增按钮操作 */
-    handleAdd() {
-      // this.dialogVisible = true;
-      this.$router.push({ path: '/flowable/task/flowForm/index'})
-    },
-    // 保存表单数据
-    saveFormJson() {
-      let formJson = this.$refs.vfDesigner.getFormJson()
-      this.form.formContent = JSON.stringify(formJson);
-      this.formOpen = true;
-    },
-    // 取消按钮
-    cancel() {
-      this.formOpen = false;
-      this.reset();
-    },
-    handleClose(done) {
-      this.$confirm('确定要关闭吗？关闭未保存的修改都会丢失？', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }).then(() => {
-        done();
-      }).catch(() => {});
-    },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      // this.form = row;
-      // this.dialogVisible = true;
-      // this.$nextTick(() => {
-      //   // 加载表单json数据
-      //   this.$refs.vfDesigner.setFormJson(JSON.parse(row.formContent))
-      // })
-      this.$router.push({ path: '/flowable/task/flowForm/index', query: {formId: row.formId }})
 
-    },
-    /** 重置表单 */
-    resetFormData() {
-      this.$refs.vFormRef.resetForm();
-    },
-    /** 提交按钮 */
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.formId != null) {
-            updateForm(this.form).then(response => {
-             this.$modal.msgSuccess("修改成功");
-              this.formOpen = false;
-              this.getList();
-            });
-          } else {
-            addForm(this.form).then(response => {
-             this.$modal.msgSuccess("新增成功");
-              this.formOpen = false;
-              this.getList();
-            });
-          }
-          this.dialogVisible = false;
-        }
-      });
-    },
-    /** 提交按钮 */
-    submitFormData() {
-      this.$refs.vFormRef.getFormData().then(formData => {
-        // Form Validation OK
-        console.log(JSON.stringify(formData))
-      }).catch(error => {
-        // Form Validation failed
-        this.$modal.msgError(error)
-      })
-    },
-    /** 删除按钮操作 */
-    handleDelete(row) {
-      const formIds = row.formId || this.ids;
-      this.$confirm('是否确认删除表单编号为"' + formIds + '"的数据项?', "警告", {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        type: "warning"
-      }).then(function() {
-        return delForm(formIds);
-      }).then(() => {
-        this.getList();
-       this.$modal.msgSuccess("删除成功");
-      })
-    },
+const { proxy } = getCurrentInstance();
+const router = useRouter();
+const route = useRoute();
+
+const vfDesigner = ref(null);
+const vFormRef = ref(null);
+
+// 遮罩层
+const loading = ref(true);
+const dialogVisible = ref(false);
+
+const designerConfig = reactive({
+  exportCodeButton: false,  //是否显示导出代码按钮
+});
+
+// 选中数组
+const ids = ref([]);
+// 非单个禁用
+const single = ref(true);
+// 非多个禁用
+const multiple = ref(true);
+// 显示搜索条件
+const showSearch = ref(true);
+// 总条数
+const total = ref(0);
+// 流程表单表格数据
+const formListTable = ref([]);
+// 弹出层标题
+const title = ref("");
+const formRenderOpen = ref(false);
+const formTitle = ref("");
+const formOpen = ref(false);
+// 是否显示弹出层
+const open = ref(false);
+
+const data = reactive({
+  queryParams: {
+    pageNum: 1,
+    pageSize: 10,
+    formName: null,
+    formContent: null,
+  },
+  form: {
+    formId: null,
+    formName: null,
+    formContent: null,
+    remark: null
+  },
+  rules: {},
+  formData: {},
+});
+
+const { queryParams, form, rules, formData } = toRefs(data);
+
+onMounted(() => {
+  getList();
+});
+
+import { watch } from 'vue';
+watch(() => route.query.t, (newVal) => {
+  if (newVal != null) {
+    getList();
   }
-};
+});
+
+/** 查询流程表单列表 */
+function getList() {
+  loading.value = true;
+  listForm(queryParams.value).then(response => {
+    formListTable.value = response.rows;
+    total.value = response.total;
+    loading.value = false;
+  });
+}
+
+// 表单重置
+function reset() {
+  form.value = {
+    formId: null,
+    formName: null,
+    formContent: null,
+    createTime: null,
+    updateTime: null,
+    createBy: null,
+    updateBy: null,
+    remark: null
+  };
+  proxy.resetForm("form");
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.value.pageNum = 1;
+  getList();
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  proxy.resetForm("queryForm");
+  handleQuery();
+}
+
+// 多选框选中数据
+function handleSelectionChange(selection) {
+  ids.value = selection.map(item => item.formId)
+  single.value = selection.length !== 1
+  multiple.value = !selection.length
+}
+
+/** 表单配置信息 */
+function handleDetail(row) {
+  formRenderOpen.value = true;
+  formTitle.value = "表单详情";
+  nextTick(() => {
+    // 回显数据
+    if (vFormRef.value) {
+      vFormRef.value.setFormJson(JSON.parse(row.formContent));
+      nextTick(() => {
+        // 表单禁用
+        vFormRef.value.disableForm();
+      });
+    }
+  });
+}
+
+/** 新增按钮操作 */
+function handleAdd() {
+  router.push({ path: '/flowable/task/flowForm/index' });
+}
+
+// 保存表单数据
+function saveFormJson() {
+  if (vfDesigner.value) {
+    let formJson = vfDesigner.value.getFormJson();
+    form.value.formContent = JSON.stringify(formJson);
+    formOpen.value = true;
+  }
+}
+
+// 取消按钮
+function cancel() {
+  formOpen.value = false;
+  reset();
+}
+
+function handleClose(done) {
+  proxy.$modal.confirm('确定要关闭吗？关闭未保存的修改都会丢失？').then(() => {
+    done();
+  }).catch(() => {});
+}
+
+/** 修改按钮操作 */
+function handleUpdate(row) {
+  router.push({ path: '/flowable/task/flowForm/index', query: { formId: row.formId } });
+}
+
+/** 重置表单 */
+function resetFormData() {
+  if (vFormRef.value) {
+    vFormRef.value.resetForm();
+  }
+}
+
+/** 提交按钮 */
+function submitForm() {
+  proxy.$refs["form"].validate(valid => {
+    if (valid) {
+      if (form.value.formId != null) {
+        updateForm(form.value).then(response => {
+          proxy.$modal.msgSuccess("修改成功");
+          formOpen.value = false;
+          getList();
+        });
+      } else {
+        addForm(form.value).then(response => {
+          proxy.$modal.msgSuccess("新增成功");
+          formOpen.value = false;
+          getList();
+        });
+      }
+      dialogVisible.value = false;
+    }
+  });
+}
+
+/** 提交表单数据 */
+function submitFormData() {
+  if (vFormRef.value) {
+    vFormRef.value.getFormData().then(formDataRes => {
+      console.log(JSON.stringify(formDataRes));
+    }).catch(error => {
+      proxy.$modal.msgError(error);
+    });
+  }
+}
+
+/** 删除按钮操作 */
+function handleDelete(row) {
+  const formIds = row.formId || ids.value;
+  proxy.$modal.confirm('是否确认删除表单编号为"' + formIds + '"的数据项?').then(function() {
+    return delForm(formIds);
+  }).then(() => {
+    getList();
+    proxy.$modal.msgSuccess("删除成功");
+  }).catch(() => {});
+}
 </script>
 
 <style scoped>

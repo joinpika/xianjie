@@ -12,12 +12,6 @@ const useAppStore = defineStore(
       device: 'desktop',
       size: Cookies.get('size') || 'default'
     }),
-    getters: {
-      // 直接在这里定义，不需要单独文件
-      sidebar: (state) => state.sidebar,
-      size: (state) => state.size,
-      device: (state) => state.device
-    },
     actions: {
       toggleSideBar(withoutAnimation) {
         if (!this.sidebar || this.sidebar.hide) {

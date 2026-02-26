@@ -1,231 +1,198 @@
 <template>
-  <div class="container">
-    <div class="wrap-content">
-      <!-- 搜索区域 -->
-      <div class="search-box">
-        <el-form :inline="true" :model="searchForm" size="small">
-          <el-form-item label="入库日期">
-            <el-date-picker v-model="inboundDate" type="daterange" range-separator="至" start-placeholder="开始日期"
-              end-placeholder="结束日期" value-format="YYYY-MM-DD" />
-          </el-form-item>
-          <el-form-item label="物料分类">
-            <el-select v-model="searchForm.inventoryType" placeholder="请选择">
-              <el-option v-for="dict in dict.type.material_type" :key="dict.value" :label="dict.label"
-                :value="dict.value"></el-option>
-            </el-select>
-          </el-form-item>
-        </el-form>
-
-        <div class="search-btns">
-          <el-button type="primary" icon="Search" size="small" @click="getList">搜索</el-button>
-          <el-button icon="Refresh" size="small" @click="handleReset">重置</el-button>
+  <div>
+    <el-dialog 
+      :title="title" 
+      v-model="showDialog" 
+      width="1200px" 
+      @close="cancel" 
+      class="dialog-material"
+    >
+      <el-form ref="formRef" :model="formData" label-width="130px" :rules="formRules" size="small">
+        <el-row :gutter="10">
+          <el-col :span="6">
+            <el-form-item label="物料分类" prop="inventoryType">
+              <el-select v-model="formData.inventoryType" placeholder="请选择物料分类" style="width: 100%" :disabled="disabledFlag">
+                <el-option label="成品" :value="0"></el-option>
+                <el-option label="半成品" :value="1"></el-option>
+                <el-option label="原料" :value="2"></el-option>
+                <el-option label="辅料" :value="3"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="入库单号" prop="inboundNo">
+              <el-input v-model="formData.inboundNo" placeholder="请输入入库单号" style="width: 100%" :disabled="disabledFlag" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+       
+        <div>
+         <auxiliary ref="rawDataRef" :categoryId="formData.inventoryType" :disabledFlag="disabledFlag" :key="formData.inventoryType"></auxiliary>
         </div>
-      </div>
-      <div class="box-line"></div>
-
-      <!-- 列表相关 -->
-      <el-row :gutter="20" style="margin-top: 16px;">
-        <splitpanes :horizontal="device === 'mobile'" class="default-theme">
-          <pane size="16">
-            <el-col>
-              <div class="head-container">
-                <el-tree ref="treeRef" :data="deptOptions" :props="defaultProps" :expand-on-click-node="false"
-                  :filter-node-method="filterNode" node-key="id" default-expand-all highlight-current
-                  @node-click="handleNodeClick" />
-              </div>
-            </el-col>
-          </pane>
-          <pane size="84">
-            <el-col>
-              <div>
-                <el-table v-loading="loading" :data="tableData" style="width: 100%" 
-                  :header-cell-style="{ backgroundColor: '#f5f7fa' }" height="550px">
-                  <el-table-column type="index" align="center" label="序号" width="50" />
-                  <el-table-column prop="warehouseName" label="仓库名称" align="center" min-width="100" />
-                  <el-table-column prop="locationName" label="库位名称" align="center" min-width="100"/>
-                  <el-table-column prop="inventoryType" label="物料分类" min-width="100" align="center" :show-overflow-tooltip="true">
-                    <template #default="scope">
-                      {{ dict.type.material_type[scope.row.inventoryType]?.label || '-' }}
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="itemCode" label="物料编码" align="center" min-width="100"/>
-                  <el-table-column prop="itemName" label="物料名称" width="150" :show-overflow-tooltip="true" />
-                  <el-table-column prop="unit" label="单位" align="center" />
-                  <el-table-column prop="stockQuantity" label="当前库存数量" align="center" width="150" />
-                  <el-table-column prop="updateTime" label="最后操作时间" align="center" width="160" />
-                  <el-table-column label="操作" width="180" fixed="right" align="center">
-                    <template #default="scope">
-                      <el-button size="default" type="text" @click="handleDialog('view', scope.row)">查看</el-button>
-                    </template>
-                  </el-table-column>
-                </el-table>
-                <pagination :total="total" v-model:page="searchForm.pageNum" v-model:limit="searchForm.pageSize"
-                  @pagination="getList" />
-              </div>
-            </el-col>
-          </pane>
-        </splitpanes>
-      </el-row>
-    </div>
-    <!-- (新增/修改/查看)弹窗 -->
-    <add-edit ref="rawDialogRef" />
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button size="small" type="primary" v-if="!disabledFlag" @click="submitForm" :loading="loading">保存</el-button>
+          <el-button size="small" @click="cancel">{{ disabledFlag ? '关闭' : '取消' }}</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-  import { ref, reactive, onMounted, computed } from 'vue'
-  import { ElMessage, ElMessageBox } from 'element-plus'
-  import { Search, Refresh } from '@element-plus/icons-vue'
-  import { Splitpanes, Pane } from "splitpanes"
-  import "splitpanes/dist/splitpanes.css"
-  import addEdit from "./components/addEdit.vue"
-  import { listBusLocationTreeFa, listWarehouseList } from "@/api/statistics/BusWarehouse"
-  import { getBusInventoryList } from "@/api/statistics/busInventory.js"
+import { ref, reactive, nextTick } from 'vue';
+import { ElMessage } from 'element-plus';
+import auxiliary from "./auxiliary.vue";
+import { listBusWarehouse } from "@/api/statistics/BusWarehouse";
+import { addBusInboundMainadd } from "@/api/statistics/BusInboundMain";
+import { listBusInboundDetail } from "@/api/statistics/BusInboundDetail";
 
-  // 使用 Vuex 的设备状态
-  const device = computed(() => appStore.device || 'desktop')
+const emit = defineEmits(['refresh']);
 
-  const dict = {
-    type: {
-      material_type: []
-    }
+// Refs
+const rawDataRef = ref(null);
+const formRef = ref(null);
+
+// State
+const loading = ref(false);
+const showDialog = ref(false);
+const title = ref("新增入库");
+const disabledFlag = ref(false);
+const warehouseOptions = ref([]);
+
+const formData = reactive({
+  inventoryType: null,
+  inboundNo: "",
+});
+
+const formRules = reactive({
+  inventoryType: [
+    { required: true, message: "请选择物料分类", trigger: "change" },
+  ],
+  inboundNo: [
+    { required: true, message: "请输入入库单号", trigger: "blur" },
+  ],
+});
+
+// Init
+listBusWarehouse().then((res) => {
+  if (res.code === 200) {
+    warehouseOptions.value = res.rows;
   }
+});
 
-  const inboundDate = ref([])
-  const loading = ref(true)
-  const deptOptions = ref([])
-  const tableData = ref([])
-  const total = ref(0)
-  const warehouseOptions = ref([])
-  const treeRef = ref()
-  const rawDialogRef = ref()
-
-  const searchForm = reactive({
-    beginInboundDate: "",
-    endInboundDate: "",
-    inventoryType: "",
-    pageSize: 10,
-    pageNum: 1,
-    warehouseId: "",
-    warehouseName: "",
-  })
-
-  const defaultProps = {
-    children: "children",
-    label: "warehouseName",
-  }
-
-  onMounted(() => {
-    getList()
-    getDeptTree()
-    getWarehouseList()
-  })
-
-  const getWarehouseList = () => {
-    listWarehouseList().then(res => {
-      if (res.code === 200) {
-        warehouseOptions.value = res.data
-      }
-    })
-  }
-
-  const getDeptTree = () => {
-    listBusLocationTreeFa().then(response => {
-      if (response.code === 200) {
-        deptOptions.value = response.data
-        searchForm.warehouseId = null
-        getList()
-      }
-    })
-  }
-
-  const filterDisabledDept = (deptList) => {
-    return deptList.filter(dept => {
-      if (dept.children && dept.children.length) {
-        dept.children = filterDisabledDept(dept.children)
-      }
-      return true
-    })
-  }
-
-  const getList = () => {
-    loading.value = true
-    const param = {
-      beginInboundDate: inboundDate.value[0],
-      endInboundDate: inboundDate.value[1],
-      inventoryType: searchForm.inventoryType,
-      pageSize: searchForm.pageSize,
-      pageNum: searchForm.pageNum,
-      warehouseId: searchForm.warehouseId,
-      warehouseName: searchForm.warehouseName,
-    }
-    getBusInventoryList(param).then((res) => {
-      if (res.code === 200) {
-        tableData.value = res.rows
-        total.value = res.total
-        setTimeout(() => {
-          loading.value = false
-        }, 500)
-      }
-    })
-  }
-
-  const handleReset = () => {
-    inboundDate.value = []
-    Object.assign(searchForm, {
-      beginInboundDate: "",
-      endInboundDate: "",
-      inventoryType: "",
-      pageSize: 10,
-      pageNum: 1,
-      warehouseId: "",
-      warehouseName: "",
-    })
-    getList()
-  }
-
-  const handleDialog = (type, row = null) => {
-    if (rawDialogRef.value) {
-      rawDialogRef.value.openDialog(type, row)
-    }
-  }
-
-  const filterNode = (value, data) => {
-    if (!value) return true
-    return data.label.indexOf(value) !== -1
-  }
-
-  const handleNodeClick = (data) => {
-    console.log(data)
-    if (data.id !== 0) {
-      searchForm.warehouseId = data.id
-      searchForm.warehouseName = data.warehouseName
-      getList()
-    }
-  }
-
-  const handleDelete = (row) => {
-    ElMessageBox.confirm("确定要删除该仓库吗？", "提示", {
-      confirmButtonText: "确定",
-      cancelButtonText: "取消",
-      type: "warning",
-    }).then(() => {
-      delBusWarehouse(row.id).then((res) => {
-        if (res.code === 200) {
-          ElMessage.success("删除成功")
-          getList()
+const openDialog = (type, row = null) => {
+  showDialog.value = true;
+  formData.inventoryType = null;
+  formData.inboundNo = "";
+  
+  if (type === "add") {
+    title.value = "新增入库";
+    disabledFlag.value = false;
+  } else if (type === "edit") {
+    title.value = "修改入库";
+    disabledFlag.value = false;
+    if (row) {
+      Object.assign(formData, row);
+      nextTick(() => {
+        if (rawDataRef.value) {
+          rawDataRef.value.initData(row.busInboundDetailList || []);
         }
-      })
-    }).catch(() => {
-      ElMessage.info("已取消删除")
-    })
+      });
+    }
+  } else if (type === "view") {
+    title.value = "查看原材料";
+    disabledFlag.value = true;
+    if (row) {
+      Object.assign(formData, row);
+      getDetailList(row.id);
+    }
   }
+
+  nextTick(() => {
+    if (formRef.value && type !== "view") {
+      formRef.value.clearValidate();
+    }
+  });
+};
+
+const cancel = () => {
+  showDialog.value = false;
+  formData.inventoryType = null;
+  formData.inboundNo = "";
+  title.value = "新增采购入库";
+  loading.value = false;
+  if(formRef.value) {
+    formRef.value.resetFields();
+  }
+};
+
+const getDetailList = (id) => {
+  listBusInboundDetail({ inboundId: id }).then((res) => {
+    if (res.code === 200) {
+      const detailList = res.rows;
+      nextTick(() => {
+        if (rawDataRef.value) {
+          rawDataRef.value.initData(detailList, "view");
+        }
+      });
+    }
+  });
+};
+
+const submitForm = () => {
+  if (!formRef.value) return;
+
+  formRef.value.validate((valid) => {
+    if (valid) {
+      const detailList = rawDataRef.value ? rawDataRef.value.productList : [];
+      
+      if (!detailList || detailList.length === 0) {
+         return ElMessage.warning("请至少新增一项入库明细");
+      }
+      for (let item of detailList) {
+        if (!item.warehouseId || !item.locationId || !item.itemCode || !item.itemName || !item.quantity) {
+          return ElMessage.warning("请完善入库明细信息");
+        }
+      }
+
+      const params = {
+        busInboundMain: {
+          inboundNo: formData.inboundNo,
+          inventoryType: formData.inventoryType
+        },
+        busInboundDetailList: detailList.map(item => ({
+          warehouseId: item.warehouseId,
+          locationId: item.locationId,
+          itemCode: item.itemCode,
+          itemName: item.itemName,
+          spec: item.specification,
+          quantity: item.quantity 
+        }))
+      };
+
+      loading.value = true;
+      addBusInboundMainadd(params).then(res => {
+        if(res.code === 200) {
+          ElMessage.success("保存成功");
+          cancel();
+          emit("refresh");
+        }
+      }).catch((error) => {
+        console.error("保存失败:", error);
+        ElMessage.error("保存失败");
+      }).finally(() => {
+        loading.value = false;
+      });
+    }
+  });
+};
+
+defineExpose({
+  openDialog
+});
 </script>
 
-<style lang='scss' scoped>
-@import "@/styles/material.scss";
-
-.head-container{
-  height: 100vh;
-}
+<style scoped>
 </style>

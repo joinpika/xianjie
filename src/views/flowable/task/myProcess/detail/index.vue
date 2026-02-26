@@ -67,107 +67,111 @@
   </div>
 </template>
 
-<script>
-import {flowRecord} from "@/api/flowable/finished";
-import {getProcessVariables, flowXmlAndNode} from "@/api/flowable/definition";
+<script setup name="Record">
+import { ref, reactive, toRefs, getCurrentInstance, onMounted, nextTick } from 'vue';
+import { useRoute } from 'vue-router';
+import { flowRecord } from "@/api/flowable/finished";
+import { getProcessVariables, flowXmlAndNode } from "@/api/flowable/definition";
 import BpmnViewer from '@/components/Process/viewer';
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 
-export default {
-  name: "Record",
-  components: {
-    BpmnViewer
+const { proxy } = getCurrentInstance();
+const route = useRoute();
+
+const flowData = ref({});
+const activeName = ref('1');
+const loading = ref(true);
+const flowRecordList = ref([]); // 流程流转数据
+
+const vFormRef = ref(null);
+
+const data = reactive({
+  queryParams: {},
+  taskForm: {
+    multiple: false,
+    comment: "", // 意见内容
+    procInsId: "", // 流程实例编号
+    instanceId: "", // 流程实例编号
+    deployId: "",  // 流程定义编号
+    taskId: "", // 流程任务编号
+    procDefId: "",  // 流程编号
   },
-  props: {},
-  data() {
-    return {
-      // 模型xml数据
-      flowData: {},
-      activeName: '1',
-      // 查询参数
-      queryParams: {},
-      // 遮罩层
-      loading: true,
-      flowRecordList: [], // 流程流转数据
-      taskForm:{
-        multiple: false,
-        comment:"", // 意见内容
-        procInsId: "", // 流程实例编号
-        instanceId: "", // 流程实例编号
-        deployId: "",  // 流程定义编号
-        taskId: "" ,// 流程任务编号
-        procDefId: "",  // 流程编号
-      },
-    };
-  },
-  created() {
-    this.taskForm.deployId = this.$route.query && this.$route.query.deployId;
-    this.taskForm.taskId  = this.$route.query && this.$route.query.taskId;
-    this.taskForm.procInsId = this.$route.query && this.$route.query.procInsId;
-    // 流程任务重获取变量表单
-    this.processVariables( this.taskForm.taskId)
-    this.getFlowRecordList(this.taskForm.procInsId, this.taskForm.deployId);
-  },
-  methods: {
-    handleClick(tab, event) {
-      if (tab.name === '3'){
-        flowXmlAndNode({procInsId:this.taskForm.procInsId,deployId:this.taskForm.deployId}).then(res => {
-          this.flowData = res.data;
-        })
-      }
-    },
-    setIcon(val) {
-      if (val) {
-        return "el-icon-check";
-      } else {
-        return "el-icon-time";
-      }
-    },
-    setColor(val) {
-      if (val) {
-        return "#2bc418";
-      } else {
-        return "#b3bdbb";
-      }
-    },
-    /** 流程流转记录 */
-    getFlowRecordList(procInsId, deployId) {
-      const that = this
-      const params = {procInsId: procInsId, deployId: deployId}
-      flowRecord(params).then(res => {
-        that.flowRecordList = res.data.flowList;
-      }).catch(res => {
-        this.goBack();
-      })
-    },
-    /** 获取流程变量内容 */
-    processVariables(taskId) {
-      if (taskId) {
-        // 提交流程申请时填写的表单存入了流程变量中后续任务处理时需要展示
-        getProcessVariables(taskId).then(res => {
-          this.$nextTick(() => {
-            // 回显表单
-            this.$refs.vFormRef.setFormJson(res.data.formJson);
-            this.$nextTick(() => {
-              // 加载表单填写的数据
-              this.$refs.vFormRef.setFormData(res.data);
-              this.$nextTick(() => {
-                // 表单禁用
-                this.$refs.vFormRef.disableForm();
-              })
-            })
-          })
-        });
-      }
-    },
-    /** 返回页面 */
-    goBack() {
-      // 关闭当前标签页并返回上个页面
-      const obj = { path: "/task/process", query: { t: Date.now()} };
-      this.$tab.closeOpenPage(obj);
-    },
+});
+
+const { queryParams, taskForm } = toRefs(data);
+
+onMounted(() => {
+  taskForm.value.deployId = route.query?.deployId;
+  taskForm.value.taskId = route.query?.taskId;
+  taskForm.value.procInsId = route.query?.procInsId;
+  // 流程任务重获取变量表单
+  processVariables(taskForm.value.taskId);
+  getFlowRecordList(taskForm.value.procInsId, taskForm.value.deployId);
+});
+
+function handleClick(tab, event) {
+  if (tab.name === '3') {
+    flowXmlAndNode({ procInsId: taskForm.value.procInsId, deployId: taskForm.value.deployId }).then(res => {
+      flowData.value = res.data;
+    });
   }
-};
+}
+
+function setIcon(val) {
+  if (val) {
+    return "el-icon-check";
+  } else {
+    return "el-icon-time";
+  }
+}
+
+function setColor(val) {
+  if (val) {
+    return "#2bc418";
+  } else {
+    return "#b3bdbb";
+  }
+}
+
+/** 流程流转记录 */
+function getFlowRecordList(procInsId, deployId) {
+  const params = { procInsId: procInsId, deployId: deployId };
+  flowRecord(params).then(res => {
+    flowRecordList.value = res.data.flowList;
+  }).catch(() => {
+    goBack();
+  });
+}
+
+/** 获取流程变量内容 */
+function processVariables(taskId) {
+  if (taskId) {
+    // 提交流程申请时填写的表单存入了流程变量中后续任务处理时需要展示
+    getProcessVariables(taskId).then(res => {
+      nextTick(() => {
+        // 回显表单
+        if (vFormRef.value) {
+          vFormRef.value.setFormJson(res.data.formJson);
+          nextTick(() => {
+            // 加载表单填写的数据
+            vFormRef.value.setFormData(res.data);
+            nextTick(() => {
+              // 表单禁用
+              vFormRef.value.disableForm();
+            });
+          });
+        }
+      });
+    });
+  }
+}
+
+/** 返回页面 */
+function goBack() {
+  // 关闭当前标签页并返回上个页面
+  const obj = { path: "/task/process", query: { t: Date.now() } };
+  proxy.$tab.closeOpenPage(obj);
+}
 </script>
 <style lang="scss" scoped>
 .test-form {

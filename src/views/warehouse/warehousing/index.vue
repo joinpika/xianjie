@@ -16,8 +16,8 @@
             start-placeholder="开始日期" end-placeholder="结束日期" class="form-input"></el-date-picker>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" icon="Search" size="small" @click="getList">搜索</el-button>
-          <el-button icon="Refresh" size="small" @click="handleReset">重置</el-button>
+          <el-button type="primary" :icon="Search" size="small" @click="getList">搜索</el-button>
+          <el-button :icon="Refresh" size="small" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
@@ -25,10 +25,10 @@
     <div class="box-table">
       <el-row :gutter="10">
         <el-col :span="1.5">
-          <el-button type="primary" icon="Plus" size="small" @click="handleDialog('add')">新增入库单</el-button>
+          <el-button type="primary" :icon="Plus" size="small" @click="handleDialog('add')">新增入库单</el-button>
         </el-col>
         <el-col :span="1.5">
-          <el-button type="warning" plain icon="Download" size="small" @click="handleExport">导出</el-button>
+          <el-button type="warning" plain :icon="Download" size="small" @click="handleExport">导出</el-button>
         </el-col>
       </el-row>
       <el-table :data="tableData" v-loading="loading" style="width: 100%;margin-top: 16px;"
@@ -70,7 +70,7 @@
       <el-upload ref="uploadRef" :limit="1" accept=".xlsx, .xls" :headers="upload.headers"
         :action="upload.url + '?updateSupport=' + upload.updateSupport" :disabled="upload.isUploading"
         :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" :auto-upload="false" drag>
-        <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+        <el-icon class="el-icon--upload"><UploadFilled /></el-icon>
         <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
         <div class="el-upload__tip text-center">
           <div class="el-upload__tip">

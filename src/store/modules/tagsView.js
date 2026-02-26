@@ -6,14 +6,6 @@ const useTagsViewStore = defineStore(
       cachedViews: [],
       iframeViews: []
     }),
-    getters: {
-      // 对应原来的 visitedViews 和 cachedViews
-      visitedViews: (state) => state.visitedViews,
-      cachedViews: (state) => state.cachedViews,
-      
-      // iframeViews 也可以加上，方便用
-      iframeViews: (state) => state.iframeViews
-    },
     actions: {
       addView(view) {
         this.addVisitedView(view)
@@ -152,7 +144,7 @@ const useTagsViewStore = defineStore(
             if (i > -1) {
               this.cachedViews.splice(i, 1)
             }
-            if(item.meta.link) {
+            if (item.meta.link) {
               const fi = this.iframeViews.findIndex(v => v.path === item.path)
               this.iframeViews.splice(fi, 1)
             }
@@ -175,7 +167,7 @@ const useTagsViewStore = defineStore(
             if (i > -1) {
               this.cachedViews.splice(i, 1)
             }
-            if(item.meta.link) {
+            if (item.meta.link) {
               const fi = this.iframeViews.findIndex(v => v.path === item.path)
               this.iframeViews.splice(fi, 1)
             }

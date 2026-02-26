@@ -17,20 +17,7 @@ const useUserStore = defineStore(
       roles: [],
       permissions: []
     }),
-     getters: {
-      // 对应原来的 getters
-      token: (state) => state.token,
-      avatar: (state) => state.avatar,
-      name: (state) => state.name,
-      roles: (state) => state.roles,
-      permissions: (state) => state.permissions,
-      
-      // 原来 getters 有 introduction，但 state 里没有
-      // 如果不需要就删掉，需要的话要在 state 里添加
-      // introduction: (state) => state.introduction,
-      
-      // 可以额外加一些常用的
-      nickName: (state) => state.nickName,
+    getters: {
       userId: (state) => state.id,
       isLogin: (state) => !!state.token
     },
@@ -71,16 +58,16 @@ const useUserStore = defineStore(
             this.nickName = user.nickName
             this.avatar = avatar
             /* 初始密码提示 */
-            if(res.isDefaultModifyPwd) {
-              ElMessageBox.confirm('您的密码还是初始密码，请修改密码！',  '安全提示', {  confirmButtonText: '确定',  cancelButtonText: '取消',  type: 'warning' }).then(() => {
+            if (res.isDefaultModifyPwd) {
+              ElMessageBox.confirm('您的密码还是初始密码，请修改密码！', '安全提示', { confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning' }).then(() => {
                 router.push({ name: 'Profile', params: { activeTab: 'resetPwd' } })
-              }).catch(() => {})
+              }).catch(() => { })
             }
             /* 过期密码提示 */
-            if(!res.isDefaultModifyPwd && res.isPasswordExpired) {
-              ElMessageBox.confirm('您的密码已过期，请尽快修改密码！',  '安全提示', {  confirmButtonText: '确定',  cancelButtonText: '取消',  type: 'warning' }).then(() => {
+            if (!res.isDefaultModifyPwd && res.isPasswordExpired) {
+              ElMessageBox.confirm('您的密码已过期，请尽快修改密码！', '安全提示', { confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning' }).then(() => {
                 router.push({ name: 'Profile', params: { activeTab: 'resetPwd' } })
-              }).catch(() => {})
+              }).catch(() => { })
             }
             resolve(res)
           }).catch(error => {

@@ -25,89 +25,129 @@
   </div>
 </template>
 
-<script>
-import {addForm, getForm, updateForm} from "@/api/flowable/form";
-import { StrUtil } from '@/utils/StrUtil'
+<script setup name="flowForm">
+import { ref, reactive, toRefs, getCurrentInstance, onMounted, nextTick } from "vue";
+import { useRoute } from 'vue-router';
+import { addForm, getForm, updateForm } from "@/api/flowable/form";
+import { StrUtil } from '@/utils/StrUtil';
 
-export default {
-  name: "flowForm",
-  data() {
-    return {
-      formTitle: "",
-      formOpen: false,
-      // 表单校验
-      rules: {
-        formName: [
-          { required: true, message: "表单名称不能为空", trigger: "blur" }
-        ]
-      },
-      // 表单参数
-      form: {
-        formId: null,
-        formName: null,
-        formContent: null,
-        remark: null
-      },
-      designerConfig: {
-        generateSFCButton: false,
-        exportCodeButton: false,  //是否显示导出代码按钮
-        toolbarMaxWidth: 320,
-        toolbarMinWidth: 300,  //设计器工具按钮栏最小宽度（单位像素）
-        formHeader: false,
-      },
-    }
+const { proxy } = getCurrentInstance();
+const route = useRoute();
+
+const formTitle = ref("");
+const formOpen = ref(false);
+
+const vfDesigner = ref(null);
+
+const data = reactive({
+  form: {
+    formId: null,
+    formName: null,
+    formContent: null,
+    remark: null
   },
-  mounted() {
-    const formId = this.$route.query && this.$route.query.formId;
-    if (StrUtil.isNotBlank(formId)) {
-      getForm(formId).then(res => {
-        this.$nextTick(() => {
-          // 加载表单json数据
-          this.$refs.vfDesigner.setFormJson(JSON.parse(res.data.formContent))
-        })
-        this.form = res.data;
-      })
-    }else {
-      this.$nextTick(() => {
+  rules: {
+    formName: [
+      { required: true, message: "表单名称不能为空", trigger: "blur" }
+    ]
+  },
+  designerConfig: {
+    generateSFCButton: false,
+    exportCodeButton: false,  //是否显示导出代码按钮
+    toolbarMaxWidth: 320,
+    toolbarMinWidth: 300,  //设计器工具按钮栏最小宽度（单位像素）
+    formHeader: false,
+  }
+});
+
+const { form, rules, designerConfig } = toRefs(data);
+
+onMounted(() => {
+  const formId = route.query?.formId;
+  if (StrUtil.isNotBlank(formId)) {
+    getForm(formId).then(res => {
+      nextTick(() => {
         // 加载表单json数据
-        this.$refs.vfDesigner.setFormJson({"widgetList":[],"formConfig":{"modelName":"formData","refName":"vForm","rulesName":"rules","labelWidth":80,"labelPosition":"left","size":"","labelAlign":"label-left-align","cssCode":"","customClass":"","functions":"","layoutType":"PC","onFormCreated":"","onFormMounted":"","onFormDataChange":"","onFormValidate":""}})
-      })
-    }
-  },
-  methods:{
-    // 保存表单数据
-    saveFormJson() {
-      let formJson = this.$refs.vfDesigner.getFormJson()
-      this.form.formContent = JSON.stringify(formJson);
-      this.formOpen = true;
-    },
-    /** 提交按钮 */
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.formId != null) {
-            updateForm(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功");
-              this.formOpen = false;
-            });
-          } else {
-            addForm(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功");
-              this.formOpen = false;
-            });
-          }
-          // 关闭当前标签页并返回上个页面
-          const obj = { path: "/flowable/form", query: { t: Date.now()} };
-          this.$tab.closeOpenPage(obj);
+        if (vfDesigner.value) {
+          vfDesigner.value.setFormJson(JSON.parse(res.data.formContent));
         }
       });
-    },
-    // 取消按钮
-    cancel() {
-      this.formOpen = false;
-      this.reset();
-    },
+      form.value = res.data;
+    });
+  } else {
+    nextTick(() => {
+      // 加载表单json数据
+      if (vfDesigner.value) {
+        vfDesigner.value.setFormJson({
+          "widgetList": [],
+          "formConfig": {
+            "modelName": "formData",
+            "refName": "vForm",
+            "rulesName": "rules",
+            "labelWidth": 80,
+            "labelPosition": "left",
+            "size": "",
+            "labelAlign": "label-left-align",
+            "cssCode": "",
+            "customClass": "",
+            "functions": "",
+            "layoutType": "PC",
+            "onFormCreated": "",
+            "onFormMounted": "",
+            "onFormDataChange": "",
+            "onFormValidate": ""
+          }
+        });
+      }
+    });
   }
+});
+
+// 保存表单数据
+function saveFormJson() {
+  if (vfDesigner.value) {
+    let formJson = vfDesigner.value.getFormJson();
+    form.value.formContent = JSON.stringify(formJson);
+    formOpen.value = true;
+  }
+}
+
+/** 提交按钮 */
+function submitForm() {
+  proxy.$refs["form"].validate(valid => {
+    if (valid) {
+      if (form.value.formId != null) {
+        updateForm(form.value).then(response => {
+          proxy.$modal.msgSuccess("修改成功");
+          formOpen.value = false;
+        });
+      } else {
+        addForm(form.value).then(response => {
+          proxy.$modal.msgSuccess("新增成功");
+          formOpen.value = false;
+        });
+      }
+      // 关闭当前标签页并返回上个页面
+      const obj = { path: "/flowable/form", query: { t: Date.now() } };
+      proxy.$tab.closeOpenPage(obj);
+    }
+  });
+}
+
+// 取消按钮
+function cancel() {
+  formOpen.value = false;
+  reset();
+}
+
+function reset() {
+  form.value = {
+    formId: null,
+    formName: null,
+    formContent: null,
+    remark: null
+  };
+  proxy.resetForm("form");
 }
 </script>
 

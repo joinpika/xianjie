@@ -208,16 +208,30 @@ const getList = async () => {
     const res = await listBusInboundMain(params)
     if (res.code === 200) {
       // 模拟数据转换（实际开发中替换为真实数据）
-      mainList.value = res.rows || []
       total.value = res.total || 0
-      
-      // 如果后端返回的是标准格式，可能需要转换为主列表格式
-      // mainList.value = res.rows.map(item => ({
-      //   id: item.id,
-      //   orderNo: item.inboundNo,
-      //   type: item.inventoryType === 0 ? '采购入库' : '其他入库',
-      //   items: item.details || []
-      // }))
+      mainList.value = (res.rows || []).map(item => {
+        let typeStr = ''
+        if (item.inventoryType == 0) typeStr = '成品'
+        else if (item.inventoryType == 1) typeStr = '半成品'
+        else if (item.inventoryType == 2) typeStr = '原料'
+        else if (item.inventoryType == 3) typeStr = '辅料'
+
+        const details = item.busInboundDetailList || item.details || []
+        
+        return {
+          ...item,
+          orderNo: item.inboundNo,
+          type: typeStr,
+          items: details.map(d => ({
+            ...d,
+            code: d.itemCode || d.productCode || d.materialCode,
+            name: d.itemName || d.productName || d.materialName,
+            spec: d.spec || d.specification || d.specModel,
+            num: d.quantity || d.purchaseQty || 0,
+            unit: d.unit || d.unitName || ''
+          }))
+        }
+      })
     }
   } catch (error) {
     ElMessage.error('获取列表失败')
