@@ -6,10 +6,10 @@
       <div class="search-box">
         <el-form :inline="true" :model="searchForm" size="small">
           <el-form-item label="原材料名称">
-            <el-input v-model="searchForm.materialName" placeholder="请输入原材料名称" style="width: 100%" />
+            <el-input v-model="searchForm.materialName" placeholder="请输入原材料名称" style="width: 100%" @keyup.enter="getList"/>
           </el-form-item>
           <el-form-item label="规格型号">
-            <el-input v-model="searchForm.specModel" placeholder="请输入规格型号" style="width: 100%" />
+            <el-input v-model="searchForm.specModel" placeholder="请输入规格型号" style="width: 100%" @keyup.enter="getList"/>
           </el-form-item>
         </el-form>
         <div class="search-btns">
@@ -62,7 +62,7 @@
 
     </div>
     <!-- (新增/修改/查看)弹窗 -->
-    <add-edit ref="rawDialog"></add-edit>
+    <add-edit ref="rawDialog" @success="getList"></add-edit>
   </div>
 </template>
 
@@ -91,8 +91,8 @@ const unitList = ref([
   { value: "平方米", label: "平方米" },
   { value: "立方米", label: "立方米" },
 ])
-total = ref(0)
-tableData = ref([])
+const total = ref(0)
+const tableData = ref([])
 
 const rawDialog = ref(null)
 
@@ -184,5 +184,5 @@ onMounted(() => {
 
 
 <style lang='scss' scoped>
-@import "@/styles/material.scss";
+@use "@/styles/material.scss";
 </style>

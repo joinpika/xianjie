@@ -286,7 +286,7 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/material.scss";
+@use "@/styles/material.scss";
 
 .head-container {
   height: 100vh;

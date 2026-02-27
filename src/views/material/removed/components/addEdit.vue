@@ -356,6 +356,7 @@ import { listPost } from "@/api/material/raw"
 import { addPost, updatePost, detailList } from "@/api/material/finishedProduct"
 
 // 响应式数据
+const emit = defineEmits(['success'])
 const loading = ref(false)
 const types = ref('')
 const showDialog = ref(false)
@@ -640,10 +641,7 @@ const cancel = () => {
       formRef.value.resetFields()
     }
     // 触发父组件刷新列表
-    const parent = getCurrentInstance()?.parent
-    if (parent && parent.getList) {
-      parent.getList()
-    }
+    emit('success')
   })
 }
 

@@ -27,6 +27,6 @@
     color: #F20000;
  }
 }
-::v-deep .search-box .el-form--inline .el-form-item {
+:deep(.search-box .el-form--inline .el-form-item){
   margin-right: 16px;
 }

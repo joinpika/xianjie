@@ -132,7 +132,7 @@ export default {
   justify-content: center;
   align-items: center;
   overflow: hidden;
-  ::v-deep .el-dialog {
+  :deep(.el-dialog){
     margin: 0 auto !important;
     height: 80%;
     overflow: hidden;

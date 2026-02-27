@@ -141,12 +141,12 @@ input, textarea{
 }
 
 /* 更加通用的 Element 对话框居中方案 */
-::v-deep .el-dialog__wrapper {
+:deep(.el-dialog__wrapper){
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-::v-deep .el-dialog {
+:deep(.el-dialog){
   margin-top: 0 !important; /* 必须重置 margin */
 }

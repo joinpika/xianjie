@@ -275,12 +275,12 @@ defineExpose({
 }
 
 /* 隐藏上传按钮（当达到上限时） */
-.hide-upload ::v-deep .el-upload--picture-card {
+.hide-upload :deep(.el-upload--picture-card){
   display: none;
 }
 
 /* 图片卡片样式 */
-/* ::v-deep .el-upload--picture-card {
+/* :deep(.el-upload--picture-card){
     width: 100px !important;
     height: 100px !important;
     line-height: 100px !important;

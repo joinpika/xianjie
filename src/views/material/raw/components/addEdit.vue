@@ -79,7 +79,7 @@
           <el-col :xs="24" :sm="12">
             <el-form-item label="启用时间" prop="enableTime">
               <el-date-picker v-model="formData.enableTime" placeholder="请输入启用时间" style="width: 100%"
-                value-format="yyyy-MM-dd HH:mm:ss" type="datetime" :disabled="disabledFlag" />
+                format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" type="datetime" :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -107,12 +107,13 @@
 import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { addPost, updatePost, detailList } from "@/api/material/raw"
-import { materialMixin } from "@/materialMixin/material.js"
+import { useMaterial } from "@/materialMixin/material.js"
 
-// 使用mixin（转换为组合式函数）
-const { unitList, factoryList, lineList } = materialMixin()
+// 使用组合式函数
+const { unitList, factoryList, lineList } = useMaterial()
 
 // 响应式数据
+const emit = defineEmits(['success'])
 const loading = ref(false)
 const showDialog = ref(false)
 const title = ref("新增原材料")
@@ -146,6 +147,27 @@ const formRules = reactive({
   ],
   materialName: [
     { required: true, message: "请输入原材料名称", trigger: "blur" },
+  ],
+  specModel: [
+    { required: true, message: "请输入规格型号", trigger: "blur" },
+  ],
+  unit: [
+    { required: true, message: "请选择单位", trigger: "change" },
+  ],
+  stockStatus: [
+    { required: true, message: "请选择入库状态", trigger: "change" },
+  ],
+  isCoated: [
+    { required: true, message: "请选择是否镀膜", trigger: "change" },
+  ],
+  factoryId: [
+    { required: true, message: "请选择厂商", trigger: "change" },
+  ],
+  safetyStock: [
+    { required: true, message: "请输入最低库存", trigger: "blur" },
+  ],
+  enableTime: [
+    { required: true, message: "请选择启用时间", trigger: "change" },
   ],
   createBy: [
     { required: true, message: "请输入创建人", trigger: "blur" },
@@ -220,10 +242,7 @@ const cancel = () => {
       formRef.value.resetFields()
     }
     // 触发父组件刷新列表
-    const parent = getCurrentInstance()?.parent
-    if (parent && parent.getList) {
-      parent.getList()
-    }
+    emit('success')
   })
 }
 

@@ -360,5 +360,5 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-@import '@/styles/warehouse.scss';
+@use '@/styles/warehouse.scss';
 </style>

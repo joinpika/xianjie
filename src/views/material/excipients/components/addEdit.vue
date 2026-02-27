@@ -85,13 +85,13 @@
 import { ref, reactive, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { addPost, updatePost, detailList } from "@/api/material/auxiliary"
-import { materialMixin } from "@/materialMixin/material.js"
+import { useMaterial } from "@/materialMixin/material.js"
 
-// 使用mixin（在Vue3中可以通过组合式函数来实现）
-// 这里假设materialMixin导出的是可用的组合式函数
-const { unitList, factoryList, lineList } = materialMixin()
+// 使用组合式函数
+const { unitList, factoryList, lineList } = useMaterial()
 
 // 响应式数据
+const emit = defineEmits(['success'])
 const showDialog = ref(false)
 const title = ref("新增汽玻物料")
 const disabledFlag = ref(false)
@@ -214,10 +214,7 @@ const cancel = () => {
   }
   nextTick(() => {
     // 触发父组件刷新列表
-    const parent = getCurrentInstance()?.parent
-    if (parent && parent.getList) {
-      parent.getList()
-    }
+    emit('success')
   })
 }
 

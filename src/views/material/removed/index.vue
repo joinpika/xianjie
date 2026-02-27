@@ -69,7 +69,7 @@
 
     </div>
     <!-- (新增/修改/查看)弹窗 -->
-    <add-edit ref="rawDialog"></add-edit>
+    <add-edit ref="rawDialog" @success="getList"></add-edit>
     <!-- 产品分类档案 -->
     <!-- <el-dialog :title="titleOpen" v-model="open" width="500px" append-to-body>
       <el-form ref="formOpen" :model="formOpenData" :rules="rulesOpen" label-width="80px" size="small">
@@ -238,5 +238,5 @@ onMounted(() => {
 
 
 <style lang='scss' scoped>
-@import "@/styles/material.scss";
+@use "@/styles/material.scss";
 </style>
