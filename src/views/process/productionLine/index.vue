@@ -192,126 +192,37 @@
           </el-col>
         </el-row>
 
-        <el-row :gutter="10">
-          <el-col :xs="24" :sm="4">
-            <span class="spec-label">最大生产规格</span>
-          </el-col>
-          <el-col :xs="24" :sm="4">
-            <el-form-item
-              class="no-margin"
-              label="长："
-              label-width="50px"
-              prop="maxLength"
-            >
-              <el-input
-                v-model="formData.maxLength"
-                type="number"
-                placeholder="长"
-                min="0"
-                style="width: 100%"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :xs="24" :sm="4">
-            <el-form-item
-              class="no-margin"
-              label="宽："
-              label-width="50px"
-              prop="maxWidth"
-            >
-              <el-input
-                v-model="formData.maxWidth"
-                type="number"
-                placeholder="宽"
-                min="0"
-                style="width: 100%"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :xs="24" :sm="4">
-            <span class="spec-label" style="margin-left: 24px"
-              >最小生产规格</span
-            >
-          </el-col>
-          <el-col :xs="24" :sm="4">
-            <el-form-item
-              class="no-margin"
-              label="长："
-              label-width="50px"
-              prop="minLength"
-            >
-              <el-input
-                v-model="formData.minLength"
-                type="number"
-                placeholder="长"
-                min="0"
-                style="width: 100%"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :xs="24" :sm="4">
-            <el-form-item
-              class="no-margin"
-              label="宽："
-              label-width="50px"
-              prop="minWidth"
-            >
-              <el-input
-                v-model="formData.minWidth"
-                type="number"
-                placeholder="宽"
-                min="0"
-                style="width: 100%"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
+        <el-row :gutter="16" align="middle">
+  <!-- 最大生产规格 -->
+  <el-col :xs="24" :sm="4">
+    <div class="spec-label">最大生产规格</div>
+  </el-col>
+  <el-col :xs="12" :sm="4">
+    <el-form-item label="长：" label-width="40px" prop="maxLength">
+      <el-input v-model="formData.maxLength" type="number" placeholder="长" min="0" />
+    </el-form-item>
+  </el-col>
+  <el-col :xs="12" :sm="4">
+    <el-form-item label="宽：" label-width="40px" prop="maxWidth">
+      <el-input v-model="formData.maxWidth" type="number" placeholder="宽" min="0" />
+    </el-form-item>
+  </el-col>
 
-        <!-- 重复的规格行，建议删除或合并 -->
-        <el-row :gutter="10" type="flex" align="bottom">
-          <span class="spec-label">最大生产规格</span>
-          <el-form-item class="no-margin" label="长：" prop="maxLength">
-            <el-input
-              v-model="formData.maxLength"
-              type="number"
-              label-width="50px"
-              placeholder="长"
-              min="0"
-              style="width: 100%"
-            />
-          </el-form-item>
-          <el-form-item class="no-margin" label="宽：" prop="maxWidth">
-            <el-input
-              v-model="formData.maxWidth"
-              type="number"
-              label-width="50px"
-              placeholder="宽"
-              min="0"
-              style="width: 100%"
-            />
-          </el-form-item>
-          <span class="spec-label" style="margin-left: 24px">最小生产规格</span>
-          <el-form-item class="no-margin" label="长：" prop="minLength">
-            <el-input
-              v-model="formData.minLength"
-              type="number"
-              label-width="50px"
-              placeholder="长"
-              min="0"
-              style="width: 100%"
-            />
-          </el-form-item>
-          <el-form-item class="no-margin" label="宽：" prop="minWidth">
-            <el-input
-              v-model="formData.minWidth"
-              type="number"
-              label-width="50px"
-              placeholder="宽"
-              min="0"
-              style="width: 100%"
-            />
-          </el-form-item>
-        </el-row>
+  <!-- 最小生产规格 -->
+  <el-col :xs="24" :sm="4">
+    <div class="spec-label">最小生产规格</div>
+  </el-col>
+  <el-col :xs="12" :sm="4">
+    <el-form-item label="长：" label-width="40px" prop="minLength">
+      <el-input v-model="formData.minLength" type="number" placeholder="长" min="0" />
+    </el-form-item>
+  </el-col>
+  <el-col :xs="12" :sm="4">
+    <el-form-item label="宽：" label-width="40px" prop="minWidth">
+      <el-input v-model="formData.minWidth" type="number" placeholder="宽" min="0" />
+    </el-form-item>
+  </el-col>
+</el-row>
 
         <el-row :gutter="10">
           <el-col :xs="24" :sm="8">
@@ -909,9 +820,11 @@ onMounted(() => {
 
 /* 让文字垂直居中，和输入框对齐 */
 .spec-label {
-  line-height: 40px;
-  margin-right: 8px;
-  white-space: nowrap;
+  font-weight: 600;
+  color: #606266;
+  line-height: 32px;
+  text-align: right;
+  padding-right: 8px;
 }
 
 .form-input-all {

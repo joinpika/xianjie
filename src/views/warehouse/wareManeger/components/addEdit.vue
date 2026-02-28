@@ -1,74 +1,51 @@
 <template>
   <div>
-    <el-dialog 
-      :title="title" 
-      v-model="showDialog" 
-      width="800px" 
-      @close="cancel" 
-      class="dialog-material"
-      v-loading="loading"
-    >
-      <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules" size="small">
+    <el-dialog :title="title" v-model="showDialog" width="800px" @close="cancel" class="dialog-material"
+      v-loading="loading">
+      <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item label="上级仓库" prop="parentId">
-              <treeselect
-                v-model="formData.parentId"
-                :options="deptOptions"
-                :normalizer="normalizer"
-                placeholder="选择上级仓库"
-                :disabled="disabledFlag"
-                :searchable="true"
-                :clearable="true"
-                :default-expand-level="1"
-                search-nested
-              />
+              <el-tree-select v-model="formData.parentId" :data="deptOptions"
+                :props="{ label: 'warehouseName', value: 'id', children: 'children' }" placeholder="选择上级仓库"
+                :disabled="disabledFlag" style="width: 100%;" :filterable="true" :clearable="true"
+                :default-expand-all="true" />
+
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="仓库名称" prop="warehouseName">
-              <el-input v-model="formData.warehouseName" placeholder="请输入仓库名称" :disabled="disabledFlag"/>
+              <el-input v-model="formData.warehouseName" placeholder="请输入仓库名称" :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
         </el-row>
-        
+
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item label="负责人：" prop="manager">
-              <el-input v-model="formData.manager" placeholder="请输入负责人" :disabled="disabledFlag"/>
+              <el-input v-model="formData.manager" placeholder="请输入负责人" :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="联系方式：" prop="contactPhone">
-              <el-input v-model="formData.contactPhone" placeholder="请输入联系方式" :disabled="disabledFlag"/>
+              <el-input v-model="formData.contactPhone" placeholder="请输入联系方式" :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
         </el-row>
-        
+
         <el-row>
           <el-col :span="24">
             <el-form-item label="备注" prop="remark">
-              <el-input 
-                v-model="formData.remark" 
-                placeholder="请输入备注" 
-                type="textarea" 
-                :rows="2" 
-                :disabled="disabledFlag"
-              />
+              <el-input v-model="formData.remark" placeholder="请输入备注" type="textarea" :rows="2"
+                :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
-      
+
       <template #footer>
         <div class="dialog-footer">
-          <el-button 
-            size="small" 
-            type="primary" 
-            v-if="!disabledFlag" 
-            @click="submitForm" 
-            :loading="loading"
-          >
+          <el-button size="small" type="primary" v-if="!disabledFlag" @click="submitForm" :loading="loading">
             保存
           </el-button>
           <el-button size="small" @click="cancel">
@@ -83,12 +60,10 @@
 <script setup>
 import { ref, reactive, onMounted, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Treeselect } from 'vue3-treeselect'
-import 'vue3-treeselect/dist/vue3-treeselect.css'
-import { 
-  addBusWarehouse, 
-  updateBusWarehouse, 
-  listBusWarehouseTreeFa 
+import {
+  addBusWarehouse,
+  updateBusWarehouse,
+  listBusWarehouseTreeFa
 } from '@/api/statistics/BusWarehouse'
 
 // Emits
@@ -158,13 +133,13 @@ const getWarehouseTree = async () => {
 // 打开对话框
 const openDialog = (type, row = null) => {
   showDialog.value = true
-  
+
   // 重置表单
   resetFormData()
-  
+
   // 获取仓库树形结构
   getWarehouseTree()
-  
+
   if (type === 'add') {
     title.value = '新增仓库信息'
     disabledFlag.value = false
@@ -181,7 +156,7 @@ const openDialog = (type, row = null) => {
       Object.assign(formData, { ...row })
     }
   }
-  
+
   // 清除校验（仅在非查看时需要）
   nextTick(() => {
     if (formRef.value && type !== 'view') {
@@ -206,7 +181,7 @@ const cancel = () => {
   resetFormData()
   title.value = '新增仓库信息'
   loading.value = false
-  
+
   nextTick(() => {
     if (formRef.value) {
       formRef.value.resetFields()
@@ -219,11 +194,11 @@ const cancel = () => {
 // 提交表单
 const submitForm = () => {
   if (!formRef.value) return
-  
+
   formRef.value.validate(async (valid) => {
     if (valid) {
       loading.value = true
-      
+
       try {
         if (formData.id) {
           // 编辑
@@ -258,22 +233,23 @@ const submitForm = () => {
 const handleTree = (data, idField = 'id', parentIdField = 'parentId', childrenField = 'children') => {
   const tree = []
   const map = {}
-  
-  if (!data || !Array.isArray(data)) return []
-  
+
   data.forEach(item => {
-    map[item[idField]] = { ...item, [childrenField]: [] }
+    map[item[idField]] = { ...item }
   })
-  
+
   data.forEach(item => {
     const parent = map[item[parentIdField]]
     if (parent) {
+      if (!parent[childrenField]) {
+        parent[childrenField] = []
+      }
       parent[childrenField].push(map[item[idField]])
     } else {
       tree.push(map[item[idField]])
     }
   })
-  
+
   return tree
 }
 

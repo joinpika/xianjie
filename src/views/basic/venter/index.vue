@@ -1,28 +1,11 @@
 <template>
   <div class="app-container">
-    <el-form 
-      :model="queryParams" 
-      ref="queryFormRef"
-      size="small" 
-      :inline="true" 
-      v-show="showSearch" 
-      label-width="68px"
-    >
+    <el-form :model="queryParams" ref="queryFormRef" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="厂商编码" prop="factoryCode">
-        <el-input 
-          v-model="queryParams.factoryCode" 
-          placeholder="请输入厂商编码" 
-          clearable 
-          @keyup.enter="handleQuery" 
-        />
+        <el-input v-model="queryParams.factoryCode" placeholder="请输入厂商编码" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="厂商名称" prop="factoryName">
-        <el-input 
-          v-model="queryParams.factoryName" 
-          placeholder="请输入厂商名称" 
-          clearable 
-          @keyup.enter="handleQuery" 
-        />
+        <el-input v-model="queryParams.factoryName" placeholder="请输入厂商名称" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -35,34 +18,17 @@
         <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button 
-          type="success" 
-          plain 
-          icon="el-icon-edit" 
-          size="mini" 
-          :disabled="single" 
-          @click="handleUpdate"
-        >修改</el-button>
+        <el-button type="success" plain icon="el-icon-edit" size="mini" :disabled="single"
+          @click="handleUpdate">修改</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button 
-          type="danger" 
-          plain 
-          icon="el-icon-delete" 
-          size="mini" 
-          :disabled="multiple" 
-          @click="handleDelete"
-        >删除</el-button>
+        <el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple"
+          @click="handleDelete">删除</el-button>
       </el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table 
-      ref="ownTableRef" 
-      v-loading="loading" 
-      :data="postList" 
-      @selection-change="handleSelectionChange"
-    >
+    <el-table ref="ownTableRef" v-loading="loading" :data="postList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="厂商编码" align="center" prop="factoryCode" />
       <el-table-column label="厂商名称" align="center" prop="factoryName" />
@@ -77,46 +43,19 @@
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button 
-            size="mini" 
-            type="text" 
-            icon="el-icon-edit" 
-            @click="handleUpdate(scope.row)"
-          >修改</el-button>
-          <el-button 
-            size="mini" 
-            type="text" 
-            icon="el-icon-delete" 
-            @click="handleDelete(scope.row)" 
-            style="color: #F20000;"
-          >删除</el-button>
+          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)">修改</el-button>
+          <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)"
+            style="color: #F20000;">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <pagination 
-      v-show="total > 0" 
-      :total="total" 
-      v-model:page="queryParams.pageNum" 
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList" 
-    />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 添加或修改岗位对话框 -->
-    <el-dialog 
-      :title="title" 
-      v-model="open" 
-      width="500px" 
-      append-to-body
-      @close="cancel"
-    >
-      <el-form 
-        ref="formRef" 
-        :model="form" 
-        :rules="rules" 
-        label-width="80px" 
-        size="small"
-      >
+    <el-dialog :title="title" v-model="open" width="500px" append-to-body @close="cancel">
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="80px" size="small">
         <el-form-item label="厂商编码" prop="factoryCode">
           <el-input v-model="form.factoryCode" placeholder="请输入厂商编码" />
         </el-form-item>
@@ -242,7 +181,7 @@ const reset = () => {
   form.factoryAddress = ''
   form.contactPerson = ''
   form.contactPhone = ''
-  
+
   // 重置表单验证
   if (formRef.value) {
     formRef.value.clearValidate()
@@ -301,7 +240,7 @@ const handleUpdate = async (row) => {
 /** 提交按钮 */
 const submitForm = async () => {
   if (!formRef.value) return
-  
+
   await formRef.value.validate(async (valid) => {
     if (valid) {
       try {
@@ -325,7 +264,7 @@ const submitForm = async () => {
 const handleDelete = (row) => {
   const postIds = row.id || ids.value
   const postCodes = row.factoryCode || codes.value
-  
+
   ElMessageBox.confirm('是否确认删除厂商编码为"' + postCodes + '"的数据项？', '警告', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
@@ -338,7 +277,7 @@ const handleDelete = (row) => {
     } catch (error) {
       console.error('删除失败:', error)
     }
-  }).catch(() => {})
+  }).catch(() => { })
 }
 
 /** 导出按钮操作（注释掉） */

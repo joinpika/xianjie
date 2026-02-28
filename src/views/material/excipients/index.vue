@@ -4,27 +4,28 @@
       <div class="header-tit">辅料</div>
       <!-- 搜索区域 -->
       <div class="search-box">
-        <el-form :inline="true" :model="searchForm" size="small">
+        <el-form :inline="true" :model="searchForm">
           <el-form-item label="辅料名称">
-            <el-input v-model="searchForm.auxName" placeholder="请输入辅料名称" style="width: 100%" />
+            <el-input v-model="searchForm.auxName" placeholder="请输入辅料名称" style="width: 100%" @keyup.enter="getList" />
           </el-form-item>
           <el-form-item label="规格型号">
-            <el-input v-model="searchForm.specModel" placeholder="请输入规格型号" style="width: 100%" />
+            <el-input v-model="searchForm.specModel" placeholder="请输入规格型号" style="width: 100%" @keyup.enter="getList" />
           </el-form-item>
         </el-form>
         <div class="search-btns">
-          <el-button type="primary" :icon="Search" size="small" @click="getList">搜索</el-button>
-          <el-button :icon="Refresh" size="small" @click="handleReset">重置</el-button>
+          <el-button type="primary" :icon="Search" @click="getList">搜索</el-button>
+          <el-button :icon="Refresh" @click="handleReset">重置</el-button>
         </div>
       </div>
       <div class="box-line"></div>
       <!-- 操作按钮区域 -->
       <div class="operation-btns">
-        <el-button type="primary" :icon="Plus" size="small" @click="handleDialog('add')">新增</el-button>
+        <el-button type="primary" :icon="Plus" @click="handleDialog('add')">新增</el-button>
       </div>
       <!-- 表格 -->
       <div class="box-table">
-        <el-table v-loading="loading" :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+        <el-table v-loading="loading" :data="tableData" style="width: 100%"
+          :header-cell-style="{ backgroundColor: '#f5f7fa' }">
           <el-table-column type="index" align="center" label="序号" width="50" />
           <el-table-column prop="auxCode" label="辅料编码" align="center" width="100" />
           <el-table-column prop="auxName" label="辅料名称" align="center" width="100" />
@@ -47,7 +48,8 @@
             <template #default="scope">
               <el-button size="small" type="primary" link @click="handleDialog('view', scope.row)">查看</el-button>
               <el-button size="small" type="primary" link @click="handleDialog('edit', scope.row)">修改</el-button>
-              <el-button size="small" type="danger" link @click="handleDelete(scope.row)" class="button-del">删除</el-button>
+              <el-button size="small" type="danger" link @click="handleDelete(scope.row)"
+                class="button-del">删除</el-button>
             </template>
           </el-table-column>
         </el-table>

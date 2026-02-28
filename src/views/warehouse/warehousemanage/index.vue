@@ -3,25 +3,15 @@
     <div class="wrap-content">
       <!-- 搜索区域 -->
       <div class="search-box">
-        <el-form :inline="true" :model="searchForm" size="small">
+        <el-form :inline="true" :model="searchForm">
           <el-form-item label="入库日期">
-            <el-date-picker 
-              v-model="inboundDate" 
-              type="daterange" 
-              range-separator="至" 
-              start-placeholder="开始日期"
-              end-placeholder="结束日期" 
-              value-format="YYYY-MM-DD" 
-            />
+            <el-date-picker v-model="inboundDate" type="daterange" range-separator="至" start-placeholder="开始日期"
+              end-placeholder="结束日期" value-format="YYYY-MM-DD" class="form-input" />
           </el-form-item>
           <el-form-item label="物料分类">
             <el-select v-model="searchForm.inventoryType" placeholder="请选择">
-              <el-option 
-                v-for="item in materialTypeOptions" 
-                :key="item.value" 
-                :label="item.label"
-                :value="item.value"
-              />
+              <el-option v-for="item in materialTypeOptions" :key="item.value" :label="item.label"
+                :value="item.value" />
             </el-select>
           </el-form-item>
         </el-form>
@@ -39,55 +29,40 @@
           <pane size="16">
             <el-col>
               <div class="head-container">
-                <el-tree 
-                  ref="treeRef" 
-                  :data="deptOptions" 
-                  :props="defaultProps" 
-                  :expand-on-click-node="false"
-                  :filter-node-method="filterNode" 
-                  node-key="id" 
-                  default-expand-all 
-                  highlight-current
-                  @node-click="handleNodeClick" 
-                />
+                <el-tree ref="treeRef" :data="deptOptions" :props="defaultProps" :expand-on-click-node="false"
+                  :filter-node-method="filterNode" node-key="id" default-expand-all highlight-current
+                  @node-click="handleNodeClick" />
               </div>
             </el-col>
           </pane>
           <pane size="84">
             <el-col>
               <div>
-                <el-table 
-                  v-loading="loading" 
-                  :data="tableData" 
-                  style="width: 100%" 
-                  :header-cell-style="{ backgroundColor: '#f5f7fa' }"  
-                  height="550px"
-                >
+                <el-table v-loading="loading" :data="tableData" style="width: 100%"
+                  :header-cell-style="{ backgroundColor: '#f5f7fa' }" height="550px">
                   <el-table-column type="index" align="center" label="序号" width="50" />
                   <el-table-column prop="warehouseName" label="仓库名称" align="center" min-width="100" />
-                  <el-table-column prop="locationName" label="库位名称" align="center" min-width="100"/>
-                  <el-table-column prop="inventoryType" label="物料分类" min-width="100" align="center" :show-overflow-tooltip="true" >
+                  <el-table-column prop="locationName" label="库位名称" align="center" min-width="100" />
+                  <el-table-column prop="inventoryType" label="物料分类" min-width="100" align="center"
+                    :show-overflow-tooltip="true">
                     <template #default="scope">
                       {{ getMaterialTypeLabel(scope.row.inventoryType) }}
                     </template>
                   </el-table-column>
-                  <el-table-column prop="itemCode" label="物料编码" align="center" min-width="100"/>
+                  <el-table-column prop="itemCode" label="物料编码" align="center" min-width="100" />
                   <el-table-column prop="itemName" label="物料名称" width="150" :show-overflow-tooltip="true" />
                   <el-table-column prop="unit" label="单位" align="center" />
                   <el-table-column prop="stockQuantity" label="当前库存数量" align="center" width="150" />
                   <el-table-column prop="updateTime" label="最后操作时间" align="center" width="160" />
                   <el-table-column label="操作" width="180" fixed="right" align="center">
                     <template #default="scope">
-                      <el-button size="small" type="primary" link @click="handleDialog('view', scope.row)">查看</el-button>
+                      <el-button size="small" type="primary" link
+                        @click="handleDialog('view', scope.row)">查看</el-button>
                     </template>
                   </el-table-column>
                 </el-table>
-                <pagination 
-                  v-model:page="searchForm.pageNum" 
-                  v-model:limit="searchForm.pageSize"
-                  :total="total" 
-                  @pagination="getList" 
-                />
+                <pagination v-model:page="searchForm.pageNum" v-model:limit="searchForm.pageSize" :total="total"
+                  @pagination="getList" />
               </div>
             </el-col>
           </pane>
@@ -177,7 +152,7 @@ const getDeptTree = async () => {
 // 获取列表数据
 const getList = async () => {
   loading.value = true
-  
+
   // 设置日期范围
   if (inboundDate.value && inboundDate.value.length === 2) {
     searchForm.beginInboundDate = inboundDate.value[0]
@@ -186,12 +161,12 @@ const getList = async () => {
     searchForm.beginInboundDate = ''
     searchForm.endInboundDate = ''
   }
-  
+
   try {
     const res = await getBusInventoryList({
       ...searchForm
     })
-    
+
     if (res.code === 200) {
       tableData.value = res.rows || []
       total.value = res.total || 0

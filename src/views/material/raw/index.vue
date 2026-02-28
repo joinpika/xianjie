@@ -4,31 +4,34 @@
       <div class="header-tit">原材料</div>
       <!-- 搜索区域 -->
       <div class="search-box">
-        <el-form :inline="true" :model="searchForm" size="small">
+        <el-form :inline="true" :model="searchForm">
           <el-form-item label="原材料名称">
-            <el-input v-model="searchForm.materialName" placeholder="请输入原材料名称" style="width: 100%" @keyup.enter="getList"/>
+            <el-input v-model="searchForm.materialName" placeholder="请输入原材料名称" style="width: 100%"
+              @keyup.enter="getList" />
           </el-form-item>
           <el-form-item label="规格型号">
-            <el-input v-model="searchForm.specModel" placeholder="请输入规格型号" style="width: 100%" @keyup.enter="getList"/>
+            <el-input v-model="searchForm.specModel" placeholder="请输入规格型号" style="width: 100%" @keyup.enter="getList" />
           </el-form-item>
         </el-form>
         <div class="search-btns">
-          <el-button type="primary" icon="Search" size="small" @click="getList">搜索</el-button>
-          <el-button icon="Refresh" size="small" @click="handleReset">重置</el-button>
+          <el-button type="primary" icon="Search" @click="getList">搜索</el-button>
+          <el-button icon="Refresh" @click="handleReset">重置</el-button>
         </div>
       </div>
       <div class="box-line"></div>
       <!-- 操作按钮区域 -->
       <div class="operation-btns">
-        <el-button type="primary" icon="Plus" size="small" @click="handleDialog('add')">新增</el-button>
+        <el-button type="primary" icon="Plus" @click="handleDialog('add')">新增</el-button>
       </div>
       <!-- 表格 -->
       <div class="box-table">
-        <el-table v-loading="loading" :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+        <el-table v-loading="loading" :data="tableData" style="width: 100%"
+          :header-cell-style="{ backgroundColor: '#f5f7fa' }">
           <el-table-column type="index" align="center" label="序号" width="50" />
           <el-table-column prop="materialCode" label="原材料编码" align="center" width="100" />
           <el-table-column prop="materialName" label="原材料名称" align="center" width="100" />
-          <el-table-column prop="specModel" label="规格型号 (mm)" align="center" width="120" :show-overflow-tooltip="true" />
+          <el-table-column prop="specModel" label="规格型号 (mm)" align="center" width="120"
+            :show-overflow-tooltip="true" />
           <el-table-column prop="unit" label="单位" align="center" />
           <el-table-column prop="isCoated" label="是否镀膜" align="center">
             <template #default="scope">
@@ -47,17 +50,18 @@
           <!-- <el-table-column prop="createBy" label="创建者" align="center" /> -->
           <el-table-column prop="createTime" label="创建时间" align="center" width="160" />
           <el-table-column prop="enableTime" label="启用时间" align="center" width="160" />
-          <el-table-column prop="remark" label="备注" align="center" :show-overflow-tooltip="true"/>
+          <el-table-column prop="remark" label="备注" align="center" :show-overflow-tooltip="true" />
           <el-table-column label="操作" fixed="right" align="center" width="180">
             <template #default="scope">
-              <el-button size="small" type="text" @click="handleDialog('view', scope.row)">查看</el-button>
-              <el-button size="small" type="text" @click="handleDialog('edit', scope.row)">修改</el-button>
-              <el-button size="small" type="text" @click="handleDelete(scope.row)" class="button-del">删除</el-button>
+              <el-button size="small" type="primary" link @click="handleDialog('view', scope.row)">查看</el-button>
+              <el-button size="small" type="primary" link @click="handleDialog('edit', scope.row)">修改</el-button>
+              <el-button size="small" type="danger" link @click="handleDelete(scope.row)"
+                class="button-del">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
-        <pagination v-model:page="searchForm.pageNum" v-model:limit="searchForm.pageSize"
-          :total="total" @pagination="getList" />
+        <pagination v-model:page="searchForm.pageNum" v-model:limit="searchForm.pageSize" :total="total"
+          @pagination="getList" />
       </div>
 
     </div>
@@ -97,7 +101,7 @@ const tableData = ref([])
 const rawDialog = ref(null)
 
 const coatedStyle = (coated) => {
-  if(coated == 1){
+  if (coated == 1) {
     return { color: "#409EFF" };
   } else {
     return { color: "#F56C6C " };

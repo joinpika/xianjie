@@ -1,17 +1,19 @@
 <template>
   <div class="app-container">
     <el-card class="box-card">
-      <div slot="header" class="clearfix">
-        <span class="el-icon-document">待办任务</span>
-        <el-tag style="margin-left:10px">发起人:{{ startUser }}</el-tag>
-        <el-tag>任务节点:{{ taskName }}</el-tag>
-        <el-button style="float: right;" size="mini" type="danger" @click="goBack">关闭</el-button>
-      </div>
+      <template #header>
+        <div class="clearfix">
+          <span class="el-icon-document">待办任务</span>
+          <el-tag style="margin-left:10px">发起人:{{ startUser }}</el-tag>
+          <el-tag>任务节点:{{ taskName }}</el-tag>
+          <el-button style="float: right;" size="mini" type="danger" @click="goBack">关闭</el-button>
+        </div>
+      </template>
       <el-tabs tab-position="top" v-model="activeName" @tab-click="handleClick">
         <!--表单信息-->
         <el-tab-pane label="表单信息" name="1">
           <el-col :span="16" :offset="4">
-            <v-form-render ref="vFormRef"/>
+            <v-form-render ref="vFormRef" />
             <div style="margin-left:10%;margin-bottom: 20px;font-size: 14px;">
               <el-button type="primary" @click="handleComplete">审 批</el-button>
             </div>
@@ -24,38 +26,34 @@
           <el-col :span="16" :offset="4">
             <div class="block">
               <el-timeline>
-                <el-timeline-item
-                  v-for="(item,index ) in flowRecordList"
-                  :key="index"
-                  :icon="setIcon(item.finishTime)"
-                  :color="setColor(item.finishTime)"
-                >
+                <el-timeline-item v-for="(item, index) in flowRecordList" :key="index" :icon="setIcon(item.finishTime)"
+                  :color="setColor(item.finishTime)">
                   <p style="font-weight: 700">{{ item.taskName }}</p>
                   <el-card :body-style="{ padding: '10px' }">
                     <el-descriptions class="margin-top" :column="1" size="small" border>
                       <el-descriptions-item v-if="item.assigneeName" label-class-name="my-label">
-                        <template slot="label"><i class="el-icon-user"></i>办理人</template>
+                        <template #label><i class="el-icon-user"></i>办理人</template>
                         {{ item.assigneeName }}
                         <el-tag type="info" size="mini">{{ item.deptName }}</el-tag>
                       </el-descriptions-item>
                       <el-descriptions-item v-if="item.candidate" label-class-name="my-label">
-                        <template slot="label"><i class="el-icon-user"></i>候选办理</template>
+                        <template #label><i class="el-icon-user"></i>候选办理</template>
                         {{ item.candidate }}
                       </el-descriptions-item>
                       <el-descriptions-item label-class-name="my-label">
-                        <template slot="label"><i class="el-icon-date"></i>接收时间</template>
+                        <template #label><i class="el-icon-date"></i>接收时间</template>
                         {{ item.createTime }}
                       </el-descriptions-item>
                       <el-descriptions-item v-if="item.finishTime" label-class-name="my-label">
-                        <template slot="label"><i class="el-icon-date"></i>处理时间</template>
+                        <template #label><i class="el-icon-date"></i>处理时间</template>
                         {{ item.finishTime }}
                       </el-descriptions-item>
                       <el-descriptions-item v-if="item.duration" label-class-name="my-label">
-                        <template slot="label"><i class="el-icon-time"></i>耗时</template>
+                        <template #label><i class="el-icon-time"></i>耗时</template>
                         {{ item.duration }}
                       </el-descriptions-item>
                       <el-descriptions-item v-if="item.comment" label-class-name="my-label">
-                        <template slot="label"><i class="el-icon-tickets"></i>处理意见</template>
+                        <template #label><i class="el-icon-tickets"></i>处理意见</template>
                         {{ item.comment.comment }}
                       </el-descriptions-item>
                     </el-descriptions>
@@ -67,61 +65,61 @@
         </el-tab-pane>
         <!--流程图-->
         <el-tab-pane label="流程图" name="3">
-          <bpmn-viewer :flowData="flowData" :procInsId="taskForm.procInsId"/>
+          <bpmn-viewer :flowData="flowData" :procInsId="taskForm.procInsId" />
         </el-tab-pane>
       </el-tabs>
       <!--审批任务-->
-      <el-dialog :title="completeTitle" :visible.sync="completeOpen" width="60%" append-to-body>
+      <el-dialog :title="completeTitle" v-model="completeOpen" width="60%" append-to-body>
         <el-form ref="taskForm" :model="taskForm">
           <el-form-item prop="targetKey">
             <flow-user v-if="checkSendUser" :checkType="checkType" @handleUserSelect="handleUserSelect"></flow-user>
             <flow-role v-if="checkSendRole" @handleRoleSelect="handleRoleSelect"></flow-role>
           </el-form-item>
           <el-form-item label="处理意见" label-width="80px" prop="comment"
-                        :rules="[{ required: true, message: '请输入处理意见', trigger: 'blur' }]">
-            <el-input type="textarea" v-model="taskForm.comment" placeholder="请输入处理意见"/>
+            :rules="[{ required: true, message: '请输入处理意见', trigger: 'blur' }]">
+            <el-input type="textarea" v-model="taskForm.comment" placeholder="请输入处理意见" />
           </el-form-item>
         </el-form>
-        <span slot="footer" class="dialog-footer">
-          <el-button @click="completeOpen = false">取 消</el-button>
-          <el-button type="primary" @click="taskComplete">确 定</el-button>
-        </span>
+        <template #footer>
+          <span class="dialog-footer">
+            <el-button @click="completeOpen = false">取 消</el-button>
+            <el-button type="primary" @click="taskComplete">确 定</el-button>
+          </span>
+        </template>
       </el-dialog>
       <!--退回流程-->
-      <el-dialog :title="returnTitle" :visible.sync="returnOpen" width="40%" append-to-body>
+      <el-dialog :title="returnTitle" v-model="returnOpen" width="40%" append-to-body>
         <el-form ref="taskForm" :model="taskForm" label-width="80px">
           <el-form-item label="退回节点" prop="targetKey">
             <el-radio-group v-model="taskForm.targetKey">
-              <el-radio-button
-                v-for="item in returnTaskList"
-                :key="item.id"
-                :label="item.id"
-              >{{ item.name }}
+              <el-radio-button v-for="item in returnTaskList" :key="item.id" :label="item.id">{{ item.name }}
               </el-radio-button>
             </el-radio-group>
           </el-form-item>
-          <el-form-item label="退回意见" prop="comment"
-                        :rules="[{ required: true, message: '请输入意见', trigger: 'blur' }]">
-            <el-input style="width: 50%" type="textarea" v-model="taskForm.comment" placeholder="请输入意见"/>
+          <el-form-item label="退回意见" prop="comment" :rules="[{ required: true, message: '请输入意见', trigger: 'blur' }]">
+            <el-input style="width: 50%" type="textarea" v-model="taskForm.comment" placeholder="请输入意见" />
           </el-form-item>
         </el-form>
-        <span slot="footer" class="dialog-footer">
-              <el-button @click="returnOpen = false">取 消</el-button>
-              <el-button type="primary" @click="taskReturn">确 定</el-button>
+        <template #footer>
+          <span class="dialog-footer">
+            <el-button @click="returnOpen = false">取 消</el-button>
+            <el-button type="primary" @click="taskReturn">确 定</el-button>
           </span>
+        </template>
       </el-dialog>
       <!--驳回流程-->
-      <el-dialog :title="rejectTitle" :visible.sync="rejectOpen" width="40%" append-to-body>
+      <el-dialog :title="rejectTitle" v-model="rejectOpen" width="40%" append-to-body>
         <el-form ref="taskForm" :model="taskForm" label-width="80px">
-          <el-form-item label="驳回意见" prop="comment"
-                        :rules="[{ required: true, message: '请输入意见', trigger: 'blur' }]">
-            <el-input style="width: 50%" type="textarea" v-model="taskForm.comment" placeholder="请输入意见"/>
+          <el-form-item label="驳回意见" prop="comment" :rules="[{ required: true, message: '请输入意见', trigger: 'blur' }]">
+            <el-input style="width: 50%" type="textarea" v-model="taskForm.comment" placeholder="请输入意见" />
           </el-form-item>
         </el-form>
-        <span slot="footer" class="dialog-footer">
+        <template #footer>
+          <span class="dialog-footer">
             <el-button @click="rejectOpen = false">取 消</el-button>
             <el-button type="primary" @click="taskReject">确 定</el-button>
           </span>
+        </template>
       </el-dialog>
     </el-card>
   </div>
@@ -144,7 +142,7 @@ import {
   flowTaskForm
 } from "@/api/flowable/todo";
 import BpmnViewer from '@/components/Process/viewer';
-import "@riophae/vue-treeselect/dist/vue-treeselect.css";
+import "vue3-treeselect/dist/vue3-treeselect.css";
 
 const { proxy } = getCurrentInstance();
 const route = useRoute();
@@ -384,7 +382,7 @@ function handleComplete() {
 /** 用户审批任务 */
 function taskComplete() {
   const hasVariables = Object.keys(taskForm.value.variables).length > 0;
-  
+
   if (!hasVariables && checkSendUser.value) {
     proxy.$modal.msgError("请选择流程接收人员!");
     return;
@@ -397,7 +395,7 @@ function taskComplete() {
     proxy.$modal.msgError("请输入审批意见!");
     return;
   }
-  
+
   complete(taskForm.value).then(response => {
     proxy.$modal.msgSuccess(response.msg);
     goBack();
@@ -468,7 +466,7 @@ function handleButtonClick(method) {
   margin-bottom: 20px;
 }
 
-.el-tag + .el-tag {
+.el-tag+.el-tag {
   margin-left: 10px;
 }
 

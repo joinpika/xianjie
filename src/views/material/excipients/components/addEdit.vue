@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-dialog :title="title" v-model="showDialog" width="750px" @close="cancel" class="dialog-material">
-      <el-form ref="formRef" :model="formData" label-width="110px" :rules="formRules" size="small">
+      <el-form ref="formRef" :model="formData" label-width="110px" :rules="formRules">
         <el-row :gutter="10">
           <el-col :xs="24" :sm="12">
             <el-form-item label="辅料名称" prop="auxName">
@@ -56,7 +56,7 @@
           <el-col :xs="24" :sm="12">
             <el-form-item label="启用时间" prop="enableTime">
               <el-date-picker v-model="formData.enableTime" placeholder="请输入启用时间" style="width: 100%"
-                value-format="yyyy-MM-dd HH:mm:ss" type="datetime" :disabled="disabledFlag" />
+                format="YYYY-MM-DD" value-format="YYYY-MM-DD" type="date" :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="12">
@@ -72,10 +72,14 @@
           </el-col>
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button size="small" type="primary" v-if="!disabledFlag" @click="submitForm" :loading="loadingFlag">保存</el-button>
-        <el-button size="small" @click="cancel">{{ disabledFlag ? '关闭' : '取消' }}</el-button>
-      </div>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button size="small" type="primary" v-if="!disabledFlag" @click="submitForm"
+            :loading="loadingFlag">保存</el-button>
+          <el-button size="small" @click="cancel">{{ disabledFlag ? '关闭' : '取消' }}</el-button>
+        </div>
+      </template>
+
     </el-dialog>
     <!-- 选择厂商抽屉（已注释） -->
   </div>
@@ -132,6 +136,18 @@ const formRules = reactive({
   vendorId: [
     { required: true, message: "请选择厂商", trigger: "change" },
   ],
+  specModel: [
+    { required: true, message: "请输入规格型号", trigger: "blur" },
+  ],
+  unit: [
+    { required: true, message: "请选择单位", trigger: "change" },
+  ],
+  safetyStock: [
+    { required: true, message: "请输入最低库存", trigger: "blur" },
+  ],
+  enableTime: [
+    { required: true, message: "请选择启用时间", trigger: "change" },
+  ],
   purchaseQuantity: [
     { required: true, message: "请输入采购数量", trigger: "blur" },
     {
@@ -174,7 +190,7 @@ const resetFormData = () => {
 const openDialog = (type, row = null) => {
   showDialog.value = true
   resetFormData()
-  
+
   if (type === "add") {
     title.value = "新增汽玻物料"
     disabledFlag.value = false
@@ -195,7 +211,7 @@ const openDialog = (type, row = null) => {
       })
     }
   }
-  
+
   // 清除校验（仅在非查看时需要）
   nextTick(() => {
     if (formRef.value && type !== "view") {
@@ -221,11 +237,11 @@ const cancel = () => {
 // 提交表单
 const submitForm = () => {
   if (!formRef.value) return
-  
+
   formRef.value.validate((valid) => {
     if (valid) {
       loadingFlag.value = true
-      
+
       if (formData.id) {
         // 编辑
         updatePost(formData).then(() => {

@@ -2,23 +2,11 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryFormRef" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="名称" prop="name">
-        <el-input
-          v-model="queryParams.name"
-          placeholder="请输入名称"
-          clearable
-          size="small"
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.name" placeholder="请输入名称" clearable size="small" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="开始时间" prop="deployTime">
-        <el-date-picker 
-          clearable 
-          size="small"
-          v-model="queryParams.deployTime"
-          type="date"
-          value-format="YYYY-MM-DD"
-          placeholder="选择时间"
-        />
+        <el-date-picker clearable size="small" v-model="queryParams.deployTime" type="date" value-format="YYYY-MM-DD"
+          placeholder="选择时间" />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="Search" size="small" @click="handleQuery">搜索</el-button>
@@ -28,24 +16,11 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="Plus"
-          size="small"
-          @click="handleLoadXml"
-        >新增</el-button>
+        <el-button type="success" plain icon="Plus" size="small" @click="handleLoadXml">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="Delete"
-          size="small"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['system:deployment:remove']"
-        >删除</el-button>
+        <el-button type="danger" plain icon="Delete" size="small" :disabled="multiple" @click="handleDelete"
+          v-hasPermi="['system:deployment:remove']">删除</el-button>
       </el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList" />
     </el-row>
@@ -56,19 +31,15 @@
         <div>1、XML文件中的流程定义id属性用作流程定义的key参数。</div>
         <div>2、XML文件中的流程定义name属性用作流程定义的name参数。如果未给定name属性，会使用id作为name。</div>
         <div>3、当每个唯一key的流程第一次部署时，指定版本为1。对其后所有使用相同key的流程定义，部署时版本会在该key当前已部署的最高版本号基础上加1。key参数用于区分流程定义。</div>
-        <div>4、id参数设置为{processDefinitionKey}:{processDefinitionVersion}:{generated-id}，其中generated-id是一个唯一数字，用以保证在集群环境下，流程定义缓存中，流程id的唯一性。</div>
+        <div>
+          4、id参数设置为{processDefinitionKey}:{processDefinitionVersion}:{generated-id}，其中generated-id是一个唯一数字，用以保证在集群环境下，流程定义缓存中，流程id的唯一性。
+        </div>
       </template>
     </el-alert>
 
-    <el-table 
-      v-loading="loading" 
-      fit 
-      :data="definitionList" 
-      border 
-      @selection-change="handleSelectionChange"
-    >
+    <el-table v-loading="loading" fit :data="definitionList" border @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="流程编号" align="center" prop="deploymentId" :show-overflow-tooltip="true"/>
+      <el-table-column label="流程编号" align="center" prop="deploymentId" :show-overflow-tooltip="true" />
       <el-table-column label="流程标识" align="center" prop="flowKey" :show-overflow-tooltip="true" />
       <el-table-column label="流程分类" align="center" prop="category" />
       <el-table-column label="流程名称" align="center" width="120" :show-overflow-tooltip="true">
@@ -80,9 +51,11 @@
       </el-table-column>
       <el-table-column label="业务表单" align="center" :show-overflow-tooltip="true">
         <template #default="{ row }">
-          <el-button v-if="row.formId" type="primary" link @click="handleForm(row.formId)">
-            <span>{{ row.formName }}</span>
-          </el-button>
+          <div v-if="row.formId">
+            <el-button type="primary" link @click="handleForm(row.formId)">
+              <span>{{ row.formName }}</span>
+            </el-button>
+          </div>
           <label v-else>暂无表单</label>
         </template>
       </el-table-column>
@@ -97,25 +70,33 @@
           <el-tag type="warning" v-if="row.suspensionState === 2">挂起</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="部署时间" align="center" prop="deploymentTime" width="180"/>
+      <el-table-column label="部署时间" align="center" prop="deploymentTime" width="180" />
       <el-table-column label="操作" width="250" fixed="right" class-name="small-padding fixed-width">
         <template #default="{ row }">
           <el-button @click="handleLoadXml(row)" icon="Edit" type="primary" link size="small">设计</el-button>
-          <el-button @click="handleAddForm(row)" icon="Promotion" type="primary" link size="small" v-if="row.formId == null">配置主表单</el-button>
-          <el-button @click="handleUpdateSuspensionState(row)" icon="VideoPause" type="primary" link size="small" v-if="row.suspensionState === 1">挂起</el-button>
-          <el-button @click="handleUpdateSuspensionState(row)" icon="VideoPlay" type="primary" link size="small" v-if="row.suspensionState === 2">激活</el-button>
-          <el-button @click="handleDelete(row)" icon="Delete" type="primary" link size="small" v-hasPermi="['system:deployment:remove']">删除</el-button>
+
+          <template v-if="row.formId == null">
+            <el-button @click="handleAddForm(row)" icon="Promotion" type="primary" link size="small">配置主表单</el-button>
+          </template>
+
+          <template v-if="row.suspensionState === 1">
+            <el-button @click="handleUpdateSuspensionState(row)" icon="VideoPause" type="primary" link
+              size="small">挂起</el-button>
+          </template>
+
+          <template v-if="row.suspensionState === 2">
+            <el-button @click="handleUpdateSuspensionState(row)" icon="VideoPlay" type="primary" link
+              size="small">激活</el-button>
+          </template>
+
+          <el-button @click="handleDelete(row)" icon="Delete" type="primary" link size="small"
+            v-hasPermi="['system:deployment:remove']">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 添加或修改流程定义对话框 -->
     <el-dialog :title="title" v-model="open" width="500px" append-to-body>
@@ -134,34 +115,21 @@
 
     <!-- bpmn20.xml导入对话框 -->
     <el-dialog :title="upload.title" v-model="upload.open" width="400px" append-to-body>
-      <el-upload
-        ref="uploadRef"
-        :limit="1"
-        accept=".xml"
-        :headers="upload.headers"
-        :action="upload.url + '?name=' + upload.name + '&category=' + upload.category"
-        :disabled="upload.isUploading"
-        :on-progress="handleFileUploadProgress"
-        :on-success="handleFileSuccess"
-        :auto-upload="false"
-        drag
-      >
+      <el-upload ref="uploadRef" :limit="1" accept=".xml" :headers="upload.headers"
+        :action="upload.url + '?name=' + upload.name + '&category=' + upload.category" :disabled="upload.isUploading"
+        :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" :auto-upload="false" drag>
         <el-icon class="el-icon--upload"><upload-filled /></el-icon>
         <div class="el-upload__text">
           将文件拖到此处，或 <em>点击上传</em>
         </div>
         <template #tip>
           <div class="el-upload__tip">
-            流程名称：<el-input v-model="upload.name"/>
+            流程名称：<el-input v-model="upload.name" />
             流程分类：
             <div>
               <el-select v-model="upload.category" placeholder="请选择流程分类">
-                <el-option
-                  v-for="dict in dictStore.dicts.sys_process_category"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                />
+                <el-option v-for="dict in sys_process_category" :key="dict.value" :label="dict.label"
+                  :value="dict.value" />
               </el-select>
             </div>
           </div>
@@ -178,13 +146,13 @@
 
     <!-- 流程图 -->
     <el-dialog :title="readImage.title" v-model="readImage.open" width="70%" append-to-body>
-      <bpmn-viewer :flowData="flowData"/>
+      <bpmn-viewer :flowData="flowData" />
     </el-dialog>
 
     <!--表单配置详情-->
     <el-dialog :title="formTitle" v-model="formConfOpen" width="50%" append-to-body>
       <div class="test-form">
-        <v-form-render :form-data="formData" ref="vFormRef"/>
+        <v-form-render :form-data="formData" ref="vFormRef" />
       </div>
     </el-dialog>
 
@@ -192,14 +160,8 @@
     <el-dialog :title="formDeployTitle" v-model="formDeployOpen" width="60%" append-to-body>
       <el-row :gutter="24">
         <el-col :span="10" :xs="24">
-          <el-table
-            ref="singleTableRef"
-            :data="formList"
-            border
-            highlight-current-row
-            @current-change="handleCurrentChange"
-            style="width: 100%"
-          >
+          <el-table ref="singleTableRef" :data="formList" border highlight-current-row
+            @current-change="handleCurrentChange" style="width: 100%">
             <el-table-column label="表单编号" align="center" prop="formId" />
             <el-table-column label="表单名称" align="center" prop="formName" />
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -209,19 +171,13 @@
             </el-table-column>
           </el-table>
 
-          <pagination
-            small
-            layout="prev, pager, next"
-            v-show="formTotal > 0"
-            :total="formTotal"
-            v-model:page="formQueryParams.pageNum"
-            v-model:limit="formQueryParams.pageSize"
-            @pagination="ListFormDeploy"
-          />
+          <pagination small layout="prev, pager, next" v-show="formTotal > 0" :total="formTotal"
+            v-model:page="formQueryParams.pageNum" v-model:limit="formQueryParams.pageSize"
+            @pagination="ListFormDeploy" />
         </el-col>
         <el-col :span="14" :xs="24">
           <div class="test-form">
-            <v-form-render :form-data="formData" ref="vFormCurrentRowRef"/>
+            <v-form-render :form-data="formData" ref="vFormCurrentRowRef" />
           </div>
         </el-col>
       </el-row>
@@ -230,17 +186,16 @@
 </template>
 
 <script setup>
-import { 
-  ref, 
-  reactive, 
-  onMounted, 
-  nextTick, 
-  getCurrentInstance 
+import {
+  ref,
+  reactive,
+  onMounted,
+  nextTick,
+  getCurrentInstance
 } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { UploadFilled } from '@element-plus/icons-vue'
-import { useDictStore } from '@/store/modules/dict' // 根据实际路径调整
 
 // API 导入
 import {
@@ -265,9 +220,9 @@ defineOptions({
 
 // 获取实例和路由
 const { proxy } = getCurrentInstance()
+const { sys_process_category } = proxy.useDict("sys_process_category");
 const route = useRoute()
 const router = useRouter()
-const dictStore = useDictStore()
 
 // Refs
 const queryFormRef = ref()
@@ -386,7 +341,7 @@ const handleClose = (done) => {
     type: 'warning'
   }).then(() => {
     done()
-  }).catch(() => {})
+  }).catch(() => { })
 }
 
 const cancel = () => {
@@ -433,7 +388,7 @@ const handleAdd = () => {
 }
 
 const handleLoadXml = (row) => {
-  router.push({ 
+  router.push({
     path: '/flowable/definition/model',
     query: { deployId: row?.deploymentId }
   })
@@ -542,7 +497,7 @@ const handleUpdate = async (row) => {
 const submitForm = () => {
   formRef.value.validate(async (valid) => {
     if (!valid) return
-    
+
     try {
       if (form.id != null) {
         await updateDeployment(form)
@@ -563,8 +518,8 @@ const handleDelete = async (row) => {
   const deploymentIds = row.deploymentId || ids.value
   try {
     await ElMessageBox.confirm(
-      '是否确认删除流程定义编号为"' + deploymentIds + '"的数据项?', 
-      "警告", 
+      '是否确认删除流程定义编号为"' + deploymentIds + '"的数据项?',
+      "警告",
       {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
@@ -585,8 +540,8 @@ const handleDelete = async (row) => {
 const handleExport = async () => {
   try {
     await ElMessageBox.confirm(
-      '是否确认导出所有流程定义数据项?', 
-      "警告", 
+      '是否确认导出所有流程定义数据项?',
+      "警告",
       {
         confirmButtonText: "确定",
         cancelButtonText: "取消",

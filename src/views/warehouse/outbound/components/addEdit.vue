@@ -1,50 +1,34 @@
 <template>
   <div>
-    <el-dialog 
-      v-loading="showLoading" 
-      :title="title" 
-      v-model="showDialog" 
-      width="1200px" 
-      @close="cancel"
-      class="dialog-material"
-    >
-      <el-form ref="formRef" :model="formData" label-width="110px" :rules="formRules" size="small">
+    <el-dialog v-loading="showLoading" :title="title" v-model="showDialog" width="1200px" @close="cancel"
+      class="dialog-material">
+      <el-form ref="formRef" :model="formData" label-width="110px" :rules="formRules">
         <el-row :gutter="10">
           <el-col :span="6">
             <el-form-item label="出库单号" prop="busOutboundMain.outboundNo">
-              <div v-if="disabledFlag && formData.busOutboundMain.outboundNo">{{ formData.busOutboundMain.outboundNo }}</div>
-              <el-input 
-                v-else 
-                v-model="formData.busOutboundMain.outboundNo" 
-                placeholder="请输入出库单号" 
-                style="width: 200px;"
-                :disabled="disabledFlag" 
-              />
+              <div v-if="disabledFlag && formData.busOutboundMain.outboundNo">{{ formData.busOutboundMain.outboundNo }}
+              </div>
+              <el-input v-else v-model="formData.busOutboundMain.outboundNo" placeholder="请输入出库单号" style="width: 200px;"
+                :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="物料分类" prop="busOutboundMain.inventoryType">
-              <el-select 
-                v-if="materialTypeOptions.length && !disabledFlag"
-                v-model="formData.busOutboundMain.inventoryType" 
-                placeholder="请选择物料分类" 
-                style="width: 200px;"
-              >
-                <el-option 
-                  v-for="item in materialTypeOptions" 
-                  :key="item.value" 
-                  :label="item.label"
-                  :value="item.value"
-                />
+              <el-select v-if="dict.type.material_type.length && !disabledFlag"
+                v-model="formData.busOutboundMain.inventoryType" placeholder="请选择物料分类" style="width: 200px;">
+                <el-option v-for="dict in dict.type.material_type" :key="dict.value" :label="dict.label"
+                  :value="dict.value"></el-option>
               </el-select>
-              <span v-if="materialTypeOptions.length && disabledFlag && formData.busOutboundMain.inventoryType !== ''">
-                {{ getMaterialTypeLabel(formData.busOutboundMain.inventoryType) || '-' }}
+              <span
+                v-if="dict.type.material_type.length && disabledFlag && formData.busOutboundMain.inventoryType !== ''">
+                {{dict.type.material_type.find(val => val.value == formData.busOutboundMain.inventoryType).label || '-'
+                }}
               </span>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
-      
+
       <div class="tableBox">
         <div class="tit">
           <div>仓库名称</div>
@@ -60,58 +44,26 @@
         <div class="boxBody">
           <div v-for="(item, index) in formData.busOutboundDetailList" :key="index" class="row">
             <div class="col">
-              <treeselect 
-                v-model="item.warehouseId" 
-                :options="warehouseOptions" 
-                :normalizer="normalizer"
-                placeholder="选择仓库" 
-                :disabled="disabledFlag" 
-                @select="(val) => handleWarehouseChange(val, index)"
-                :appendToBody="true" 
-                :zIndex="9999" 
-                style="font-size: 12px;" 
-                :searchable="true"
-                :clearable="true"
-                :default-expand-level="1"
-                search-nested
-              />
+              <el-tree-select v-model="item.warehouseId" :data="warehouseOptions"
+                :props="{ label: 'warehouseName', value: 'id', children: 'children' }" node-key="id" value-key="id"
+                :check-strictly="true" placeholder="选择仓库" :disabled="disabledFlag"
+                @change="(val) => handleWarehouseChange({ id: val }, index)" style="width: 100%; font-size: 12px;"
+                :filterable="true" :clearable="true" :default-expand-all="false" />
             </div>
             <div class="col">
               <div v-if="disabledFlag && item.locationName">{{ item.locationName }}</div>
-              <el-select 
-                v-else
-                clearable 
-                filterable 
-                :disabled="disabledFlag"
-                @change="(value) => handleLocationChange(value, index)" 
-                v-model="item.locationId" 
-                placeholder="选择库位"
-                style="width: 100%;"
-              >
-                <el-option 
-                  v-for="location in locationOptions" 
-                  :key="location.id" 
-                  :label="location.locationName"
-                  :value="location.id"
-                />
+              <el-select v-else clearable filterable :disabled="disabledFlag"
+                @change="(value) => handleLocationChange(value, index)" v-model="item.locationId" placeholder="选择库位"
+                style="width: 100%;">
+                <el-option v-for="location in locationOptions" :key="location.id" :label="location.locationName"
+                  :value="location.id" />
               </el-select>
             </div>
             <div class="col">
-              <el-select 
-                clearable 
-                filterable 
-                @change="(value) => itemCodeChange(value, index)" 
-                v-model="item.itemCode" 
-                placeholder="请选择物料编码"
-                style="width: 100%" 
-                :disabled="disabledFlag"
-              >
-                <el-option 
-                  v-for="inventory in inventoryOptions" 
-                  :key="inventory.id" 
-                  :label="inventory.itemCode"
-                  :value="inventory.itemCode"
-                />
+              <el-select clearable filterable @change="(value) => itemCodeChange(value, index)" v-model="item.itemCode"
+                placeholder="请选择物料编码" style="width: 100%" :disabled="disabledFlag">
+                <el-option v-for="inventory in inventoryOptions" :key="inventory.id" :label="inventory.itemCode"
+                  :value="inventory.itemCode" />
               </el-select>
             </div>
             <div class="col">
@@ -133,14 +85,17 @@
         </div>
         <div style="margin-top: 16px; text-align: left;">
           <el-button type="primary" link size="default" @click="addRow" v-if="!disabledFlag">
-            <el-icon><Plus /></el-icon> 增加一行
+            <el-icon>
+              <Plus />
+            </el-icon> 增加一行
           </el-button>
         </div>
       </div>
-      
+
       <template #footer>
         <div class="dialog-footer">
-          <el-button size="small" type="primary" v-if="!disabledFlag" @click="submitForm" :loading="loading">保存</el-button>
+          <el-button size="small" type="primary" v-if="!disabledFlag" @click="submitForm"
+            :loading="loading">保存</el-button>
           <el-button size="small" @click="cancel">{{ disabledFlag ? '关闭' : '取消' }}</el-button>
         </div>
       </template>
@@ -149,11 +104,9 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, nextTick } from 'vue'
+import { ref, reactive, onMounted, nextTick, getCurrentInstance } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Delete, Plus } from '@element-plus/icons-vue'
-import {Treeselect} from 'vue3-treeselect'
-import 'vue3-treeselect/dist/vue3-treeselect.css'
 import { addBusOutbound, updateBusOutbound, getBusLocationList, getBusInventoryAllList, getBusOutboundDetailList } from '@/api/statistics/busInventory'
 import { listBusWarehouseTreeFa } from '@/api/statistics/BusWarehouse'
 
@@ -169,6 +122,14 @@ const props = defineProps({
 const emit = defineEmits(['refreshData'])
 
 // 响应式数据
+const { proxy } = getCurrentInstance()
+const { material_type } = proxy.useDict("material_type")
+const dict = reactive({
+  type: {
+    material_type: material_type
+  }
+})
+
 const loading = ref(false)
 const showLoading = ref(false)
 const showDialog = ref(false)
@@ -218,15 +179,47 @@ const inventoryOptions = ref([])
 const showLocation = ref(true)
 
 // 转换仓库数据结构
-const normalizer = (node) => {
-  if (node.children && !node.children.length) {
-    delete node.children
+const handleTree = (data, idField = 'id', parentIdField = 'parentId', childrenField = 'children') => {
+  if (!Array.isArray(data)) return []
+
+  const isAlreadyTree = data.some(item => item[childrenField] && item[childrenField].length > 0)
+  const cleanEmptyChildren = (list) => {
+    return list.map(item => {
+      const newItem = { ...item }
+      if (newItem[childrenField] && newItem[childrenField].length === 0) {
+        delete newItem[childrenField]
+      } else if (newItem[childrenField] && newItem[childrenField].length > 0) {
+        newItem[childrenField] = cleanEmptyChildren(newItem[childrenField])
+      }
+      return newItem
+    })
   }
-  return {
-    id: node.id,
-    label: node.warehouseName,
-    children: node.children
+
+  if (isAlreadyTree) {
+    return cleanEmptyChildren(data)
   }
+
+  const tree = []
+  const map = {}
+
+  data.forEach(item => {
+    map[item[idField]] = { ...item }
+    if (map[item[idField]][childrenField] && map[item[idField]][childrenField].length === 0) {
+      delete map[item[idField]][childrenField]
+    }
+  })
+
+  data.forEach(item => {
+    const parent = map[item[parentIdField]]
+    if (parent) {
+      if (!parent[childrenField]) parent[childrenField] = []
+      parent[childrenField].push(map[item[idField]])
+    } else {
+      tree.push(map[item[idField]])
+    }
+  })
+
+  return tree
 }
 
 // 获取物料分类标签
@@ -240,7 +233,7 @@ const getWarehouseTree = async () => {
   try {
     const response = await listBusWarehouseTreeFa()
     if (response.code === 200) {
-      warehouseOptions.value = response.data
+      warehouseOptions.value = handleTree(response.data, 'id')
     } else {
       ElMessage.error(response.msg)
     }
@@ -271,10 +264,10 @@ const getLocationList = async (warehouseId) => {
 // 打开对话框
 const openDialog = (type, row = null) => {
   showDialog.value = true
-  
+
   // 重置表单数据
   resetFormData()
-  
+
   if (type === 'add') {
     title.value = '新增出库单'
     disabledFlag.value = false
@@ -355,13 +348,13 @@ const cancel = () => {
   resetFormData()
   title.value = '新增出库单'
   loading.value = false
-  
+
   nextTick(() => {
     if (formRef.value) {
       formRef.value.resetFields()
     }
   })
-  
+
   // 通知父组件刷新数据
   emit('refreshData')
 }
@@ -369,7 +362,7 @@ const cancel = () => {
 // 提交表单
 const submitForm = () => {
   if (!formRef.value) return
-  
+
   formRef.value.validate((valid) => {
     if (valid) {
       if (formData.id) {
@@ -455,6 +448,7 @@ const handleLocationChange = (value, index) => {
     locationId: formData.busOutboundDetailList[index].locationId
   }).then((response) => {
     if (response.code === 200) {
+      console.log("物料编码", response.data)
       inventoryOptions.value = response.data
     } else {
       ElMessage.error(response.msg)
@@ -538,18 +532,23 @@ defineExpose({
 .vue-treeselect {
   font-size: 12px !important;
 }
+
 .vue-treeselect__placeholder {
   font-size: 12px !important;
 }
+
 .vue-treeselect__value-container {
   font-size: 12px !important;
 }
+
 .vue-treeselect__menu {
   font-size: 12px !important;
 }
+
 .vue-treeselect__input {
   font-size: 12px !important;
 }
+
 .vue-treeselect__tag {
   font-size: 12px !important;
 }

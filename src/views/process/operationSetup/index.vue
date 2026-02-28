@@ -4,30 +4,17 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" label-width="120px">
         <el-form-item label="文件等级：">
-          <el-input
-            v-model="searchForm.levelDegree"
-            placeholder="请输入"
-            class="form-input"
-            @keyup.enter="getList"
-          />
+          <el-input v-model="searchForm.levelDegree" placeholder="请输入" class="form-input" @keyup.enter="getList" />
         </el-form-item>
         <el-form-item label="状态：">
-          <el-select
-            v-model="searchForm.status"
-            filterable
-            clearable
-            placeholder="请选择"
-            class="form-input"
-            @keyup.enter="getList"
-          >
+          <el-select v-model="searchForm.status" filterable clearable placeholder="请选择" class="form-input"
+            @keyup.enter="getList">
             <el-option label="正常" value="1" />
             <el-option label="停用" value="2" />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
-          <el-button type="primary" :icon="Search" @click="getList"
-            >查询</el-button
-          >
+          <el-button type="primary" :icon="Search" @click="getList">查询</el-button>
           <el-button :icon="Refresh" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
@@ -37,49 +24,22 @@
     <div class="form-function">
       <div class="header">
         <span class="text-header">文件等级</span>
-        <el-button
-          type="primary"
-          class="form-btn form-right"
-          size="small"
-          plain
-          :icon="Plus"
-          @click="handleAdd"
-          >新建</el-button
-        >
+        <el-button type="primary" class="form-btn form-right" plain :icon="Plus" @click="handleAdd">新建</el-button>
       </div>
       <div class="header-after">
-        <i
-          class="el-icon-warning-outline"
-          style="color: #409eff; margin: 0 8px"
-        ></i>
-        <span class="after-header"
-          >已选择<span style="color: #1890ff"> 4 </span>项目
-          服务调用总计：2</span
-        >
+        <i class="el-icon-warning-outline" style="color: #409eff; margin: 0 8px"></i>
+        <span class="after-header">已选择<span style="color: #1890ff"> 4 </span>项目
+          服务调用总计：2</span>
         <el-button type="text" @click="handleClear">清空</el-button>
       </div>
     </div>
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table
-        :data="tableData"
-        style="width: 100%"
-        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-      >
+      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="index" align="center" label="序号" width="50" />
-        <el-table-column
-          prop="levelCode"
-          label="文件等级编码"
-          align="center"
-          :show-overflow-tooltip="true"
-        />
-        <el-table-column
-          prop="levelDegree"
-          label="文件等级"
-          align="center"
-          :show-overflow-tooltip="true"
-        />
+        <el-table-column prop="levelCode" label="文件等级编码" align="center" :show-overflow-tooltip="true" />
+        <el-table-column prop="levelDegree" label="文件等级" align="center" :show-overflow-tooltip="true" />
         <el-table-column prop="createByName" label="创建者" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" />
         <el-table-column prop="status" label="状态" align="center">
@@ -92,119 +52,57 @@
         <el-table-column prop="remark" label="备注" align="center" />
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template #default="scope">
-            <el-button size="small" type="text" @click="handleEdit(scope.row)"
-              >修改</el-button
-            >
-            <el-button size="small" type="text" @click="handleDelete(scope.row)"
-              >删除</el-button
-            >
+            <el-button size="small" type="text" @click="handleEdit(scope.row)">修改</el-button>
+            <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
-      <pagination
-        :total="total"
-        v-model:page="searchForm.pageNum"
-        v-model:limit="searchForm.pageSize"
-        @pagination="getList"
-      />
+      <pagination :total="total" v-model:page="searchForm.pageNum" v-model:limit="searchForm.pageSize"
+        @pagination="getList" />
     </div>
 
     <!-- 编辑/新增对话框 -->
-    <el-dialog
-      :title="dialogTitle"
-      v-model="dialogVisible"
-      width="45%"
-      :before-close="handleClose"
-    >
-      <el-form
-        ref="formRef"
-        :model="formData"
-        label-width="150px"
-        :rules="formRules"
-        style="padding: 0 20px"
-      >
+    <el-dialog :title="dialogTitle" v-model="dialogVisible" width="45%" :before-close="handleClose">
+      <el-form ref="formRef" :model="formData" label-width="150px" :rules="formRules" style="padding: 0 20px">
         <el-row :gutter="10">
           <el-col :xs="24" :sm="12">
             <el-form-item label="文件等级编码：" prop="levelCode">
-              <el-input
-                v-model="formData.levelCode"
-                disabled
-                placeholder="请输入文件类别编码"
-                style="width: 100%"
-              />
+              <el-input v-model="formData.levelCode" disabled placeholder="请输入文件类别编码" style="width: 100%" />
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="12">
             <el-form-item label="文件等级：" prop="levelDegree">
-              <el-input
-                v-model="formData.levelDegree"
-                placeholder="请输入文件类别名称"
-                style="width: 100%"
-              />
+              <el-input v-model="formData.levelDegree" placeholder="请输入文件类别名称" style="width: 100%" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :xs="24" :sm="12">
             <el-form-item label="创建者：" prop="createBy">
-              <el-select
-                v-model="formData.createBy"
-                style="width: 100%"
-                placeholder="请选择创建者"
-              >
-                <el-option
-                  v-for="item in userList"
-                  :key="item.userId"
-                  :label="item.nickName"
-                  :value="item.userId"
-                />
+              <el-select v-model="formData.createBy" style="width: 100%" placeholder="请选择创建者">
+                <el-option v-for="item in userList" :key="item.userId" :label="item.nickName" :value="item.userId" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="12">
             <el-form-item label="创建时间：" prop="createTime">
-              <el-date-picker
-                v-model="formData.createTime"
-                placeholder="请输入创建时间"
-                style="width: 100%"
-                value-format="YYYY-MM-DD"
-                type="date"
-              />
+              <el-date-picker v-model="formData.createTime" placeholder="请输入创建时间" style="width: 100%"
+                value-format="YYYY-MM-DD" type="date" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :xs="24" :sm="12">
             <el-form-item label="查看文件等级权限：" prop="viewRoleIds">
-              <el-select
-                v-model="formData.viewRoleIds"
-                style="width: 100%"
-                multiple
-                placeholder="请选择权限"
-              >
-                <el-option
-                  v-for="item in roleList"
-                  :key="item.roleId"
-                  :label="item.roleName"
-                  :value="item.roleId"
-                />
+              <el-select v-model="formData.viewRoleIds" style="width: 100%" multiple placeholder="请选择权限">
+                <el-option v-for="item in roleList" :key="item.roleId" :label="item.roleName" :value="item.roleId" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="12">
             <el-form-item label="修改文件等级权限：" prop="modifyRoleIds">
-              <el-select
-                v-model="formData.modifyRoleIds"
-                style="width: 100%"
-                multiple
-                placeholder="请选择权限"
-              >
-                <el-option
-                  v-for="item in roleList"
-                  :key="item.roleId"
-                  :label="item.roleName"
-                  :value="item.roleId"
-                />
+              <el-select v-model="formData.modifyRoleIds" style="width: 100%" multiple placeholder="请选择权限">
+                <el-option v-for="item in roleList" :key="item.roleId" :label="item.roleName" :value="item.roleId" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -212,27 +110,16 @@
         <el-row>
           <el-col :span="24">
             <el-form-item label="状态：" prop="status">
-              <el-switch
-                v-model="formData.status"
-                :active-value="1"
-                :inactive-value="2"
-                active-text="正常"
-                inactive-text="停用"
-                :disabled="isReadOnly"
-              />
+              <el-switch v-model="formData.status" :active-value="1" :inactive-value="2" active-text="正常"
+                inactive-text="停用" :disabled="isReadOnly" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="24">
             <el-form-item label="备注：" prop="remark" style="width: 100%">
-              <el-input
-                v-model="formData.remark"
-                type="textarea"
-                :rows="4"
-                placeholder="请输入备注"
-                class="form-input-all"
-              />
+              <el-input v-model="formData.remark" type="textarea" :rows="4" placeholder="请输入备注"
+                class="form-input-all" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -246,15 +133,8 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :name="'导入结果_' + new Date().getTime() + '.xlsx'"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :name="'导入结果_' + new Date().getTime() + '.xlsx'" worksheet="导入结果" class="hidden" />
   </div>
 </template>
 

@@ -1,27 +1,27 @@
 <template>
   <div>
-  <v-form-designer ref="vfDesigner" :designer-config="designerConfig">
-    <!-- 保存按钮 -->
-    <template #customSaveButton>
-      <el-button type="text" @click="saveFormJson"><i class="el-icon-s-promotion" />保存</el-button>
-    </template>
-  </v-form-designer>
+    <v-form-designer ref="vfDesigner" :designer-config="designerConfig">
+      <!-- 保存按钮 -->
+      <template #customSaveButton>
+        <el-button type="text" @click="saveFormJson"><i class="el-icon-s-promotion" />保存</el-button>
+      </template>
+    </v-form-designer>
 
-  <!--系统表单信息-->
-  <el-dialog :title="formTitle" :visible.sync="formOpen" width="500px" append-to-body>
-    <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-      <el-form-item label="表单名称" prop="formName">
-        <el-input v-model="form.formName" placeholder="请输入表单名称" />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input v-model="form.remark" placeholder="请输入备注" />
-      </el-form-item>
-    </el-form>
-    <div slot="footer" class="dialog-footer">
-      <el-button type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="cancel">取 消</el-button>
-    </div>
-  </el-dialog>
+    <!--系统表单信息-->
+    <el-dialog :title="formTitle" v-model="formOpen" width="500px" append-to-body>
+      <el-form ref="configFormRef" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="表单名称" prop="formName">
+          <el-input v-model="form.formName" placeholder="请输入表单名称" />
+        </el-form-item>
+        <el-form-item label="备注" prop="remark">
+          <el-input v-model="form.remark" placeholder="请输入备注" />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitForm">确 定</el-button>
+        <el-button @click="cancel">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -29,7 +29,6 @@
 import { ref, reactive, toRefs, getCurrentInstance, onMounted, nextTick } from "vue";
 import { useRoute } from 'vue-router';
 import { addForm, getForm, updateForm } from "@/api/flowable/form";
-import { StrUtil } from '@/utils/StrUtil';
 
 const { proxy } = getCurrentInstance();
 const route = useRoute();
@@ -64,7 +63,7 @@ const { form, rules, designerConfig } = toRefs(data);
 
 onMounted(() => {
   const formId = route.query?.formId;
-  if (StrUtil.isNotBlank(formId)) {
+  if (formId != null && formId !== '') {
     getForm(formId).then(res => {
       nextTick(() => {
         // 加载表单json数据
@@ -114,7 +113,7 @@ function saveFormJson() {
 
 /** 提交按钮 */
 function submitForm() {
-  proxy.$refs["form"].validate(valid => {
+  proxy.$refs["configFormRef"].validate(valid => {
     if (valid) {
       if (form.value.formId != null) {
         updateForm(form.value).then(response => {
@@ -147,17 +146,18 @@ function reset() {
     formContent: null,
     remark: null
   };
-  proxy.resetForm("form");
+  proxy.resetForm("configFormRef");
 }
 </script>
 
 <style lang="scss" scoped>
 body {
-  margin: 0;  /* 如果页面出现垂直滚动条，则加入此行CSS以消除之 */
+  margin: 0;
+  /* 如果页面出现垂直滚动条，则加入此行CSS以消除之 */
 }
-.el-container.main-container{
+
+.el-container.main-container {
   background: #fff;
   margin-left: 0 !important;
 }
-
 </style>

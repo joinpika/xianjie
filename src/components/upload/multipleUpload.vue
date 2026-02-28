@@ -3,20 +3,9 @@
     <!-- 多文件上传区域 -->
     <div class="upload-button-wrapper">
       <div style="text-align: left; margin-bottom: 10px;">
-        <el-upload
-          ref="uploadImage"
-          action="#"
-          :http-request="httpRequest"
-          :before-upload="beforeAvatarUpload"
-          :before-remove="confirmRemoveFile"
-          :on-remove="onRemove"
-          :auto-upload="false"
-          multiple
-          :file-list="fileList"
-          accept="*"
-          :on-change="handleFileChange"
-          :disabled="disabled"
-        >
+        <el-upload ref="uploadImage" action="#" :http-request="httpRequest" :before-upload="beforeAvatarUpload"
+          :before-remove="confirmRemoveFile" :on-remove="onRemove" :auto-upload="false" multiple :file-list="fileList"
+          accept="*" :on-change="handleFileChange" :disabled="disabled">
           <div style="text-align: left;">
             <el-button size="small" icon="el-icon-upload" type="primary" :disabled="disabled">选择文件</el-button>
           </div>
@@ -24,8 +13,8 @@
         <div class="el-upload__tip">
           单个文件大小不超过550M，最多可上传{{ limit }}个文件
         </div>
-          <!-- 自定义文件列表 -->
-  <!-- <div class="files-display">
+        <!-- 自定义文件列表 -->
+        <!-- <div class="files-display">
     <div
       v-for="file in fileList"
       :key="file.uid"
@@ -43,8 +32,8 @@
       </div>
     </div>
       </div> -->
+      </div>
     </div>
-  </div>
   </div>
 </template>
 <script setup>
@@ -54,7 +43,7 @@ import { uploads } from '@/api/tool/upload'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 
 const props = defineProps({
-  value: {
+  modelValue: {
     type: Array,
     default: () => []
   },
@@ -65,7 +54,7 @@ const props = defineProps({
   disabled: { type: Boolean, default: false }
 });
 
-const emit = defineEmits(['input', 'change'])
+const emit = defineEmits(['update:modelValue', 'change'])
 
 const fileList = ref([])
 const dialogVisible = ref(false)
@@ -80,7 +69,7 @@ const pendingFiles = ref([])
 const hasPendingFiles = computed(() => {
   return fileList.value.some(file => file.status === 'ready' && file.raw)
 });
-watch(() => props.value, (newVal) => {
+watch(() => props.modelValue, (newVal) => {
   if (newVal && Array.isArray(newVal)) {
     fileList.value = newVal.map(item => {
       const url = typeof item === 'string' ? item : (item?.name || '')
@@ -138,25 +127,25 @@ const downloadFile = (url) => {
   document.body.removeChild(link)
 };
 
-    // 处理文件选择，收集所有文件后自动批量上传
-    // handleFileChange(file, fileList) {
-    //   this.fileList = fileList
+// 处理文件选择，收集所有文件后自动批量上传
+// handleFileChange(file, fileList) {
+//   this.fileList = fileList
 
-    //   // 收集所有新选择的待上传文件
-    //   if (file.status === 'ready' && file.raw) {
-    //     // 检查是否有正在进行的上传，如果没有，则触发上传
-    //     if (!this.isUploading) {
-    //       // 收集所有状态为ready的文件
-    //       const readyFiles = this.fileList.filter(f => f.status === 'ready' && f.raw)
-    //       if (readyFiles.length > 0) {
-    //         // 延迟一小段时间确保所有文件都被添加到列表中
-    //         setTimeout(() => {
-    //           this.performBatchUpload()
-    //         }, 100)
-    //       }
-    //     }
-    //   }
-    // },
+//   // 收集所有新选择的待上传文件
+//   if (file.status === 'ready' && file.raw) {
+//     // 检查是否有正在进行的上传，如果没有，则触发上传
+//     if (!this.isUploading) {
+//       // 收集所有状态为ready的文件
+//       const readyFiles = this.fileList.filter(f => f.status === 'ready' && f.raw)
+//       if (readyFiles.length > 0) {
+//         // 延迟一小段时间确保所有文件都被添加到列表中
+//         setTimeout(() => {
+//           this.performBatchUpload()
+//         }, 100)
+//       }
+//     }
+//   }
+// },
 const handleFileChange = (file, fileListParam) => {
   // 校验文件名不能包含空格和点号
   if (file.status === 'ready' && file.raw) {
@@ -191,98 +180,98 @@ const handleFileChange = (file, fileListParam) => {
   }
 };
 
-    // 执行批量上传
-    const performBatchUpload = async () => {
-      // 收集所有待上传的文件
-      const filesToUpload = fileList.value.filter(file => file.status === 'ready' && file.raw)
+// 执行批量上传
+const performBatchUpload = async () => {
+  // 收集所有待上传的文件
+  const filesToUpload = fileList.value.filter(file => file.status === 'ready' && file.raw)
 
-      if (filesToUpload.length === 0) return
+  if (filesToUpload.length === 0) return
 
-      isUploading.value = true
-      uploading.value = true
+  isUploading.value = true
+  uploading.value = true
 
-      // 更新所有待上传文件的状态为上传中
+  // 更新所有待上传文件的状态为上传中
+  filesToUpload.forEach(file => {
+    const index = fileList.value.findIndex(f => f.uid === file.uid)
+    if (index !== -1) {
+      fileList.value[index] = { ...fileList.value[index], status: 'uploading' }
+    }
+  })
+
+  // 创建FormData并添加所有文件
+  const formData = new FormData()
+  filesToUpload.forEach(file => {
+    formData.append('files', file.raw)
+  })
+
+  try {
+    // 调用上传接口
+    const result = await uploads(formData)
+
+    if (result.code === 200 && Array.isArray(result.data)) {
+      // 更新已上传文件的状态和URL
+      filesToUpload.forEach((file, idx) => {
+        if (result.data[idx]) {
+          const index = fileList.value.findIndex(f => f.uid === file.uid)
+          if (index !== -1) {
+            fileList.value[index] = {
+              ...fileList.value[index],
+              url: result.data[idx],
+              status: 'success'
+            }
+          }
+        }
+      })
+
+      updateParentValue()
+      ElMessage.success(`成功上传 ${result.data.length} 个文件！`)
+    } else {
+      // 重置上传失败的文件状态
       filesToUpload.forEach(file => {
         const index = fileList.value.findIndex(f => f.uid === file.uid)
         if (index !== -1) {
-          fileList.value[index] = { ...fileList.value[index], status: 'uploading' }
+          fileList.value[index] = { ...fileList.value[index], status: 'ready' }
         }
       })
-
-      // 创建FormData并添加所有文件
-      const formData = new FormData()
-      filesToUpload.forEach(file => {
-        formData.append('files', file.raw)
-      })
-
-      try {
-        // 调用上传接口
-        const result = await uploads(formData)
-
-        if (result.code === 200 && Array.isArray(result.data)) {
-          // 更新已上传文件的状态和URL
-          filesToUpload.forEach((file, idx) => {
-            if (result.data[idx]) {
-              const index = fileList.value.findIndex(f => f.uid === file.uid)
-              if (index !== -1) {
-                fileList.value[index] = {
-                  ...fileList.value[index],
-                  url: result.data[idx],
-                  status: 'success'
-                }
-              }
-            }
-          })
-
-          updateParentValue()
-          ElMessage.success(`成功上传 ${result.data.length} 个文件！`)
-        } else {
-          // 重置上传失败的文件状态
-          filesToUpload.forEach(file => {
-            const index = fileList.value.findIndex(f => f.uid === file.uid)
-            if (index !== -1) {
-              fileList.value[index] = { ...fileList.value[index], status: 'ready' }
-            }
-          })
-          ElMessage.error('上传失败: ' + (result.msg || '未知错误'))
-        }
-      } catch (error) {
-        // 重置上传失败的文件状态
-        filesToUpload.forEach(file => {
-          const index = fileList.value.findIndex(f => f.uid === file.uid)
-          if (index !== -1) {
-            fileList.value[index] = { ...fileList.value[index], status: 'ready' }
-          }
-        })
-        ElMessage.error('上传异常: ' + (error.message || '网络错误'))
-      } finally {
-        isUploading.value = false
-        uploading.value = false
-
-        // 检查是否还有其他待上传文件
-        const remainingFiles = fileList.value.filter(f => f.status === 'ready' && f.raw)
-        if (remainingFiles.length > 0) {
-          // 如果还有待上传文件，继续上传
-          performBatchUpload()
-        }
+      ElMessage.error('上传失败: ' + (result.msg || '未知错误'))
+    }
+  } catch (error) {
+    // 重置上传失败的文件状态
+    filesToUpload.forEach(file => {
+      const index = fileList.value.findIndex(f => f.uid === file.uid)
+      if (index !== -1) {
+        fileList.value[index] = { ...fileList.value[index], status: 'ready' }
       }
-    };
+    })
+    ElMessage.error('上传异常: ' + (error.message || '网络错误'))
+  } finally {
+    isUploading.value = false
+    uploading.value = false
 
-    // 兼容原有的httpRequest
-    const httpRequest = ({ file }) => {
-      // 这个方法会在el-upload组件内部调用，但我们主要通过handleFileChange控制上传
-      // 这里可以保留作为兼容，但不做实际处理
-    };
+    // 检查是否还有其他待上传文件
+    const remainingFiles = fileList.value.filter(f => f.status === 'ready' && f.raw)
+    if (remainingFiles.length > 0) {
+      // 如果还有待上传文件，继续上传
+      performBatchUpload()
+    }
+  }
+};
+
+// 兼容原有的httpRequest
+const httpRequest = ({ file }) => {
+  // 这个方法会在el-upload组件内部调用，但我们主要通过handleFileChange控制上传
+  // 这里可以保留作为兼容，但不做实际处理
+};
 
 const beforeAvatarUpload = (file) => {
   // 检查文件名是否包含空格或点号
   const fileName = file.name
-  console.log("1111",fileName)
+  console.log("1111", fileName)
   if (fileName.includes(' ')) {
     ElMessage.warning('文件名不能包含空格')
     return false
   }
-  
+
   if (file.size >= 576716800) {
     ElMessage.warning('文件大小不超过550M')
     return false
@@ -315,7 +304,7 @@ const onRemove = (file, fileListParam) => {
 
 const updateParentValue = () => {
   const urls = fileList.value.filter(file => file.url).map(file => file.url)
-  emit('input', urls)
+  emit('update:modelValue', urls)
   emit('change', urls)
 };
 </script>

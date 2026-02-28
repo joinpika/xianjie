@@ -17,7 +17,7 @@
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="index" align="center" label="序号" width="50" />
-        <el-table-column prop="logId" label="日志ID" align="center"/>
+        <el-table-column prop="logId" label="日志ID" align="center" />
         <el-table-column prop="fileId" label="文件ID" align="center" />
         <el-table-column prop="fileName" label="文件名称" align="center" />
         <el-table-column prop="operationType" label="操作类型" align="center">
@@ -31,19 +31,11 @@
         <el-table-column prop="operationUser" label="操作用户" align="center" />
         <el-table-column prop="operationTime" label="操作时间" align="center" :show-overflow-tooltip="true" />
         <el-table-column prop="operationDesc" label="操作描述" align="center" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="ip" label="IP地址" align="center" width="180"/>
-        <el-table-column prop="deptId" label="部门ID" align="center" width="180"/>
+        <el-table-column prop="ip" label="IP地址" align="center" width="180" />
+        <el-table-column prop="deptId" label="部门ID" align="center" width="180" />
       </el-table>
-      <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          v-model:page-size="searchForm.pageSize"
-          v-model:current-page="searchForm.pageNum"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
-      </div>
+      <pagination :total="total" v-model:page="searchForm.pageNum" v-model:limit="searchForm.pageSize"
+        @pagination="getList" />
     </div>
   </div>
 </template>

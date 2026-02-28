@@ -1,10 +1,10 @@
 <template>
   <div class="container">
     <div class="wrap-content">
-      <div class="header-tit">成品{{type ? '('+type+')' : ''}}</div>
+      <div class="header-tit">成品{{ type ? '(' + type + ')' : '' }}</div>
       <!-- 搜索区域 -->
       <div class="search-box">
-        <el-form :inline="true" :model="searchForm" size="small">
+        <el-form :inline="true" :model="searchForm">
           <el-form-item label="成品名称">
             <el-input v-model="searchForm.productName" placeholder="请输入成品名称" @keyup.enter="getList" />
           </el-form-item>
@@ -20,7 +20,7 @@
       <div class="box-line"></div>
       <!-- 操作按钮区域 -->
       <div class="operation-btns">
-        <el-button type="primary" icon="Plus" size="small" @click="handleDialog('add')" :disabled="addFlag">新增</el-button>
+        <el-button type="primary" icon="Plus" @click="handleDialog('add')" :disabled="addFlag">新增</el-button>
         <!-- <el-button size="small" mini plain icon="Plus" @click="handleAddProduct">产品档案新增</el-button> -->
       </div>
 
@@ -39,7 +39,8 @@
           <pane size="84">
             <el-col>
               <div>
-                <el-table v-loading="loading" :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+                <el-table v-loading="loading" :data="tableData" style="width: 100%"
+                  :header-cell-style="{ backgroundColor: '#f5f7fa' }">
                   <el-table-column type="index" align="center" label="序号" width="50" />
                   <el-table-column prop="productCode" label="成品编码" align="center" :show-overflow-tooltip="true" />
                   <el-table-column prop="productName" label="成品名称" align="center" />
@@ -52,15 +53,17 @@
                   <el-table-column prop="createTime" label="创建时间" align="center" width="160" />
                   <el-table-column label="操作" width="180" fixed="right" align="center">
                     <template #default="scope">
-                      <el-button size="small" type="text" @click="handleDialog('view', scope.row)">查看</el-button>
-                      <el-button size="small" type="text" @click="handleDialog('edit', scope.row)">修改</el-button>
-                      <el-button size="small" type="text" @click="handleDelete(scope.row)"
-                        class="button-del">下架</el-button>
+                      <el-button size="small" type="primary" link
+                        @click="handleDialog('view', scope.row)">查看</el-button>
+                      <el-button size="small" type="primary" link
+                        @click="handleDialog('edit', scope.row)">修改</el-button>
+                      <el-button size="small" type="danger" link @click="handleDelete(scope.row)"
+                        class="button-del">删除</el-button>
                     </template>
                   </el-table-column>
                 </el-table>
-                <pagination v-model:page="searchForm.pageNum" v-model:limit="searchForm.pageSize"
-                  :total="total" @pagination="getList" />
+                <pagination v-model:page="searchForm.pageNum" v-model:limit="searchForm.pageSize" :total="total"
+                  @pagination="getList" />
               </div>
             </el-col>
           </pane>
@@ -69,7 +72,7 @@
 
     </div>
     <!-- (新增/修改/查看)弹窗 -->
-    <add-edit ref="rawDialog"></add-edit>
+    <add-edit ref="rawDialog" @success="getList"></add-edit>
     <!-- 产品分类档案 -->
     <!-- <el-dialog :title="titleOpen" v-model="open" width="500px" append-to-body>
       <el-form ref="formOpen" :model="formOpenData" :rules="rulesOpen" label-width="80px" size="small">
@@ -95,15 +98,15 @@ import { Splitpanes, Pane } from "splitpanes";
 import "splitpanes/dist/splitpanes.css";
 // import { listBusFileLog } from "@/file/busFileLog.js";
 import addEdit from "./components/addEdit.vue";
-import { finishedProductList,delPost } from "@/api/material/finishedProduct";
+import { finishedProductList, delPost } from "@/api/material/finishedProduct";
 
 const appStore = useAppStore()
 
 const loading = ref(true)
 const type = ref("")
 const searchForm = reactive({
-  productName:"",
-  productCode:"",
+  productName: "",
+  productCode: "",
   pageSize: 10,
   pageNum: 1,
   status: 1,
@@ -139,7 +142,7 @@ const getList = () => {
     if (res.code === 200) {
       tableData.value = res.rows;
       total.value = res.total;
-     setTimeout(() => {
+      setTimeout(() => {
         loading.value = false;
       }, 500);
     }
@@ -149,8 +152,8 @@ const getList = () => {
 // 重置
 const handleReset = () => {
   Object.assign(searchForm, {
-    productName:"",
-    productCode:"",
+    productName: "",
+    productCode: "",
     pageSize: 10,
     pageNum: 1,
     status: 1,
@@ -159,8 +162,8 @@ const handleReset = () => {
 }
 
 //新增/修改/查看
-const handleDialog = (type, row = null) => {
-  rawDialog.value?.openDialog(type, row, type.value);
+const handleDialog = (actionType, row = null) => {
+  rawDialog.value?.openDialog(actionType, row, type.value);
 }
 
 /** 查询产品档案 */
@@ -214,10 +217,10 @@ const handleNodeClick = (data) => {
 const handleDelete = (row) => {
   ElMessageBox.confirm(
     "您确认要下架" +
-      "“" +
-      row.productName +
-      "”" +
-      "产品吗？ 下架后该产品将不再在前端展示，但历史订单和数据会被保留",
+    "“" +
+    row.productName +
+    "”" +
+    "产品吗？ 下架后该产品将不再在前端展示，但历史订单和数据会被保留",
     "提示",
     {
       confirmButtonText: "确定",
@@ -226,7 +229,7 @@ const handleDelete = (row) => {
     }
   )
     .then(() => {
-     delPost(row.id).then((res) => {
+      delPost(row.id).then((res) => {
         if (res.code === 200) {
           ElMessage.success("删除成功");
           getList();

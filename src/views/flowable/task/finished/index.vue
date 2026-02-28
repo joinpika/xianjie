@@ -2,20 +2,11 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="名称" prop="name">
-        <el-input
-          v-model="queryParams.name"
-          placeholder="请输入名称"
-          clearable
-          size="small"
-          @keyup.enter.native="handleQuery"
-        />
+        <el-input v-model="queryParams.name" placeholder="请输入名称" clearable @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="开始时间" prop="deployTime">
-        <el-date-picker clearable size="small"
-                        v-model="queryParams.deployTime"
-                        type="date"
-                        value-format="yyyy-MM-dd"
-                        placeholder="选择时间">
+        <el-date-picker clearable v-model="queryParams.deployTime" type="date" value-format="yyyy-MM-dd"
+          placeholder="选择时间">
         </el-date-picker>
       </el-form-item>
       <el-form-item>
@@ -26,58 +17,38 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['system:deployment:remove']"
-        >删除</el-button>
+        <el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete"
+          v-hasPermi="['system:deployment:remove']">删除</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="finishedListTable" border @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="任务编号" align="center" prop="taskId" :show-overflow-tooltip="true"/>
-      <el-table-column label="流程名称" align="center" prop="procDefName" :show-overflow-tooltip="true"/>
+      <el-table-column label="任务编号" align="center" prop="taskId" :show-overflow-tooltip="true" />
+      <el-table-column label="流程名称" align="center" prop="procDefName" :show-overflow-tooltip="true" />
       <el-table-column label="任务节点" align="center" prop="taskName" />
       <el-table-column label="流程发起人" align="center">
         <template #default="scope">
-          <label>{{scope.row.startUserName}} <el-tag type="info" size="mini">{{scope.row.startDeptName}}</el-tag></label>
+          <label>{{ scope.row.startUserName }} <el-tag type="info"
+              size="mini">{{ scope.row.startDeptName }}</el-tag></label>
         </template>
       </el-table-column>
-      <el-table-column label="接收时间" align="center" prop="createTime" width="180"/>
-      <el-table-column label="审批时间" align="center" prop="finishTime" width="180"/>
-      <el-table-column label="耗时" align="center" prop="duration" width="180"/>
+      <el-table-column label="接收时间" align="center" prop="createTime" width="180" />
+      <el-table-column label="审批时间" align="center" prop="finishTime" width="180" />
+      <el-table-column label="耗时" align="center" prop="duration" width="180" />
       <el-table-column label="操作" width="150" fixed="right" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-tickets"
-            @click="handleFlowRecord(scope.row)"
-          >流转记录</el-button>
-           <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-refresh-left"
-            @click="handleRevoke(scope.row)"
-          >撤回
+          <el-button size="mini" type="text" icon="el-icon-tickets"
+            @click="handleFlowRecord(scope.row)">流转记录</el-button>
+          <el-button size="mini" type="text" icon="el-icon-refresh-left" @click="handleRevoke(scope.row)">撤回
           </el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <pagination
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+      @pagination="getList" />
   </div>
 </template>
 
@@ -220,7 +191,7 @@ function handleFlowRecord(row) {
 function handleRevoke(row) {
   proxy.$modal.confirm('是否确认撤回流程定义编号为"' + row.procInsId + '"的数据项?').then(function () {
     proxy.$modal.msgError("撤销功能接口尚未实现");
-  }).catch(() => {});
+  }).catch(() => { });
 }
 
 /** 修改按钮操作 */
@@ -258,24 +229,23 @@ function submitForm() {
 /** 删除按钮操作 */
 function handleDelete(row) {
   const delIds = row.id || ids.value;
-  proxy.$modal.confirm('是否确认删除流程定义编号为"' + delIds + '"的数据项?').then(function() {
+  proxy.$modal.confirm('是否确认删除流程定义编号为"' + delIds + '"的数据项?').then(function () {
     return delDeployment(delIds);
   }).then(() => {
     getList();
     proxy.$modal.msgSuccess("删除成功");
-  }).catch(() => {});
+  }).catch(() => { });
 }
 
 /** 导出按钮操作 */
 function handleExport() {
   const params = queryParams.value;
-  proxy.$modal.confirm('是否确认导出所有流程定义数据项?').then(function() {
+  proxy.$modal.confirm('是否确认导出所有流程定义数据项?').then(function () {
     return exportDeployment(params);
   }).then(response => {
     proxy.download(response.msg);
-  }).catch(() => {});
+  }).catch(() => { });
 }
 
 getList();
 </script>
-

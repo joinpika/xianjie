@@ -1,190 +1,125 @@
 <template>
   <div>
-    <el-dialog 
-      v-loading="loading" 
-      :title="title" 
-      v-model="showDialog" 
-      width="800px" 
-      @close="cancel" 
-      class="dialog-material"
-    >
-      <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules" size="small">
+    <el-dialog v-loading="loading" :title="title" v-model="showDialog" width="800px" @close="cancel"
+      class="dialog-material">
+      <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item label="仓库名称" prop="warehouseId">
-              <treeselect
-                v-model="formData.warehouseId"
-                :options="warehouseOptions"
-                :normalizer="normalizer"
-                placeholder="选择仓库"
-                :disabled="disabledFlag"
-                @select="handleWarehouseChange"
-              />
+              <treeselect v-model="formData.warehouseId" :options="warehouseOptions" :normalizer="normalizer"
+                placeholder="选择仓库" :disabled="disabledFlag" @select="handleWarehouseChange" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="库位名称" prop="locationId">
-              <el-select 
-                :disabled="showLocation || disabledFlag" 
-                v-model="formData.locationId" 
-                placeholder="选择库位"  
-                style="width: 100%;"
-                clearable
-                filterable
-              >
-                <el-option 
-                  v-for="location in locationOptions" 
-                  :key="location.id" 
-                  :label="location.locationName" 
-                  :value="location.id"
-                />
+              <el-select :disabled="showLocation || disabledFlag" v-model="formData.locationId" placeholder="选择库位"
+                style="width: 100%;" clearable filterable>
+                <el-option v-for="location in locationOptions" :key="location.id" :label="location.locationName"
+                  :value="location.id" />
               </el-select>
             </el-form-item>
           </el-col>
         </el-row>
-        
+
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item label="物料分类" prop="inventoryType">
-              <el-select 
-                v-model="formData.inventoryType" 
-                placeholder="请选择物料分类" 
-                :disabled="disabledFlag" 
-                style="width: 100%;"
-              >
-                <el-option 
-                  v-for="item in materialTypeOptions" 
-                  :key="item.value" 
-                  :label="item.label" 
-                  :value="item.value"
-                />
+              <el-select v-model="formData.inventoryType" placeholder="请选择物料分类" :disabled="disabledFlag"
+                style="width: 100%;">
+                <el-option v-for="item in materialTypeOptions" :key="item.value" :label="item.label"
+                  :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="物料编码" prop="itemCode">
-              <el-input v-model="formData.itemCode" placeholder="请输入物料编码" :disabled="disabledFlag"/>
+              <el-input v-model="formData.itemCode" placeholder="请输入物料编码" :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
         </el-row>
-        
+
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item label="物料名称" prop="itemName">
-              <el-input v-model="formData.itemName" placeholder="请输入物料名称" :disabled="disabledFlag"/>
+              <el-input v-model="formData.itemName" placeholder="请输入物料名称" :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="车型" prop="model">
-              <el-input v-model="formData.model" placeholder="请输入车型" :disabled="disabledFlag"/>
+              <el-input v-model="formData.model" placeholder="请输入车型" :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
         </el-row>
-        
+
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item label="规格型号" prop="specModel">
-              <el-input v-model="formData.specModel" placeholder="请输入规格型号（平方米）" :disabled="disabledFlag"/>
+              <el-input v-model="formData.specModel" placeholder="请输入规格型号（平方米）" :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="每车套片数" prop="quantityPerSet">
-              <el-input-number 
-                v-model="formData.quantityPerSet" 
-                placeholder="请输入每车套片数" 
-                :disabled="disabledFlag"
-                :min="0"
-                controls-position="right"
-                style="width: 100%;"
-              />
+              <el-input-number v-model="formData.quantityPerSet" placeholder="请输入每车套片数" :disabled="disabledFlag"
+                :min="0" controls-position="right" style="width: 100%;" />
             </el-form-item>
           </el-col>
         </el-row>
-        
+
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item label="切割图号" prop="cuttingDrawingNo">
-              <el-input v-model="formData.cuttingDrawingNo" placeholder="请输入切割图号" :disabled="disabledFlag"/>
+              <el-input v-model="formData.cuttingDrawingNo" placeholder="请输入切割图号" :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="单位" prop="unit">
-              <el-input v-model="formData.unit" placeholder="请输入单位" :disabled="disabledFlag"/>
+              <el-input v-model="formData.unit" placeholder="请输入单位" :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
         </el-row>
-        
+
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item label="当前库存数量" prop="stockQuantity">
-              <el-input-number 
-                v-model="formData.stockQuantity" 
-                placeholder="请输入当前库存数量" 
-                :disabled="disabledFlag"
-                :min="0"
-                controls-position="right"
-                style="width: 100%;"
-              />
+              <el-input-number v-model="formData.stockQuantity" placeholder="请输入当前库存数量" :disabled="disabledFlag"
+                :min="0" controls-position="right" style="width: 100%;" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="安全库存阈值" prop="safetyStock">
-              <el-input-number 
-                v-model="formData.safetyStock" 
-                placeholder="请输入安全库存阈值" 
-                :disabled="disabledFlag"
-                :min="0"
-                controls-position="right"
-                style="width: 100%;"
-              />
+              <el-input-number v-model="formData.safetyStock" placeholder="请输入安全库存阈值" :disabled="disabledFlag" :min="0"
+                controls-position="right" style="width: 100%;" />
             </el-form-item>
           </el-col>
         </el-row>
-        
+
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item label="入库日期" prop="inboundDate">
-              <el-date-picker 
-                style="width: 100%;" 
-                v-model="formData.inboundDate" 
-                type="date" 
-                placeholder="选择入库日期" 
-                value-format="YYYY-MM-DD" 
-                :disabled="disabledFlag"
-              />
+              <el-date-picker style="width: 100%;" v-model="formData.inboundDate" type="date" placeholder="选择入库日期"
+                value-format="YYYY-MM-DD" :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="主机工厂" prop="hostFactory">
-              <el-input v-model="formData.hostFactory" placeholder="请输入主机工厂" :disabled="disabledFlag"/>
+              <el-input v-model="formData.hostFactory" placeholder="请输入主机工厂" :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
         </el-row>
-        
+
         <el-row>
           <el-col :span="24">
             <el-form-item label="备注" prop="remark">
-              <el-input 
-                v-model="formData.remark" 
-                placeholder="请输入备注" 
-                type="textarea" 
-                :rows="2" 
-                :disabled="disabledFlag"
-              />
+              <el-input v-model="formData.remark" placeholder="请输入备注" type="textarea" :rows="2"
+                :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
-      
+
       <template #footer>
         <div class="dialog-footer">
-          <el-button 
-            :loading="loading" 
-            size="small" 
-            type="primary" 
-            v-if="!disabledFlag" 
-            @click="submitForm"
-          >
+          <el-button :loading="loading" size="small" type="primary" v-if="!disabledFlag" @click="submitForm">
             保存
           </el-button>
           <el-button :loading="loading" size="small" @click="cancel">
@@ -199,7 +134,7 @@
 <script setup>
 import { ref, reactive, onMounted, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
-import {Treeselect} from 'vue3-treeselect'
+import { Treeselect } from 'vue3-treeselect'
 import 'vue3-treeselect/dist/vue3-treeselect.css'
 import { addBusInventory, updateBusInventory, getBusLocationList } from '@/api/statistics/busInventory'
 import { listBusWarehouseTreeFa } from '@/api/statistics/BusWarehouse'
@@ -307,7 +242,7 @@ const getLocationList = async (warehouseId) => {
     locationOptions.value = []
     return
   }
-  
+
   try {
     const res = await getBusLocationList({ warehouseId })
     if (res.code === 200) {
@@ -338,13 +273,13 @@ const setDictData = (dicts) => {
 // 打开对话框
 const openDialog = (type, row = null) => {
   showDialog.value = true
-  
+
   // 重置表单
   resetFormData()
-  
+
   // 获取仓库树形结构
   getWarehouseTree()
-  
+
   if (type === 'add') {
     title.value = '新增库存信息'
     disabledFlag.value = false
@@ -367,7 +302,7 @@ const openDialog = (type, row = null) => {
       }
     }
   }
-  
+
   // 清除校验（仅在非查看时需要）
   nextTick(() => {
     if (formRef.value && type !== 'view') {
@@ -403,7 +338,7 @@ const cancel = () => {
   title.value = '新增库存信息'
   warehouseOptions.value = []
   locationOptions.value = []
-  
+
   nextTick(() => {
     if (formRef.value) {
       formRef.value.resetFields()
@@ -415,11 +350,11 @@ const cancel = () => {
 // 提交表单
 const submitForm = () => {
   if (!formRef.value) return
-  
+
   formRef.value.validate(async (valid) => {
     if (valid) {
       loading.value = true
-      
+
       try {
         if (formData.id) {
           // 编辑

@@ -7,8 +7,10 @@
           <el-input v-model="searchForm.fileTypeName" placeholder="请输入" class="form-input" @keyup.enter="getList" />
         </el-form-item>
         <el-form-item label="保密程度：">
-          <el-select v-model="searchForm.fileLevel" filterable clearable placeholder="请选择" class="form-input" @keyup.enter="getList">
-            <el-option v-for="item in secretOptions" :key="item.levelId" :label="item.levelDegree" :value="item.levelId" />
+          <el-select v-model="searchForm.fileLevel" filterable clearable placeholder="请选择" class="form-input"
+            @keyup.enter="getList">
+            <el-option v-for="item in secretOptions" :key="item.levelId" :label="item.levelDegree"
+              :value="item.levelId" />
           </el-select>
         </el-form-item>
         <el-form-item label="文件原始层级：">
@@ -28,12 +30,15 @@
         <el-table-column type="index" align="center" label="序号" width="50" />
         <el-table-column prop="fileCode" label="文件编码" align="center" min-width="130" :show-overflow-tooltip="true" />
         <el-table-column prop="fileName" label="文件名称" align="center" min-width="130" :show-overflow-tooltip="true" />
-        <el-table-column prop="fileTypeName" label="文件类别" align="center" min-width="130" :show-overflow-tooltip="true" />
-        <el-table-column prop="fileLevelName" label="保密程度" align="center" min-width="130" :show-overflow-tooltip="true" />
-        <el-table-column prop="fileCatalogName" label="文件原始层级" align="center" min-width="130" :show-overflow-tooltip="true" />
-        <el-table-column prop="startTime" label="开始时间" align="center" min-width="150"/>
-        <el-table-column prop="endTime" label="结束时间" align="center" min-width="150"/>
-        <el-table-column prop="expireDays" label="离过期还有/天" align="center" min-width="150"/>
+        <el-table-column prop="fileTypeName" label="文件类别" align="center" min-width="130"
+          :show-overflow-tooltip="true" />
+        <el-table-column prop="fileLevelName" label="保密程度" align="center" min-width="130"
+          :show-overflow-tooltip="true" />
+        <el-table-column prop="fileCatalogName" label="文件原始层级" align="center" min-width="130"
+          :show-overflow-tooltip="true" />
+        <el-table-column prop="startTime" label="开始时间" align="center" min-width="150" />
+        <el-table-column prop="endTime" label="结束时间" align="center" min-width="150" />
+        <el-table-column prop="expireDays" label="离过期还有/天" align="center" min-width="150" />
         <el-table-column label="操作" width="250" fixed="right" align="center">
           <template #default="scope">
             <el-button size="small" type="primary" link @click="handleView(scope.row)">查看</el-button>
@@ -42,7 +47,7 @@
           </template>
         </el-table-column>
       </el-table>
-      <div class="text-right mt-10">
+      <!-- <div class="text-right mt-10">
         <el-pagination
           layout="total, sizes, prev, pager, next, jumper"
           :total="total"
@@ -51,7 +56,10 @@
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
         />
-      </div>
+      </div> -->
+
+      <pagination :total="total" v-model:page="searchForm.pageNum" v-model:limit="searchForm.pageSize"
+        @pagination="getList" />
     </div>
 
     <!-- 查看文件对话框 -->
@@ -94,7 +102,8 @@
         <el-row :gutter="10">
           <el-col :xs="24" :sm="16">
             <el-form-item label="链接地址：">
-              <a v-if="viewFormData.linkAddress" :href="viewFormData.linkAddress" target="_blank">{{ viewFormData.linkAddress }}</a>
+              <a v-if="viewFormData.linkAddress" :href="viewFormData.linkAddress" target="_blank">{{
+                viewFormData.linkAddress }}</a>
               <span v-else>无</span>
             </el-form-item>
           </el-col>
@@ -117,13 +126,8 @@
               <div class="file-list">
                 <div v-for="(file, index) in viewFormData.fileAttachmentList" :key="index" class="file-item">
                   <a :href="file.filePath" class="file-link" target="_blank">{{ file.filePath }}</a>
-                  <el-button
-                    type="primary"
-                    link
-                    :icon="View"
-                    style="color:#ff6600;"
-                    @click="handlePreview(file.filePath)"
-                  />
+                  <el-button type="primary" link :icon="View" style="color:#ff6600;"
+                    @click="handlePreview(file.filePath)" />
                 </div>
                 <div v-if="!viewFormData.fileAttachmentList || viewFormData.fileAttachmentList.length === 0">无</div>
               </div>
@@ -139,15 +143,8 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :name="'导入结果_' + new Date().getTime()+'.xlsx'"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :name="'导入结果_' + new Date().getTime() + '.xlsx'" worksheet="导入结果" class="hidden" />
   </div>
 </template>
 

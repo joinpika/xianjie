@@ -58,6 +58,8 @@ const app = createApp(App)
 import vform from 'vform3-builds'
 import 'vform3-builds/dist/designer.style.css'
 
+import globalProcess from '@/components/Process/common/global'
+
 app.directive('preventReClick', preventReClick)
 // 全局方法挂载
 app.config.globalProperties.useDict = useDict
@@ -76,6 +78,8 @@ app.config.globalProperties.$moment = moment
 app.config.globalProperties.generateRandomString5 = generateRandomString5
 app.config.globalProperties.generateRandomString3 = generateRandomString3
 
+app.config.globalProperties.modelerStore = globalProcess.modelerStore
+
 // 全局组件挂载
 app.component('DictTag', DictTag)
 app.component('Pagination', Pagination)
@@ -86,12 +90,15 @@ app.component('RightToolbar', RightToolbar)
 app.component('Editor', Editor)
 app.component('DownloadExcel', JsonExcel)
 
+import i18n from './lang/index'
+
 app.use(directive)
 app.use(vform)
 app.use(router)
 app.use(store)
 app.use(plugins)
 app.use(elementIcons)
+app.use(i18n)
 app.component('svg-icon', SvgIcon)
 
 directive(app)

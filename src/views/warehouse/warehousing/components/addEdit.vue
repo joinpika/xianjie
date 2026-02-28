@@ -1,17 +1,12 @@
 <template>
   <div>
-    <el-dialog 
-      :title="title" 
-      v-model="showDialog" 
-      width="1200px" 
-      @close="cancel" 
-      class="dialog-material"
-    >
-      <el-form ref="formRef" :model="formData" label-width="130px" :rules="formRules" size="small">
+    <el-dialog :title="title" v-model="showDialog" width="1200px" @close="cancel" class="dialog-material">
+      <el-form ref="formRef" :model="formData" label-width="130px" :rules="formRules">
         <el-row :gutter="10">
           <el-col :span="6">
             <el-form-item label="物料分类" prop="inventoryType">
-              <el-select v-model="formData.inventoryType" placeholder="请选择物料分类" style="width: 100%" :disabled="disabledFlag">
+              <el-select v-model="formData.inventoryType" placeholder="请选择物料分类" style="width: 100%"
+                :disabled="disabledFlag">
                 <el-option label="成品" :value="0"></el-option>
                 <el-option label="半成品" :value="1"></el-option>
                 <el-option label="原料" :value="2"></el-option>
@@ -21,18 +16,21 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="入库单号" prop="inboundNo">
-              <el-input v-model="formData.inboundNo" placeholder="请输入入库单号" style="width: 100%" :disabled="disabledFlag" />
+              <el-input v-model="formData.inboundNo" placeholder="请输入入库单号" style="width: 100%"
+                :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
         </el-row>
-       
+
         <div>
-         <auxiliary ref="rawDataRef" :categoryId="formData.inventoryType" :disabledFlag="disabledFlag" :key="formData.inventoryType"></auxiliary>
+          <auxiliary ref="rawDataRef" :categoryId="formData.inventoryType" :disabledFlag="disabledFlag"
+            :key="formData.inventoryType"></auxiliary>
         </div>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button size="small" type="primary" v-if="!disabledFlag" @click="submitForm" :loading="loading">保存</el-button>
+          <el-button size="small" type="primary" v-if="!disabledFlag" @click="submitForm"
+            :loading="loading">保存</el-button>
           <el-button size="small" @click="cancel">{{ disabledFlag ? '关闭' : '取消' }}</el-button>
         </div>
       </template>
@@ -86,7 +84,7 @@ const openDialog = (type, row = null) => {
   showDialog.value = true;
   formData.inventoryType = null;
   formData.inboundNo = "";
-  
+
   if (type === "add") {
     title.value = "新增入库";
     disabledFlag.value = false;
@@ -123,9 +121,7 @@ const cancel = () => {
   formData.inboundNo = "";
   title.value = "新增采购入库";
   loading.value = false;
-  if(formRef.value) {
-    formRef.value.resetFields();
-  }
+  formRef.value?.resetFields();
 };
 
 const getDetailList = (id) => {
@@ -147,9 +143,9 @@ const submitForm = () => {
   formRef.value.validate((valid) => {
     if (valid) {
       const detailList = rawDataRef.value ? rawDataRef.value.productList : [];
-      
+
       if (!detailList || detailList.length === 0) {
-         return ElMessage.warning("请至少新增一项入库明细");
+        return ElMessage.warning("请至少新增一项入库明细");
       }
       for (let item of detailList) {
         if (!item.warehouseId || !item.locationId || !item.itemCode || !item.itemName || !item.quantity) {
@@ -168,13 +164,13 @@ const submitForm = () => {
           itemCode: item.itemCode,
           itemName: item.itemName,
           spec: item.specification,
-          quantity: item.quantity 
+          quantity: item.quantity
         }))
       };
 
       loading.value = true;
       addBusInboundMainadd(params).then(res => {
-        if(res.code === 200) {
+        if (res.code === 200) {
           ElMessage.success("保存成功");
           cancel();
           emit("refresh");
@@ -194,5 +190,4 @@ defineExpose({
 });
 </script>
 
-<style scoped>
-</style>
+<style scoped></style>

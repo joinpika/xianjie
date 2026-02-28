@@ -2,13 +2,8 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="表单名称" prop="formName">
-        <el-input
-          v-model="queryParams.formName"
-          placeholder="请输入表单名称"
-          clearable
-          size="small"
-          @keyup.enter.native="handleQuery"
-        />
+        <el-input v-model="queryParams.formName" placeholder="请输入表单名称" clearable size="small"
+          @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -18,24 +13,11 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-        >新增</el-button>
+        <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['flowable:form:remove']"
-        >删除</el-button>
+        <el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete"
+          v-hasPermi="['flowable:form:remove']">删除</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
@@ -47,37 +29,17 @@
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-view"
-            @click="handleDetail(scope.row)"
-          >详情</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['flowable:form:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['flowable:form:remove']"
-          >删除</el-button>
+          <el-button size="mini" type="text" icon="el-icon-view" @click="handleDetail(scope.row)">详情</el-button>
+          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)"
+            v-hasPermi="['flowable:form:edit']">修改</el-button>
+          <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)"
+            v-hasPermi="['flowable:form:remove']">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <pagination
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+      @pagination="getList" />
 
     <!-- 添加或修改流程表单对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
@@ -86,7 +48,7 @@
           <el-input v-model="form.formName" placeholder="请输入表单名称" />
         </el-form-item>
         <el-form-item label="表单内容">
-          <editor v-model="form.formContent" :min-height="192"/>
+          <editor v-model="form.formContent" :min-height="192" />
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" placeholder="请输入备注" />
@@ -100,17 +62,12 @@
 
     <!--表单详情-->
     <el-dialog :title="formTitle" :visible.sync="formRenderOpen" width="60%" append-to-body>
-        <v-form-render :form-data="formData" ref="vFormRef"/>
+      <v-form-render :form-data="formData" ref="vFormRef" />
     </el-dialog>
 
     <!--表单设计器-->
-    <el-dialog
-      custom-class="dialogClass"
-      :visible.sync="dialogVisible"
-      :close-on-press-escape="false"
-      :fullscreen=true
-      :before-close="handleClose"
-      append-to-body>
+    <el-dialog custom-class="dialogClass" :visible.sync="dialogVisible" :close-on-press-escape="false" :fullscreen=true
+      :before-close="handleClose" append-to-body>
       <v-form-designer ref="vfDesigner" :designer-config="designerConfig">
         <!-- 自定义按钮插槽演示 -->
         <template #customSaveButton>
@@ -291,7 +248,7 @@ function cancel() {
 function handleClose(done) {
   proxy.$modal.confirm('确定要关闭吗？关闭未保存的修改都会丢失？').then(() => {
     done();
-  }).catch(() => {});
+  }).catch(() => { });
 }
 
 /** 修改按钮操作 */
@@ -342,12 +299,12 @@ function submitFormData() {
 /** 删除按钮操作 */
 function handleDelete(row) {
   const formIds = row.formId || ids.value;
-  proxy.$modal.confirm('是否确认删除表单编号为"' + formIds + '"的数据项?').then(function() {
+  proxy.$modal.confirm('是否确认删除表单编号为"' + formIds + '"的数据项?').then(function () {
     return delForm(formIds);
   }).then(() => {
     getList();
     proxy.$modal.msgSuccess("删除成功");
-  }).catch(() => {});
+  }).catch(() => { });
 }
 </script>
 
@@ -357,10 +314,12 @@ function handleDelete(row) {
   width: 800px;
   padding: 15px;
 }
-/deep/ .dialogClass .el-dialog__header {
+
+:deep(.dialogClass .el-dialog__header) {
   padding: 0;
 }
-/deep/ .dialogClass .el-dialog__body {
+
+:deep(.dialogClass .el-dialog__body) {
   padding: 0;
 }
 </style>

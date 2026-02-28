@@ -1,55 +1,53 @@
 <template>
   <div class="app-container">
-    <el-card class="box-card" >
-      <div slot="header" class="clearfix">
-        <span class="el-icon-document">已发任务</span>
-        <el-button style="float: right;" size="mini" type="danger" @click="goBack">关闭</el-button>
-      </div>
-      <el-tabs  tab-position="top" v-model="activeName" @tab-click="handleClick">
+    <el-card class="box-card">
+      <template #header>
+        <div class="clearfix">
+          <span class="el-icon-document">已发任务</span>
+          <el-button style="float: right;" size="mini" type="danger" @click="goBack">关闭</el-button>
+        </div>
+      </template>
+      <el-tabs tab-position="top" v-model="activeName" @tab-click="handleClick">
         <!--表单信息-->
         <el-tab-pane label="表单信息" name="1">
           <el-col :span="16" :offset="4">
-            <v-form-render ref="vFormRef"/>
-         </el-col>
+            <v-form-render ref="vFormRef" />
+          </el-col>
         </el-tab-pane>
         <!--流程流转记录-->
         <el-tab-pane label="流转记录" name="2">
-          <el-col :span="16" :offset="4" >
+          <el-col :span="16" :offset="4">
             <div class="block">
               <el-timeline>
-                <el-timeline-item
-                  v-for="(item,index ) in flowRecordList"
-                  :key="index"
-                  :icon="setIcon(item.finishTime)"
-                  :color="setColor(item.finishTime)"
-                >
-                  <p style="font-weight: 700">{{item.taskName}}</p>
+                <el-timeline-item v-for="(item, index) in flowRecordList" :key="index" :icon="setIcon(item.finishTime)"
+                  :color="setColor(item.finishTime)">
+                  <p style="font-weight: 700">{{ item.taskName }}</p>
                   <el-card :body-style="{ padding: '10px' }">
                     <el-descriptions class="margin-top" :column="1" size="small" border>
                       <el-descriptions-item v-if="item.assigneeName" label-class-name="my-label">
-                        <template slot="label"><i class="el-icon-user"></i>办理人</template>
-                        {{item.assigneeName}}
-                        <el-tag type="info" size="mini">{{item.deptName}}</el-tag>
+                        <template #label><i class="el-icon-user"></i>办理人</template>
+                        {{ item.assigneeName }}
+                        <el-tag type="info" size="mini">{{ item.deptName }}</el-tag>
                       </el-descriptions-item>
                       <el-descriptions-item v-if="item.candidate" label-class-name="my-label">
-                        <template slot="label"><i class="el-icon-user"></i>候选办理</template>
-                        {{item.candidate}}
+                        <template #label><i class="el-icon-user"></i>候选办理</template>
+                        {{ item.candidate }}
                       </el-descriptions-item>
                       <el-descriptions-item label-class-name="my-label">
-                        <template slot="label"><i class="el-icon-date"></i>接收时间</template>
-                        {{item.createTime}}
+                        <template #label><i class="el-icon-date"></i>接收时间</template>
+                        {{ item.createTime }}
                       </el-descriptions-item>
                       <el-descriptions-item v-if="item.finishTime" label-class-name="my-label">
-                        <template slot="label"><i class="el-icon-date"></i>处理时间</template>
-                        {{item.finishTime}}
+                        <template #label><i class="el-icon-date"></i>处理时间</template>
+                        {{ item.finishTime }}
                       </el-descriptions-item>
-                      <el-descriptions-item v-if="item.duration"  label-class-name="my-label">
-                        <template slot="label"><i class="el-icon-time"></i>耗时</template>
-                        {{item.duration}}
+                      <el-descriptions-item v-if="item.duration" label-class-name="my-label">
+                        <template #label><i class="el-icon-time"></i>耗时</template>
+                        {{ item.duration }}
                       </el-descriptions-item>
                       <el-descriptions-item v-if="item.comment" label-class-name="my-label">
-                        <template slot="label"><i class="el-icon-tickets"></i>处理意见</template>
-                        {{item.comment.comment}}
+                        <template #label><i class="el-icon-tickets"></i>处理意见</template>
+                        {{ item.comment.comment }}
                       </el-descriptions-item>
                     </el-descriptions>
                   </el-card>
@@ -60,9 +58,9 @@
         </el-tab-pane>
         <!--流程图-->
         <el-tab-pane label="流程图" name="3">
-          <bpmn-viewer :flowData="flowData" :procInsId="taskForm.procInsId"/>
+          <bpmn-viewer :flowData="flowData" :procInsId="taskForm.procInsId" />
         </el-tab-pane>
-    </el-tabs>
+      </el-tabs>
     </el-card>
   </div>
 </template>
@@ -73,7 +71,7 @@ import { useRoute } from 'vue-router';
 import { flowRecord } from "@/api/flowable/finished";
 import { getProcessVariables, flowXmlAndNode } from "@/api/flowable/definition";
 import BpmnViewer from '@/components/Process/viewer';
-import "@riophae/vue-treeselect/dist/vue-treeselect.css";
+import "vue3-treeselect/dist/vue3-treeselect.css";
 
 const { proxy } = getCurrentInstance();
 const route = useRoute();
@@ -185,6 +183,7 @@ function goBack() {
   display: table;
   content: "";
 }
+
 .clearfix:after {
   clear: both
 }
@@ -194,7 +193,7 @@ function goBack() {
   margin-bottom: 20px;
 }
 
-.el-tag + .el-tag {
+.el-tag+.el-tag {
   margin-left: 10px;
 }
 

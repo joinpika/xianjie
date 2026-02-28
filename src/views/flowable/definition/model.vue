@@ -1,20 +1,8 @@
 <template>
   <div>
-    <bpmn-model
-      v-if="dataExit"
-      :xml="xml"
-      :is-view="false"
-      @save="save"
-      @showXML="showXML"
-    />
+    <bpmn-model v-if="dataExit" :xml="xml" :is-view="false" @save="save" @showXML="showXML" />
     <!--在线查看xml-->
-    <el-drawer 
-      :title="xmlTitle" 
-      :modal="false" 
-      direction="rtl" 
-      v-model="xmlOpen" 
-      size="60%"
-    >
+    <el-drawer :title="xmlTitle" :modal="false" direction="rtl" v-model="xmlOpen" size="60%">
       <!-- 设置对话框内容高度 -->
       <el-scrollbar>
         <pre v-highlight="xmlData"><code class="xml"></code></pre>
@@ -24,24 +12,19 @@
 </template>
 
 <script setup>
-import { ref, onMounted, reactive } from 'vue'
+import { ref, onMounted, reactive, getCurrentInstance } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { readXml, roleList, saveXml, userList, expList } from "@/api/flowable/definition"
 import BpmnModel from '@/components/Process'
 import vkBeautify from 'vkbeautify'
 import hljs from 'highlight.js'
-import 'highlight.js/styles/atelier-savanna-dark.css'
-import useModal from '@/hooks/useModal' // 假设你有这个hook
-import useTabs from '@/hooks/useTabs'   // 假设你有这个hook
+import 'highlight.js/styles/atom-one-dark.css'
 
-// 路由
+// 路由与代理
 const route = useRoute()
 const router = useRouter()
-
-// 模态框和标签页工具
-const { msgSuccess } = useModal()
-const { closeOpenPage } = useTabs()
+const { proxy } = getCurrentInstance()
 
 // 响应式数据
 const xml = ref("")
@@ -52,11 +35,7 @@ const xmlTitle = ref('')
 const xmlData = ref('')
 
 // 模型存储
-const modelerStore = reactive({
-  userList: [],
-  roleList: [],
-  expList: []
-})
+// (Moved to global proxy.modelerStore)
 
 // 自定义指令
 const vHighlight = {
@@ -111,10 +90,10 @@ const save = async (data) => {
       xml: data.xml
     }
     const res = await saveXml(params)
-    msgSuccess(res.msg)
+    proxy.$modal.msgSuccess(res.msg)
     // 关闭当前标签页并返回上个页面
     const obj = { path: "/flowable/definition", query: { t: Date.now() } }
-    closeOpenPage(obj)
+    proxy.$tab.closeOpenPage(obj)
   } catch (error) {
     console.error('保存失败:', error)
   }
@@ -128,10 +107,10 @@ const getDataList = async () => {
       roleList(),
       expList()
     ])
-    
-    modelerStore.userList = userRes.data
-    modelerStore.roleList = roleRes.data
-    modelerStore.expList = expRes.data
+
+    proxy.modelerStore.userList = userRes.data
+    proxy.modelerStore.roleList = roleRes.data
+    proxy.modelerStore.expList = expRes.data
     dataExit.value = true
   } catch (error) {
     console.error('获取数据列表失败:', error)
@@ -157,13 +136,13 @@ const showXML = (xmlDataParam) => {
   justify-content: center;
   align-items: center;
   overflow: hidden;
-  
+
   :deep(.el-dialog) {
     margin: 0 auto !important;
     height: 80%;
     overflow: hidden;
     background-color: #ffffff;
-    
+
     .el-dialog__body {
       position: absolute;
       left: 0;

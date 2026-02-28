@@ -2,26 +2,15 @@
   <div class="container">
     <!-- 搜索区域 -->
     <div class="search-box">
-      <el-form :inline="true" :model="searchForm" size="small" ref="outBoundFormRef">
+      <el-form :inline="true" :model="searchForm" ref="outBoundFormRef">
         <el-form-item label="出库日期" prop="dateRange">
-          <el-date-picker 
-            v-model="dateRange" 
-            value-format="YYYY-MM-DD" 
-            type="daterange" 
-            range-separator="-"
-            start-placeholder="开始日期" 
-            end-placeholder="结束日期" 
-            class="form-input"
-          />
+          <el-date-picker v-model="dateRange" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
+            start-placeholder="开始日期" end-placeholder="结束日期" class="form-input" />
         </el-form-item>
         <el-form-item label="物料分类">
           <el-select v-model="searchForm.inventoryType" placeholder="请选择">
-            <el-option 
-              v-for="item in materialTypeOptions" 
-              :key="item.value" 
-              :label="item.label"
-              :value="item.value"
-            />
+            <el-option v-for="dict in dict.type.material_type" :key="dict.value" :label="dict.label"
+              :value="dict.value"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -30,22 +19,17 @@
         </el-form-item>
       </el-form>
     </div>
-    
+
     <!-- 列表相关 -->
     <div class="box-table">
       <el-row :gutter="10">
         <el-col :span="1.5">
-          <el-button type="primary" :icon="Plus" size="small" @click="handleDialog('add')">新增出库单</el-button>
+          <el-button type="primary" :icon="Plus" @click="handleDialog('add')">新增出库单</el-button>
         </el-col>
       </el-row>
-      
-      <el-table 
-        :data="tableData" 
-        style="width: 100%; margin-top: 16px;"
-        height="550px"
-        v-loading="loading"
-        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-      >
+
+      <el-table :data="tableData" style="width: 100%; margin-top: 16px;" height="550px" v-loading="loading"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column label="序号" align="center" type="index" width="50" />
         <el-table-column label="出库单号" align="center" prop="outboundNo" />
         <el-table-column label="出库日期" align="center" prop="outboundDate" />
@@ -63,13 +47,9 @@
           </template>
         </el-table-column>
       </el-table>
-      
-      <pagination 
-        v-model:page="searchForm.pageNum" 
-        v-model:limit="searchForm.pageSize"
-        :total="total" 
-        @pagination="getList" 
-      />
+
+      <pagination v-model:page="searchForm.pageNum" v-model:limit="searchForm.pageSize" :total="total"
+        @pagination="getList" />
     </div>
 
     <!-- (新增/修改/查看)弹窗 -->
@@ -114,15 +94,22 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, nextTick } from 'vue'
+import { ref, reactive, onMounted, nextTick, getCurrentInstance } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, Plus, Upload } from '@element-plus/icons-vue'
 import { getToken } from '@/utils/auth'
 import addEdit from './components/addEdit.vue'
 import { getBusOutboundList, delBusOutbound } from '@/api/statistics/busInventory.js'
 
-// 字典数据（由父组件传入或从store获取）
-const materialTypeOptions = ref([])
+// 字典数据
+const { proxy } = getCurrentInstance()
+const { material_type } = proxy.useDict("material_type")
+
+const dict = reactive({
+  type: {
+    material_type: material_type
+  }
+})
 
 // 响应式数据
 const loading = ref(false)
@@ -154,7 +141,7 @@ const upload = reactive({
 
 // 获取物料分类标签
 const getMaterialTypeLabel = (value) => {
-  const item = materialTypeOptions.value.find(item => item.value === value)
+  const item = dict.type.material_type.find(item => item.value === value)
   return item ? item.label : value
 }
 
@@ -165,19 +152,19 @@ const handleReset = () => {
   searchForm.endInboundDate = ''
   searchForm.inventoryType = ''
   searchForm.pageNum = 1
-  
+
   // 重置表单
   if (outBoundFormRef.value) {
     outBoundFormRef.value.resetFields()
   }
-  
+
   getList()
 }
 
 // 获取列表数据
 const getList = async () => {
   loading.value = true
-  
+
   // 设置日期范围
   if (dateRange.value && dateRange.value.length === 2) {
     searchForm.beginInboundDate = dateRange.value[0]
@@ -186,7 +173,7 @@ const getList = async () => {
     searchForm.beginInboundDate = ''
     searchForm.endInboundDate = ''
   }
-  
+
   try {
     const res = await getBusOutboundList(searchForm)
     if (res.code === 200) {
