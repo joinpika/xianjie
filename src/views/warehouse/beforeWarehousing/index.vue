@@ -82,11 +82,11 @@
             <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
           </template> -->
         </el-table-column>
-        <el-table-column label="状态" align="center" prop="status">
+        <el-table-column label="状态" align="center" prop="warehousingStatus">
           <template #default="scope">
-            <el-tag v-if="scope.row.status === 0" effect="plain">待入库</el-tag>
-            <el-tag v-else-if="scope.row.status === 1" effect="plain">已入库</el-tag>
-            <el-tag v-else-if="scope.row.status === 2" effect="plain">部分入库</el-tag>
+            <el-tag v-if="scope.row.warehousingStatus === 0" effect="plain">待入库</el-tag>
+            <el-tag v-else-if="scope.row.warehousingStatus === 1" effect="plain">已入库</el-tag>
+            <el-tag v-else-if="scope.row.warehousingStatus === 2" effect="plain">部分入库</el-tag>
          </template>
         </el-table-column>
         <!-- <el-table-column label="备注" align="center" prop="remark" /> -->
