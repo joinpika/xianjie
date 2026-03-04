@@ -46,6 +46,7 @@
               <el-table-column prop="createTime" label="创建时间" align="center" width="160" />
               <el-table-column label="操作" width="180" fixed="right" align="center">
                 <template #default="scope">
+                  <el-button size="small" type="primary" link @click="handlePrint(scope.row)">打印二维码</el-button>
                   <el-button size="small" type="primary" link @click="handleDialog('view', scope.row)">查看</el-button>
                   <el-button size="small" type="primary" link @click="handleDialog('edit', scope.row)">修改</el-button>
                   <el-button size="small" type="danger" link @click="handleDelete(scope.row)"
@@ -61,6 +62,7 @@
     </div>
     <!-- (新增/修改/查看)弹窗 -->
     <add-edit ref="rawDialog" @getList="getList" />
+    <qrcode ref="qrcodeRef"  @close="handleCloseDetail" />
   </div>
 </template>
 
@@ -72,7 +74,7 @@ import addEdit from "./components/addEdit.vue"
 import { listBusWarehouseTreeFa } from "@/api/statistics/BusWarehouse"
 import { listBusWarehouseLocation, delBusWarehouseLocation, listGetLocationList } from "@/api/statistics/BusWarehouseLocation"
 import { listWarehouseList } from "@/api/statistics/BusWarehouse"
-
+import qrcode from "./components/qrcode.vue"
 const loading = ref(true)
 const searchForm = reactive({
   warehouseId: "",
@@ -93,6 +95,7 @@ const formOpenData = reactive({
 const warehouseOptions = ref([])
 const locationOptions = ref([])
 const rawDialog = ref()
+const qrcodeRef = ref()
 
 const defaultProps = {
   children: "children",
@@ -104,6 +107,12 @@ onMounted(() => {
   getLocationList()
   getWarehouseList()
 })
+
+const handlePrint=(row)=>{
+  if (qrcodeRef.value) {
+    qrcodeRef.value.openCode(row)
+  }
+}
 
 const getWarehouseList = () => {
   listWarehouseList().then(res => {

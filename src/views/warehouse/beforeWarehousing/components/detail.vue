@@ -72,8 +72,6 @@ const formData = reactive({
 
 // 打印二维码
 const handlePrintQR = (row) => {
-  ElMessage.info('打印二维码')
-
   console.log('qrcodeRef :>> ', qrcodeRef.value);
   if (qrcodeRef.value) {
     qrcodeRef.value.openCode(row)
