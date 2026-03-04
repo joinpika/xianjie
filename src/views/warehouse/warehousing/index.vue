@@ -37,7 +37,7 @@
         <el-table-column label="序号" type="index" width="50" align="center" />
         <el-table-column label="入库单号" align="center" prop="inboundNo" :show-overflow-tooltip="true" />
         <!-- <el-table-column label="批次号" align="center" prop="batchNo" :show-overflow-tooltip="true" /> -->
-        <el-table-column label="入库日期" align="center" prop="inboundDate" :show-overflow-tooltip="true" />
+        <el-table-column label="入库日期" align="center" prop="createTime" :show-overflow-tooltip="true" />
         <el-table-column label="物料分类" align="center" prop="inventoryType">
           <template #default="scope">
             <span v-if="scope.row.inventoryType == 0">成品</span>
