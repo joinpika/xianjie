@@ -222,7 +222,7 @@ const multiple = ref(true)
 // 搜索表单
 const searchForm = reactive({
   waitInboundNo: '',
-  inventoryType: '',
+  inboundType: '',
   pageSize: 10,
   pageNum: 1
 })
@@ -282,8 +282,8 @@ const getList = async () => {
   try {
         const params = {
       ...searchForm,
-      beginInboundDate: dateRange.value?.[0] || '',
-      endInboundDate: dateRange.value?.[1] || ''
+      beginCreateTime: dateRange.value?.[0] || '',
+      endCreateTime: dateRange.value?.[1] || ''
     }
     
     const res = await listWmsWaitInbound(params)
@@ -314,7 +314,7 @@ const resetQuery = () => {
   dateRange.value = []
   
   searchForm.waitInboundNo = ''
-  searchForm.inventoryType = ''
+  searchForm.inboundType = ''
   searchForm.pageNum = 1
   searchForm.pageSize = 10
   getList()
