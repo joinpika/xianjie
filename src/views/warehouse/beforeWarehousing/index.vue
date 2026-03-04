@@ -41,12 +41,12 @@
         <el-col :span="1.5">
           <el-button type="primary" icon="Plus" @click="handleDialog('add')">新增</el-button>
         </el-col>
-        <el-col :span="1.5">
+        <!-- <el-col :span="1.5">
           <el-button plain icon="Upload" @click="handleImport"></el-button>
         </el-col>
         <el-col :span="1.5">
           <el-button plain icon="Download" @click="handleExport"></el-button>
-        </el-col>
+        </el-col> -->
         <!-- <el-col :span="1.5">
           <el-button plain icon="Refresh" @click="handleConvert">转为入库单</el-button>
         </el-col>
@@ -69,21 +69,20 @@
             <el-tag :type="getInventoryTypeTag(scope.row.inventoryType)" effect="plain">{{ scope.row.type }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="到货总数量" align="center" prop="totalQty" />
+        <el-table-column label="到货总数量" align="center" prop="totalQty" min-width="100"/>
         <el-table-column label="创建人" align="center" prop="createBy" />
         <el-table-column label="创建时间" align="center" prop="createTime" width="180">
           <!-- <template #default="scope">
             <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
           </template> -->
         </el-table-column>
-        <el-table-column label="质检状态" align="center" prop="status">
+        <el-table-column label="状态" align="center" prop="status">
           <template #default="scope">
              <el-tag v-if="scope.row.status === '质检通过'" type="success" effect="plain">质检通过</el-tag>
              <span v-else style="color: #409EFF">{{ scope.row.status || '待质检' }}</span>
           </template>
         </el-table-column>
         <el-table-column label="备注" align="center" prop="remark" />
-
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="280">
           <template #default="scope">
             <el-button link type="primary" @click="handleDetail(scope.row)">查看</el-button>

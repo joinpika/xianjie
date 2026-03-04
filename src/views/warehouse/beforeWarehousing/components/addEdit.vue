@@ -11,7 +11,13 @@
       <el-form ref="formRef" :model="formData" label-width="130px" :rules="formRules" size="small">
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item label="物料分类" prop="materialType">
+          
+          </el-col>
+        </el-row>
+        
+        <el-row :gutter="10">
+          <el-col :span="12">
+              <el-form-item label="物料分类" prop="materialType">
               <el-select 
                 v-model="formData.materialType" 
                 placeholder="请选择物料分类" 
@@ -25,14 +31,9 @@
                 <el-option label="辅料" :value="3"></el-option>
               </el-select>
             </el-form-item>
-          </el-col>
-        </el-row>
-        
-        <el-row :gutter="10">
-          <el-col :span="12">
-            <el-form-item label="入库单据" prop="waitInboundNo">
+            <!-- <el-form-item label="入库单据" prop="waitInboundNo"> -->
               <!-- <el-input v-model="formData.waitInboundNo" placeholder="请输入入库单据" style="width: 100%" :disabled="disabledFlag" /> -->
-              <el-input v-model="formData.waitInboundNo" placeholder="请输入入库单据" style="width: 100%" disabled/>
+              <!-- <el-input v-model="formData.waitInboundNo" placeholder="请输入入库单据" style="width: 100%" disabled/> -->
               <!-- <el-select 
                 v-model="formData.waitInboundNo" 
                 placeholder="请选择入库单据" 
@@ -47,7 +48,7 @@
                   :value="item.value"
                 />
               </el-select> -->
-            </el-form-item>
+            <!-- </el-form-item> -->
           </el-col>
           <el-col :span="12">
            <el-form-item label="入库类型" prop="inboundType">

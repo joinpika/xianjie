@@ -52,6 +52,12 @@
         </template>
       </el-table-column>
 
+      <el-table-column prop="quantity" label="批次号" align="center" min-width="150">
+        <template #default="scope">
+          <el-input v-model="scope.row.quantity" disabled size="small" />
+        </template>
+      </el-table-column>
+
       <el-table-column label="操作" min-width="80" fixed="right" align="center">
         <template #default="scope">
           <el-button type="danger" link size="small" :disabled="mode || disabledFlag"

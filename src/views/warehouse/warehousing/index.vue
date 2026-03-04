@@ -23,18 +23,18 @@
     </div>
     <!-- 列表相关 -->
     <div class="box-table">
-      <el-row :gutter="10">
+      <!-- <el-row :gutter="10">
         <el-col :span="1.5">
           <el-button type="primary" :icon="Plus" @click="handleDialog('add')" size="small">新增入库单</el-button>
         </el-col>
         <el-col :span="1.5">
           <el-button type="warning" plain :icon="Download" @click="handleExport" size="small">导出</el-button>
         </el-col>
-      </el-row>
+      </el-row> -->
       <el-table :data="tableData" v-loading="loading" style="width: 100%;margin-top: 16px;"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }" height="550px">
         <el-table-column type="selection" width="50" align="center" />
-        <el-table-column label="序号" type="index" align="center" />
+        <el-table-column label="序号" type="index" width="50" align="center" />
         <el-table-column label="入库单号" align="center" prop="inboundNo" :show-overflow-tooltip="true" />
         <!-- <el-table-column label="批次号" align="center" prop="batchNo" :show-overflow-tooltip="true" /> -->
         <el-table-column label="入库日期" align="center" prop="inboundDate" :show-overflow-tooltip="true" />

@@ -42,11 +42,11 @@
           <el-table-column prop="factoryName" label="厂商" align="center" />
           <el-table-column prop="stockQuantity" label="库存数量" align="center" />
           <el-table-column prop="safetyStock" label="最低库存" align="center" />
-          <el-table-column prop="stockStatus" label="入库状态" align="center">
+          <!-- <el-table-column prop="stockStatus" label="入库状态" align="center">
             <template #default="scope">
               <span :style="statusStyle(scope.row.stockStatus)">{{ statusText(scope.row.stockStatus) }}</span>
             </template>
-          </el-table-column>
+          </el-table-column> -->
           <!-- <el-table-column prop="createBy" label="创建者" align="center" /> -->
           <el-table-column prop="createTime" label="创建时间" align="center" width="160" />
           <el-table-column prop="enableTime" label="启用时间" align="center" width="160" />
