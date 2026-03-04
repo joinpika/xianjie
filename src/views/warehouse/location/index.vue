@@ -33,11 +33,11 @@
             <el-table v-loading="loading" :data="tableData" style="width: 100%"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }" height="550px">
               <el-table-column type="index" align="center" label="序号" width="50" />
-              <el-table-column prop="qrCode" label="二维码" min-width="140" align="center">
+              <!-- <el-table-column prop="qrCode" label="二维码" min-width="140" align="center">
                 <template #default="scope">
                   <img @click="showImg(scope.row.qrCode)" :src="scope.row.qrCode" alt="二维码" style="width: 100px; height: 100px;cursor: pointer;" />
                 </template>
-              </el-table-column>
+              </el-table-column> -->
               <el-table-column prop="warehouseName" label="仓库名称" align="center" :show-overflow-tooltip="true" />
               <el-table-column prop="locationName" label="库位名称" align="center" />
               <el-table-column prop="remark" label="备注" align="center" min-width="90" />

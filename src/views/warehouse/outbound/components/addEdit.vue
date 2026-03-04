@@ -28,7 +28,8 @@
       </el-form>
 
       <div class="tableBox">
-        <div class="tit">
+        <!-- 原自定义表格代码 -->
+        <!-- <div class="tit">
           <div>仓库名称</div>
           <div>库位</div>
           <div>物料分类</div>
@@ -51,12 +52,12 @@
             </div>
             <div class="col">
               <div>{{ item.locationName || '--' }}</div>
-              <!-- <el-select v-else clearable filterable :disabled="disabledFlag"
+              <el-select v-else clearable filterable :disabled="disabledFlag"
                 @change="(value) => handleLocationChange(value, index)" v-model="item.locationId" placeholder="选择库位"
                 style="width: 100%;">
                 <el-option v-for="location in locationOptions" :key="location.id" :label="location.locationName"
                   :value="location.id" />
-              </el-select> -->
+              </el-select>
             </div>
             <div class="col">
               <span>{{ dict.type.material_type.find(val => val.value == item.inventoryType)?.label || '--' }}</span>
@@ -85,14 +86,50 @@
                 @click="deleteRow(index)">删除</el-button>
             </div>
           </div>
-        </div>
-        <div style="margin-top: 16px; text-align: left;">
-          <el-button type="primary" link size="default" @click="addRow" v-if="!disabledFlag">
-            <el-icon>
-              <Plus />
-            </el-icon> 增加一行
-          </el-button>
-        </div>
+        </div> -->
+        <!-- 原自定义表格代码结束 -->
+        <el-table :data="formData.busOutboundDetailList" style="width: 100%">
+          <el-table-column label="仓库名称">
+            <template #default="{ row, $index }">
+             <span>{{ row.warehouseName || '--' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="库位">
+            <template #default="{ row }">
+              <div>{{ row.locationName || '--' }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column label="物料分类">
+            <template #default="{ row }">
+              <span>{{ dict.type.material_type.find(val => val.value == row.inventoryType)?.label || '--' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="物料编码" >
+            <template #default="{ row, $index }">
+              <span>{{ row.itemCode || '--' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="商品名称">
+            <template #default="{ row }">
+                <span>{{ row.itemName || '--' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="规格型号">
+            <template #default="{ row }">
+              <span>{{ row.spec || '--' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="计量单位">
+            <template #default="{ row }">
+              <span>{{ row.unit || '--' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="出库数量">
+            <template #default="{ row }">
+              <span>{{ row.quantity || '--' }}</span>
+            </template>
+          </el-table-column>
+        </el-table>
       </div>
 
       <template #footer>
@@ -288,7 +325,7 @@ const openDialog = (type, row = null) => {
     disabledFlag.value = true
     if (row?.id) {
       showLoading.value = true
-      getBusOutboundDetailList({ outboundId: row.id }).then(res => {
+      getBusOutboundDetailList({ boundId: row.id }).then(res => {
         if (res.code === 200) {
           if (res.rows.length) {
             formData.busOutboundMain = {
@@ -494,7 +531,8 @@ defineExpose({
 </script>
 
 <style scoped lang="scss">
-.tableBox {
+/* 原自定义表格样式 */
+/* .tableBox {
   width: 100%;
 
   .tit {
@@ -540,6 +578,11 @@ defineExpose({
       }
     }
   }
+} */
+/* 原自定义表格样式结束 */
+
+.tableBox {
+  width: 100%;
 }
 </style>
 

@@ -75,7 +75,7 @@
              <el-tag effect="plain">{{ scope.row.inboundType }}</el-tag>
           </template> -->
         </el-table-column>
-        <el-table-column label="到货总数量" align="center" prop="totalQty" min-width="100"/>
+        <!-- <el-table-column label="到货总数量" align="center" prop="totalQty" min-width="100"/> -->
         <el-table-column label="创建人" align="center" prop="createBy" />
         <el-table-column label="创建时间" align="center" prop="createTime" min-width="180">
           <!-- <template #default="scope">

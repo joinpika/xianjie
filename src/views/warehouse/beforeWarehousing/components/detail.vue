@@ -16,9 +16,11 @@
         <el-table-column label="物料名称" align="center" prop="materialName" />
         <el-table-column label="规格" align="center" prop="materialSpec" />
         <el-table-column label="数量" align="center" prop="planQty" />
+        <el-table-column label="待入库数量" width="120" align="center" prop="waitInboundQuantity" />
+        <el-table-column label="已入库数量" width="120"  align="center" prop="inStockQuantity" />
         <el-table-column label="单位" align="center" prop="unit" />
-        <el-table-column label="批次号" align="center" prop="batchNo" :show-overflow-tooltip="true" min-width="150"/>
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="280">
+        <el-table-column label="批次号" align="left" prop="batchNo" :show-overflow-tooltip="true" width="230"/>
+        <el-table-column fixed="right" label="操作" align="center" class-name="small-padding fixed-width" width="100">
           <template #default="scope">
                <el-button link type="primary" @click="handlePrintQR(scope.row)">打印二维码</el-button>
           </template>
