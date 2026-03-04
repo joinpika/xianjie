@@ -54,8 +54,8 @@
       v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 添加或修改岗位对话框 -->
-    <el-dialog :title="title" v-model="open" width="500px" append-to-body @close="cancel">
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="80px" size="small">
+    <el-dialog :title="title" v-model="open" width="600px" append-to-body @close="cancel" style="padding: 30px 50px">
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="80px" >
         <el-form-item label="厂商编码" prop="factoryCode">
           <el-input v-model="form.factoryCode" placeholder="请输入厂商编码" />
         </el-form-item>
