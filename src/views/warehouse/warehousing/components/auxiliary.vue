@@ -52,9 +52,9 @@
         </template>
       </el-table-column>
 
-      <el-table-column prop="quantity" label="批次号" align="center" min-width="150" v-if="disabledFlag">
+      <el-table-column prop="batchNo" label="批次号" align="center" min-width="150" v-if="disabledFlag">
         <template #default="scope">
-          <el-input v-model="scope.row.quantity" disabled size="small" />
+          <el-input v-model="scope.row.batchNo" disabled size="small" />
         </template>
       </el-table-column>
 

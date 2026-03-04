@@ -169,7 +169,7 @@
       direction="rtl"
       :before-close="handleCloseDetail"
     >
-      <Detail ref="detailRef" :detail-data="currentDetailData" @close="handleCloseDetail" />
+      <Detail v-if="detailDialogVisible" ref="detailRef" :detail-data="currentDetailData" @close="handleCloseDetail" />
     </el-drawer>
 
      <el-drawer 

@@ -21,14 +21,14 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="创建人" prop="inboundNo">
-              <el-input v-model="formData.inboundNo" placeholder="请输入入库单号" style="width: 100%"
+            <el-form-item label="创建人" prop="createBy">
+              <el-input v-model="formData.createBy" placeholder="请输入创建人" style="width: 100%"
                 :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="创建时间" prop="inboundNo">
-              <el-input v-model="formData.inboundNo" placeholder="请输入入库单号" style="width: 100%"
+            <el-form-item label="创建时间" prop="createTime">
+              <el-input v-model="formData.createTime" placeholder="请输入入库单号" style="width: 100%"
                 :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
