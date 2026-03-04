@@ -14,7 +14,7 @@ export function upload(file) {
 // export function uploads(file) {
 //     // const formData = new FormData();
 //     // formData.append('file', file);
-//     return request.post('/common/uploads', formData, {
+//     return request.post('/file/uploads', formData, {
 //         headers: {
 //             'Content-Type': 'multipart/form-data'
 //         }
@@ -23,7 +23,7 @@ export function upload(file) {
 
 // export function uploads(data){
 //     return request({
-//         url:'/common/uploads',
+//         url:'/file/uploads',
 //         method: 'post',
 //         data,
 //         contentType:'multipart/form-data'
@@ -39,7 +39,7 @@ export function uploads(files) {
   });
   //   formData.append('businessType', businessType)
   return request({
-    url: "/common/uploads",
+    url: "/file/uploads",
     method: "post",
     data: formData,
     headers: {
@@ -52,7 +52,7 @@ export function uploads(files) {
 // export function uploads(file) {
 //     const formData = new FormData();
 //     formData.append('file', file);
-//     return request.post('/common/uploads', formData, {
+//     return request.post('/file/uploads', formData, {
 //         headers: {
 //             'Content-Type': 'multipart/form-data'
 //         }

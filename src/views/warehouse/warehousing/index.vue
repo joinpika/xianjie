@@ -36,7 +36,7 @@
         <el-table-column type="selection" width="50" align="center" />
         <el-table-column label="序号" type="index" align="center" />
         <el-table-column label="入库单号" align="center" prop="inboundNo" :show-overflow-tooltip="true" />
-        <el-table-column label="批次号" align="center" prop="batchNo" :show-overflow-tooltip="true" />
+        <!-- <el-table-column label="批次号" align="center" prop="batchNo" :show-overflow-tooltip="true" /> -->
         <el-table-column label="入库日期" align="center" prop="inboundDate" :show-overflow-tooltip="true" />
         <el-table-column label="物料分类" align="center" prop="inventoryType">
           <template #default="scope">
@@ -46,7 +46,7 @@
             <span v-else-if="scope.row.inventoryType == 3">辅料</span>
           </template>
         </el-table-column>
-        <el-table-column label="入库总数量" align="center" prop="totalQuantity" :show-overflow-tooltip="true" />
+        <!-- <el-table-column label="入库总数量" align="center" prop="totalQuantity" :show-overflow-tooltip="true" /> -->
         <el-table-column label="操作" width="180" fixed="right" align="center">
           <template #default="scope">
             <el-button size="small" type="text" @click="handleDialog('view', scope.row)">查看</el-button>

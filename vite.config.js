@@ -3,7 +3,9 @@ import path from 'path'
 import createVitePlugins from './vite/plugins'
 import commonjs from 'vite-plugin-commonjs'
 
-const baseUrl = 'http://localhost:8080' // 后端接口
+// const baseUrl = 'http://localhost:8080'
+const baseUrl = 'https://kaisheng.t.chinabeiruan.com:3443' // 后端接口
+// const baseUrl = 'http://192.168.1.187:8091' // 后端接口
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode, command }) => {
@@ -41,7 +43,7 @@ export default defineConfig(({ mode, command }) => {
       sourcemap: command === 'build' ? false : 'inline',
       outDir: 'dist',
       assetsDir: 'assets',
-      chunkSizeWarningLimit: 2000,
+      chunkSizeWarningLimit: 5000,
       rollupOptions: {
         output: {
           chunkFileNames: 'static/js/[name]-[hash].js',
@@ -51,24 +53,49 @@ export default defineConfig(({ mode, command }) => {
       }
     },
     // vite 相关配置
+    // server: {
+    //   port: 80,
+    //   host: true,
+    //   open: true,
+    //   proxy: {
+    //     // https://cn.vitejs.dev/config/#server-proxy
+    //     '/dev-api': {
+    //       target: baseUrl,
+    //       changeOrigin: true,
+    //       rewrite: (p) => p.replace(/^\/dev-api/, '')
+    //     },
+    //      // springdoc proxy
+    //      '^/v3/api-docs/(.*)': {
+    //       target: baseUrl,
+    //       changeOrigin: true,
+    //     }
+    //   }
+    // },
     server: {
-      port: 80,
-      host: true,
-      open: true,
-      proxy: {
-        // https://cn.vitejs.dev/config/#server-proxy
-        '/dev-api': {
-          target: baseUrl,
-          changeOrigin: true,
-          rewrite: (p) => p.replace(/^\/dev-api/, '')
-        },
-         // springdoc proxy
-         '^/v3/api-docs/(.*)': {
-          target: baseUrl,
-          changeOrigin: true,
-        }
-      }
+  port: 80,
+  host: true,
+  open: true,
+  proxy: {
+    // 参考原vue.config.js中的/api代理配置
+    '/api': {
+      target: baseUrl,
+      changeOrigin: true,
+      rewrite: (p) => p.replace(/^\/api/, '/api'),  // 保持/api前缀，与参考代码的pathRewrite一致
+      secure: false,  // 允许HTTPS自签名证书
+      // configure: (proxy, options) => {
+      //   // Vite的代理配置方式，等效于onProxyReq
+      //   proxy.on('proxyReq', (proxyReq, req, res) => {
+      //     console.log(`[代理] ${req.method} ${req.url} -> ${proxyReq.path}`);
+      //   });
+      // }
     },
+    // 保留原有的springdoc代理
+    '^/v3/api-docs/(.*)': {
+      target: baseUrl,
+      changeOrigin: true,
+    }
+  }
+},
     css: {
       postcss: {
         plugins: [

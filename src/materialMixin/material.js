@@ -22,6 +22,7 @@ export function useMaterial() {
 
   const lineOptions = () => {
     productionList().then((res) => {
+      console.log(res, "产线")
       if (res.code === 200) {
         lineList.value = res.rows.map((item) => ({
           label: item.lineName,

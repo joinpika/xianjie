@@ -124,9 +124,7 @@ const getLocationList = () => {
 const getList = () => {
   loading.value = true
   const param = {
-    id: searchForm.warehouseId,
-    pageSize: searchForm.pageSize,
-    pageNum: searchForm.pageNum,
+    ...searchForm
   }
   listBusWarehouseLocation(param).then((res) => {
     if (res.code === 200) {

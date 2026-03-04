@@ -7,6 +7,12 @@ import cache from '@/plugins/cache'
 import { saveAs } from 'file-saver'
 import useUserStore from '@/store/modules/user'
 
+// console.log('========== 环境变量调试 ==========');
+// console.log('NODE_ENV:', import.meta.env.NODE_ENV);
+// console.log('VUE_APP_BASE_API:', import.meta.env.VUE_APP_BASE_API);
+// console.log('所有环境变量:', import.meta.env);
+// console.log('================================');
+
 let downloadLoadingInstance
 // 是否显示重新登录
 export let isRelogin = { show: false }
@@ -44,6 +50,18 @@ if (import.meta.env.MODE === 'development') {
 service.interceptors.request.use(config => {
   // 是否需要设置 token
   const isToken = (config.headers || {}).isToken === false
+
+    // // 打印当前请求信息
+    // console.log(`[请求] ${config.method.toUpperCase()} ${config.baseURL}${config.url}`);
+    
+    // if (getToken() && !isToken) {
+    //   config.headers["Authorization"] = "Bearer " + getToken();
+    //   console.log('[Token] 已携带token');
+    // } else {
+    //   console.log('[Token] 未携带token', isToken ? '(公开接口)' : '(无token)');
+    // }
+
+
   // 是否需要防止数据重复提交
   const isRepeatSubmit = (config.headers || {}).repeatSubmit === false
   // 间隔时间(ms)，小于此时间视为重复提交

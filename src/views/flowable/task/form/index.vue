@@ -22,7 +22,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="formList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="formListTable" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="表单主键" align="center" prop="formId" />
       <el-table-column label="表单名称" align="center" prop="formName" />
@@ -68,12 +68,14 @@
     <!--表单设计器-->
     <el-dialog custom-class="dialogClass" :visible.sync="dialogVisible" :close-on-press-escape="false" :fullscreen=true
       :before-close="handleClose" append-to-body>
-      <v-form-designer ref="vfDesigner" :designer-config="designerConfig">
-        <!-- 自定义按钮插槽演示 -->
-        <template #customSaveButton>
-          <el-button type="text" @click="saveFormJson"><i class="el-icon-s-promotion" />保存</el-button>
-        </template>
-      </v-form-designer>
+      <div style="position: relative; height: 100%;">
+        <v-form-designer ref="vfDesigner" :designer-config="designerConfig">
+        </v-form-designer>
+        <div
+          style="position: absolute; top: 8px; right: 8px; z-index: 9999; display: flex; align-items: center; background: #fff; padding: 0 10px; border-radius: 4px;">
+          <el-button type="primary" size="small" @click="saveFormJson"><i class="el-icon-s-promotion" />保存</el-button>
+        </div>
+      </div>
     </el-dialog>
 
     <!--系统表单信息-->

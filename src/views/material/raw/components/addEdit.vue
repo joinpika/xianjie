@@ -112,6 +112,9 @@ import { useMaterial } from "@/materialMixin/material.js"
 // 使用组合式函数
 const { unitList, factoryList, lineList } = useMaterial()
 
+console.log(unitList,"单位")
+console.log(lineList,"产线")
+
 // 响应式数据
 const emit = defineEmits(['success'])
 const loading = ref(false)

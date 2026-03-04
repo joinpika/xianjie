@@ -9,10 +9,10 @@
               end-placeholder="结束日期" value-format="YYYY-MM-DD" class="form-input" />
           </el-form-item>
           <el-form-item label="物料分类">
-            <el-select v-model="searchForm.inventoryType" placeholder="请选择">
-              <el-option v-for="item in materialTypeOptions" :key="item.value" :label="item.label"
-                :value="item.value" />
-            </el-select>
+             <el-select v-model="searchForm.inventoryType" placeholder="请选择">
+            <el-option v-for="dict in dict.type.material_type" :key="dict.value" :label="dict.label"
+              :value="dict.value"></el-option>
+          </el-select>
           </el-form-item>
         </el-form>
 
@@ -75,7 +75,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, watch } from 'vue'
+import { ref, reactive, onMounted, watch,getCurrentInstance } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh } from '@element-plus/icons-vue'
 import useAppStore from '@/store/modules/app'
@@ -85,6 +85,15 @@ import addEdit from './components/addEdit.vue'
 import { listBusWarehouseTreeFa, listBusLocationTreeFa, listWarehouseList } from '@/api/statistics/BusWarehouse'
 import { getBusInventoryList } from '@/api/statistics/busInventory.js'
 
+// 字典数据
+const { proxy } = getCurrentInstance()
+const { material_type } = proxy.useDict("material_type")
+
+const dict = reactive({
+  type: {
+    material_type: material_type
+  }
+})
 // Pinia store
 const appStore = useAppStore()
 

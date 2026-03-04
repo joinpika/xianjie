@@ -5,30 +5,17 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
         <el-form-item label="文件等级：">
-          <el-input
-            v-model="searchForm.levelDegree"
-            placeholder="请输入"
-            class="form-input"
-            @keyup.enter="getList"
-          />
+          <el-input v-model="searchForm.lineType" placeholder="请输入" class="form-input" @keyup.enter="getList" />
         </el-form-item>
         <el-form-item label="状态：">
-          <el-select
-            v-model="searchForm.status"
-            filterable
-            clearable
-            placeholder="请选择"
-            class="form-input"
-            @keyup.enter="getList"
-          >
-            <el-option label="正常" value="1" />
-            <el-option label="停用" value="2" />
+          <el-select v-model="searchForm.status" filterable clearable placeholder="请选择" class="form-input"
+            @keyup.enter="getList">
+            <el-option label="启用" value="1" />
+            <el-option label="禁用" value="2" />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
-          <el-button type="primary" :icon="Search" @click="getList"
-            >查询</el-button
-          >
+          <el-button type="primary" :icon="Search" @click="getList">查询</el-button>
           <el-button :icon="Refresh" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
@@ -38,78 +25,40 @@
     <div class="form-function">
       <div class="header">
         <span class="text-header">产线列表</span>
-        <el-button
-          type="primary"
-          class="form-btn form-right"
-          plain
-          :icon="Plus"
-          @click="handleAdd"
-          >新建</el-button
-        >
+        <el-button type="primary" class="form-btn form-right" plain :icon="Plus" @click="handleAdd">新建</el-button>
       </div>
       <div class="header-after">
-        <el-icon style="color: #409eff; margin: 0 8px"><Warning /></el-icon>
-        <span class="after-header"
-          >已选择<span style="color: #1890ff"> 4 </span>项目
-          服务调用总计：2</span
-        >
+        <el-icon style="color: #409eff; margin: 0 8px">
+          <Warning />
+        </el-icon>
+        <span class="after-header">已选择<span style="color: #1890ff"> 4 </span>项目
+          服务调用总计：2</span>
         <el-button link type="primary" @click="handleClear">清空</el-button>
       </div>
     </div>
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table
-        :data="tableData"
-        style="width: 100%"
-        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-      >
-        <el-table-column
-          type="index"
-          align="center"
-          label="产品编号"
-          width="50"
-        />
-        <el-table-column
-          prop="levelCode"
-          label="产线名称"
-          align="center"
-          :show-overflow-tooltip="true"
-        />
-        <el-table-column
-          prop="levelDegree"
-          label="产线类型"
-          align="center"
-          :show-overflow-tooltip="true"
-        />
-        <el-table-column
-          prop="maxProductionCapacity"
-          label="最大生产能力（片/天）"
-          align="center"
-        />
-        <el-table-column
-          prop="maxProductionSpecification"
-          label="最大生产规格"
-          align="center"
-        />
-        <el-table-column
-          prop="minProductionSpecification"
-          label="最小生产规格"
-          align="center"
-        />
-        <el-table-column prop="createByName" label="异形订单" align="center" />
-        <el-table-column prop="createByName" label="打孔订单" align="center" />
-        <el-table-column prop="createByName" label="精磨边" align="center" />
-        <el-table-column prop="createByName" label="弯钢化" align="center" />
-        <el-table-column prop="createByName" label="除膜" align="center" />
-        <el-table-column prop="createByName" label="印刷" align="center" />
-        <el-table-column prop="createByName" label="压制成型" align="center" />
-        <el-table-column prop="createByName" label="热弯成型" align="center" />
-        <el-table-column prop="createByName" label="合片" align="center" />
-        <el-table-column prop="createByName" label="初压线" align="center" />
-        <el-table-column prop="createByName" label="底座粘连" align="center" />
-        <el-table-column prop="createByName" label="滚压线" align="center" />
-        <el-table-column prop="createByName" label="高压釜" align="center" />
+      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+        <el-table-column type="lineCode" align="center" label="产品编号" width="50" />
+        <el-table-column prop="lineName" label="产线名称" align="center" :show-overflow-tooltip="true" />
+        <el-table-column prop="lineType" label="产线类型" align="center" :show-overflow-tooltip="true" />
+        <el-table-column prop="maxProductionCapacity" label="最大生产能力（片/天）" align="center" />
+        <el-table-column prop="maxSpec" label="最大生产规格" align="center" />
+        <el-table-column prop="minSpec" label="最小生产规格" align="center" />
+        <el-table-column prop="supportSpecialShape" label="异形订单" align="center" />
+        <el-table-column prop="supportHoleDrilling" label="打孔订单" align="center" />
+        <el-table-column prop="supportPrecisionEdging" label="精磨边" align="center" />
+        <el-table-column prop="supportBendingToughening" label="弯钢化" align="center" />
+        <el-table-column prop="supportFilmRemoval" label="除膜" align="center" />
+        <el-table-column prop="supportPrinting" label="印刷" align="center" />
+        <el-table-column prop="supportCompressionMolding" label="压制成型" align="center" />
+        <el-table-column prop="supportThermalBending" label="热弯成型" align="center" />
+        <el-table-column prop="supportLaminating" label="合片" align="center" />
+        <el-table-column prop="supportInitialPressing" label="初压线" align="center" />
+        <el-table-column prop="supportBaseAdhesion" label="底座粘连" align="center" />
+        <el-table-column prop="supportRollingPress" label="滚压线" align="center" />
+        <el-table-column prop="supportAutoclave" label="高压釜" align="center" />
         <el-table-column prop="status" label="状态" align="center">
           <template #default="scope">
             <el-tag :type="scope.row.status === 1 ? 'success' : 'danger'">
@@ -117,228 +66,187 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="remark" label="备注" align="center" />
+        <!-- <el-table-column prop="remark" label="备注" align="center" /> -->
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template #default="scope">
-            <el-button
-              size="small"
-              link
-              type="primary"
-              @click="handleEdit(scope.row)"
-              >修改</el-button
-            >
-            <el-button
-              size="small"
-              link
-              type="danger"
-              @click="handleDelete(scope.row)"
-              >删除</el-button
-            >
+            <el-button size="small" link type="primary" @click="handleEdit(scope.row)">修改</el-button>
+            <el-button size="small" link type="danger" @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
-      <pagination
-        :total="total"
-        v-model:page="searchForm.pageNum"
-        v-model:limit="searchForm.pageSize"
-        @pagination="getList"
-      />
+      <pagination :total="total" v-model:page="searchForm.pageNum" v-model:limit="searchForm.pageSize"
+        @pagination="getList" />
     </div>
 
     <!-- 编辑/新增对话框 -->
-    <el-dialog
-      :title="dialogTitle"
-      v-model="dialogVisible"
-      width="55%"
-      :before-close="handleClose"
-    >
-      <el-form
-        ref="formRef"
-        :model="formData"
-        label-width="150px"
-        :rules="formRules"
-        style="padding: 0 20px"
-      >
+    <el-dialog :title="dialogTitle" v-model="dialogVisible" width="1100px" :before-close="handleClose">
+      <el-form ref="formRef" :model="formData" label-width="150px" :rules="formRules" style="padding: 0 20px">
         <el-row :gutter="10">
           <el-col :xs="24" :sm="8">
-            <el-form-item label="产线名称：" prop="levelCode">
-              <el-input
-                v-model="formData.levelCode"
-                placeholder="请输入产线名称"
-                style="width: 100%"
-              />
+            <el-form-item label="产线名称：" prop="lineName">
+              <el-input v-model="formData.lineName" placeholder="请输入产线名称" style="width: 100%" />
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="8">
-            <el-form-item label="产线类型：" prop="levelDegree">
-              <el-input
-                v-model="formData.levelDegree"
-                placeholder="请输入产线类型"
-                style="width: 100%"
-              />
+            <el-form-item label="产线类型：" prop="lineType">
+              <el-input v-model="formData.lineType" placeholder="请输入产线类型" style="width: 100%" />
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="8">
-            <el-form-item
-              label="最大生产能力/天："
-              prop="maxProductionCapacity"
-            >
-              <el-input
-                v-model="formData.maxProductionCapacity"
-                placeholder="请输入最大生产能力"
-                style="width: 100%"
-              />
+            <el-form-item label="最大生产能力/天：" prop="maxProductionCapacity">
+              <el-input v-model="formData.maxProductionCapacity" placeholder="请输入最大生产能力" style="width: 100%" />
             </el-form-item>
           </el-col>
         </el-row>
 
         <el-row :gutter="16" align="middle">
-  <!-- 最大生产规格 -->
-  <el-col :xs="24" :sm="4">
-    <div class="spec-label">最大生产规格</div>
-  </el-col>
-  <el-col :xs="12" :sm="4">
-    <el-form-item label="长：" label-width="40px" prop="maxLength">
-      <el-input v-model="formData.maxLength" type="number" placeholder="长" min="0" />
-    </el-form-item>
-  </el-col>
-  <el-col :xs="12" :sm="4">
-    <el-form-item label="宽：" label-width="40px" prop="maxWidth">
-      <el-input v-model="formData.maxWidth" type="number" placeholder="宽" min="0" />
-    </el-form-item>
-  </el-col>
-
-  <!-- 最小生产规格 -->
-  <el-col :xs="24" :sm="4">
-    <div class="spec-label">最小生产规格</div>
-  </el-col>
-  <el-col :xs="12" :sm="4">
-    <el-form-item label="长：" label-width="40px" prop="minLength">
-      <el-input v-model="formData.minLength" type="number" placeholder="长" min="0" />
-    </el-form-item>
-  </el-col>
-  <el-col :xs="12" :sm="4">
-    <el-form-item label="宽：" label-width="40px" prop="minWidth">
-      <el-input v-model="formData.minWidth" type="number" placeholder="宽" min="0" />
-    </el-form-item>
-  </el-col>
-</el-row>
-
-        <el-row :gutter="10">
-          <el-col :xs="24" :sm="8">
-            <el-form-item label="异形订单：" prop="isSpecialShape">
-              <el-radio-group v-model="formData.isSpecialShape">
-                <el-radio :label="1">是</el-radio>
-                <el-radio :label="0">否</el-radio>
-              </el-radio-group>
+          <!-- 最大生产规格 -->
+          <el-col :xs="24" :sm="4">
+            <el-form-item label="最大生产规格" prop="maxSpec">
             </el-form-item>
           </el-col>
-          <el-col :xs="24" :sm="8">
-            <el-form-item label="打孔订单：" prop="isDrilling">
-              <el-radio-group v-model="formData.isDrilling">
-                <el-radio :label="1">是</el-radio>
-                <el-radio :label="0">否</el-radio>
-              </el-radio-group>
+          <el-col :xs="12" :sm="4">
+            <el-form-item label="长：" label-width="40px" prop="maxProductionLength">
+              <el-input v-model="formData.maxProductionLength" type="number" placeholder="长" min="0" />
             </el-form-item>
           </el-col>
-          <el-col :xs="24" :sm="8">
-            <el-form-item label="精磨边：" prop="isPolishing">
-              <el-radio-group v-model="formData.isPolishing">
-                <el-radio :label="1">是</el-radio>
-                <el-radio :label="0">否</el-radio>
-              </el-radio-group>
+          <el-col :xs="12" :sm="4">
+            <el-form-item label="宽：" label-width="40px" prop="maxProductionWidth">
+              <el-input v-model="formData.maxProductionWidth" type="number" placeholder="宽" min="0" />
+            </el-form-item>
+          </el-col>
+
+          <!-- 最小生产规格 -->
+          <el-col :xs="24" :sm="4">
+            <el-form-item label="最小生产规格" prop="minSpec"> </el-form-item>
+          </el-col>
+          <el-col :xs="12" :sm="4">
+            <el-form-item label="长：" label-width="40px" prop="minProductionLength">
+              <el-input v-model="formData.minProductionLength" type="number" placeholder="长" min="0" />
+            </el-form-item>
+          </el-col>
+          <el-col :xs="12" :sm="4">
+            <el-form-item label="宽：" label-width="40px" prop="minProductionWidth">
+              <el-input v-model="formData.minProductionWidth" type="number" placeholder="宽" min="0" />
             </el-form-item>
           </el-col>
         </el-row>
 
         <el-row :gutter="10">
           <el-col :xs="24" :sm="8">
-            <el-form-item label="弯钢化：" prop="isBending">
-              <el-radio-group v-model="formData.isBending">
-                <el-radio :label="1">是</el-radio>
-                <el-radio :label="0">否</el-radio>
-              </el-radio-group>
+            <el-form-item label="异形订单：" prop="supportSpecialShape">
+              <el-select v-model="formData.supportSpecialShape" placeholder="请选择">
+                <el-option label="是" :value="1" />
+                <el-option label="否" :value="0" />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="8">
-            <el-form-item label="除膜：" prop="isFilmRemoval">
-              <el-radio-group v-model="formData.isFilmRemoval">
-                <el-radio :label="1">是</el-radio>
-                <el-radio :label="0">否</el-radio>
-              </el-radio-group>
+            <el-form-item label="打孔订单：" prop="supportHoleDrilling">
+              <el-select v-model="formData.supportHoleDrilling" placeholder="请选择">
+                <el-option label="是" :value="1" />
+                <el-option label="否" :value="0" />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="8">
-            <el-form-item label="印刷：" prop="isPrinting">
-              <el-radio-group v-model="formData.isPrinting">
-                <el-radio :label="1">是</el-radio>
-                <el-radio :label="0">否</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
-        </el-row>
-
-        <el-row :gutter="10">
-          <el-col :xs="24" :sm="8">
-            <el-form-item label="压制成型：" prop="isPressing">
-              <el-radio-group v-model="formData.isPressing">
-                <el-radio :label="1">是</el-radio>
-                <el-radio :label="0">否</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
-          <el-col :xs="24" :sm="8">
-            <el-form-item label="热弯成型：" prop="isHotBending">
-              <el-radio-group v-model="formData.isHotBending">
-                <el-radio :label="1">是</el-radio>
-                <el-radio :label="0">否</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
-          <el-col :xs="24" :sm="8">
-            <el-form-item label="合片：" prop="isLaminating">
-              <el-radio-group v-model="formData.isLaminating">
-                <el-radio :label="1">是</el-radio>
-                <el-radio :label="0">否</el-radio>
-              </el-radio-group>
+            <el-form-item label="精磨边：" prop="supportPrecisionEdging">
+              <el-select v-model="formData.supportPrecisionEdging" placeholder="请选择">
+                <el-option label="是" :value="1" />
+                <el-option label="否" :value="0" />
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
 
         <el-row :gutter="10">
           <el-col :xs="24" :sm="8">
-            <el-form-item label="初压线：" prop="isPrePressing">
-              <el-radio-group v-model="formData.isPrePressing">
-                <el-radio :label="1">是</el-radio>
-                <el-radio :label="0">否</el-radio>
-              </el-radio-group>
+            <el-form-item label="弯钢化：" prop="supportBendingToughening">
+              <el-select v-model="formData.supportBendingToughening" placeholder="请选择">
+                <el-option label="是" :value="1" />
+                <el-option label="否" :value="0" />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="8">
-            <el-form-item label="底座粘连：" prop="isBaseAdhesion">
-              <el-radio-group v-model="formData.isBaseAdhesion">
-                <el-radio :label="1">是</el-radio>
-                <el-radio :label="0">否</el-radio>
-              </el-radio-group>
+            <el-form-item label="除膜：" prop="supportFilmRemoval">
+              <el-select v-model="formData.supportFilmRemoval" placeholder="请选择">
+                <el-option label="是" :value="1" />
+                <el-option label="否" :value="0" />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="8">
-            <el-form-item label="滚压线：" prop="isRolling">
-              <el-radio-group v-model="formData.isRolling">
-                <el-radio :label="1">是</el-radio>
-                <el-radio :label="0">否</el-radio>
-              </el-radio-group>
+            <el-form-item label="印刷：" prop="supportPrinting">
+              <el-select v-model="formData.supportPrinting" placeholder="请选择">
+                <el-option label="是" :value="1" />
+                <el-option label="否" :value="0" />
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
 
         <el-row :gutter="10">
           <el-col :xs="24" :sm="8">
-            <el-form-item label="高压釜：" prop="isAutoclave">
-              <el-radio-group v-model="formData.isAutoclave">
-                <el-radio :label="1">是</el-radio>
-                <el-radio :label="0">否</el-radio>
-              </el-radio-group>
+            <el-form-item label="压制成型：" prop="supportCompressionMolding">
+              <el-select v-model="formData.supportCompressionMolding" placeholder="请选择">
+                <el-option label="是" :value="1" />
+                <el-option label="否" :value="0" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :sm="8">
+            <el-form-item label="热弯成型：" prop="supportThermalBending">
+              <el-select v-model="formData.supportThermalBending" placeholder="请选择">
+                <el-option label="是" :value="1" />
+                <el-option label="否" :value="0" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :sm="8">
+            <el-form-item label="合片：" prop="supportLaminating">
+              <el-select v-model="formData.supportLaminating" placeholder="请选择">
+                <el-option label="是" :value="1" />
+                <el-option label="否" :value="0" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="10">
+          <el-col :xs="24" :sm="8">
+            <el-form-item label="初压线：" prop="supportInitialPressing">
+              <el-select v-model="formData.supportInitialPressing" placeholder="请选择">
+                <el-option label="是" :value="1" />
+                <el-option label="否" :value="0" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :sm="8">
+            <el-form-item label="底座粘连：" prop="supportBaseAdhesion">
+              <el-select v-model="formData.supportBaseAdhesion" placeholder="请选择">
+                <el-option label="是" :value="1" />
+                <el-option label="否" :value="0" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :sm="8">
+            <el-form-item label="滚压线：" prop="supportRollingPress">
+              <el-select v-model="formData.supportRollingPress" placeholder="请选择">
+                <el-option label="是" :value="1" />
+                <el-option label="否" :value="0" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="10">
+          <el-col :xs="24" :sm="8">
+            <el-form-item label="高压釜：" prop="supportAutoclave">
+              <el-select v-model="formData.supportAutoclave" placeholder="请选择">
+                <el-option label="是" :value="1" />
+                <el-option label="否" :value="0" />
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
@@ -353,15 +261,8 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :name="'导入结果_' + new Date().getTime() + '.xlsx'"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :name="'导入结果_' + new Date().getTime() + '.xlsx'" worksheet="导入结果" class="hidden" />
   </div>
 </template>
 
@@ -389,6 +290,7 @@ import { getToken } from "@/utils/auth";
 import { download } from "@/utils/request";
 import Pagination from "@/components/Pagination";
 import moment from "moment";
+import { productionList, addBusProduction, updateBusProduction, delBusProduction } from "@/api/busProduction/productionLine";
 
 // 组件注册
 defineOptions({
@@ -401,7 +303,7 @@ const labelWidth = "120px";
 // 响应式数据
 const isReadOnly = ref(true);
 const searchForm = reactive({
-  levelDegree: "",
+  lineType: "",
   status: "",
   pageSize: 10,
   pageNum: 1,
@@ -423,54 +325,62 @@ const currentTime = ref(moment().format("YYYYMMDDHHmmss"));
 // 表单引用
 const formRef = ref(null);
 
-// 表单数据
+//表单数据
 const formData = reactive({
-  categoryCode: "",
-  categoryName: "",
-  createBy: "",
-  createTime: null,
-  viewRoleIds: [],
-  modifyRoleIds: [],
-  status: 1,
-  remark: "",
-  // 新增字段
-  levelCode: "",
-  levelDegree: "",
+  //基础信息
+  lineName: "",
+  lineType: "",
   maxProductionCapacity: "",
-  maxLength: "",
-  maxWidth: "",
-  minLength: "",
-  minWidth: "",
-  isSpecialShape: 0,
-  isDrilling: 0,
-  isPolishing: 0,
-  isBending: 0,
-  isFilmRemoval: 0,
-  isPrinting: 0,
-  isPressing: 0,
-  isHotBending: 0,
-  isLaminating: 0,
-  isPrePressing: 0,
-  isBaseAdhesion: 0,
-  isRolling: 0,
-  isAutoclave: 0,
+
+  //规信息
+  maxProductionLength: "",
+  maxProductionWidth: "",
+  minProductionLength: "",
+  minProductionWidth: "",
+
+  //支持功能（布尔值，1表示支持，0表示不支持）
+  supportSpecialShape: 1,
+  supportHoleDrilling: 1,
+  supportPrecisionEdging: 1,
+  supportBendingToughening: 1,
+  supportFilmRemoval: 1,
+  supportPrinting: 1,
+  supportCompressionMolding: 1,
+  supportThermalBending: 1,
+  supportLaminating: 1,
+  supportInitialPressing: 1,
+  supportBaseAdhesion: 1,
+  supportRollingPress: 1,
+  supportAutoclave: 1,
+
+  //状态
+  status: 1,
 });
 
-// 表单校验规则
+//表单校验规则
 const formRules = reactive({
-  levelDegree: [
-    { required: true, message: "请输入文件等级程度", trigger: "blur" },
+  lineName: [
+    { required: true, message: "请输入产线名称", trigger: "blur" },
   ],
-  createBy: [{ required: true, message: "请选择创建者", trigger: "blur" }],
-  createTime: [{ required: true, message: "请输入创建时间", trigger: "blur" }],
+  lineType: [
+    { required: true, message: "请输入产线类型", trigger: "blur" },
+  ],
+  maxProductionCapacity: [
+    { required: true, message: "请输入最大生产能力", trigger: "blur" },
+  ],
+  maxLength: [
+    { required: true, message: "请输入最大长度", trigger: "blur" },
+  ],
+  maxWidth: [
+    { required: true, message: "请输入最大宽度", trigger: "blur" },
+  ],
+  minLength: [
+    { required: true, message: "请输入最小长度", trigger: "blur" },
+  ],
+  minWidth: [
+    { required: true, message: "请输入最小宽度", trigger: "blur" },
+  ],
   status: [{ required: true, message: "请选择状态", trigger: "blur" }],
-  viewRoleIds: [
-    { required: true, message: "请选择查看文件等级权限", trigger: "blur" },
-  ],
-  modifyRoleIds: [
-    { required: true, message: "请选择修改文件等级权限", trigger: "blur" },
-  ],
-  remark: [{ required: true, message: "请输入备注", trigger: "blur" }],
 });
 
 // Excel 导出字段配置
@@ -524,7 +434,7 @@ const getRoleList = async () => {
 // 搜索功能
 const getList = async () => {
   try {
-    const res = await listBusFileLevel(searchForm);
+    const res = await productionList(searchForm);
     if (res.code === 200) {
       console.log("res.rows :>> ", res.rows);
       tableData.value = res.rows;
@@ -573,14 +483,14 @@ const handleImportTemplate = () => {
   download(
     "bus/product/importTemplate",
     {},
-    `产品导入模板_${new Date().getTime()}.xlsx`,
+    `产品导入模板_${new Date().getTime()}.xlsx`
   );
 };
 
 // 重置搜索条件
 const handleReset = () => {
   Object.assign(searchForm, {
-    levelDegree: "",
+    lineType: "",
     status: "",
     pageSize: 10,
     pageNum: 1,
@@ -617,7 +527,7 @@ const upLoadExcel = async (file) => {
 
     const uploadPromise = importProduct(formDataUpload);
     const timeoutPromise = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error("请求超时")), 180000),
+      setTimeout(() => reject(new Error("请求超时")), 180000)
     );
 
     try {
@@ -674,30 +584,27 @@ const handleAdd = () => {
   isReadOnly.value = true;
 
   Object.assign(formData, {
-    levelCode: "WJWD" + generateRandomString3(),
-    levelDegree: "",
-    createBy: "",
-    createTime: new Date(),
-    status: 1,
-    remark: "",
+    lineName: "",
+    lineType: "",
     maxProductionCapacity: "",
-    maxLength: "",
-    maxWidth: "",
-    minLength: "",
-    minWidth: "",
-    isSpecialShape: 0,
-    isDrilling: 0,
-    isPolishing: 0,
-    isBending: 0,
-    isFilmRemoval: 0,
-    isPrinting: 0,
-    isPressing: 0,
-    isHotBending: 0,
-    isLaminating: 0,
-    isPrePressing: 0,
-    isBaseAdhesion: 0,
-    isRolling: 0,
-    isAutoclave: 0,
+    maxProductionLength: "",
+    maxProductionWidth: "",
+    minProductionLength: "",
+    minProductionWidth: "",
+    supportSpecialShape: 1,
+    supportHoleDrilling: 1,
+    supportPrecisionEdging: 1,
+    supportBendingToughening: 1,
+    supportFilmRemoval: 1,
+    supportPrinting: 1,
+    supportCompressionMolding: 1,
+    supportThermalBending: 1,
+    supportLaminating: 1,
+    supportInitialPressing: 1,
+    supportBaseAdhesion: 1,
+    supportRollingPress: 1,
+    supportAutoclave: 1,
+    status: 1,
   });
 
   currentProduct.value = null;
@@ -728,7 +635,7 @@ const handleDelete = (row) => {
   })
     .then(async () => {
       try {
-        const res = await delBusFileLevel(row.levelId);
+        const res = await delBusProduction(row.levelId);
         if (res.code === 200) {
           ElMessage.success("删除成功");
           getList();
@@ -747,7 +654,7 @@ const handleExport = () => {
   download(
     "bus/product/export",
     { ...searchForm },
-    `产品_${new Date().getTime()}.xlsx`,
+    `产品_${new Date().getTime()}.xlsx`
   );
 };
 
@@ -764,35 +671,36 @@ const submitForm = async () => {
   const valid = await formRef.value.validate().catch(() => false);
 
   if (valid) {
+    //构建提交参数
     const params = {
-      levelCode: formData.levelCode,
-      levelDegree: formData.levelDegree,
-      createBy: formData.createBy,
-      createTime: moment(formData.createTime).format("YYYY-MM-DD HH:mm:ss"),
-      status: formData.status,
-      remark: formData.remark,
-      viewRoleIds: formData.viewRoleIds,
-      modifyRoleIds: formData.modifyRoleIds,
+      ...formData,
+      maxSpec: formData.maxProductionLength * formData.maxProductionWidth,
+      minSpec: formData.minProductionLength * formData.minProductionWidth,
     };
 
     try {
+      let res;
       if (currentProduct.value) {
-        params.levelId = currentProduct.value.levelId;
-        // 编辑模式
-        const res = await updateBusFileLevel(params);
+        //编辑模式
+        params.id = currentProduct.value.id; //id字段
+        //这里需要替换为实际的编辑API
+        res = await updateBusProduction(params);
         if (res.code === 200) {
           ElMessage.success("编辑成功");
-          getList();
         }
       } else {
         // 新增模式
-        const res = await addBusFileLevel(params);
+        //这里需要替换为实际的新增API
+        res = await addBusProduction(params);
         if (res.code === 200) {
           ElMessage.success("新增成功");
-          getList();
         }
       }
-      dialogVisible.value = false;
+
+      if (res.code === 200) {
+        getList();
+        dialogVisible.value = false;
+      }
     } catch (error) {
       ElMessage.error("操作失败");
     }
@@ -820,10 +728,13 @@ onMounted(() => {
 
 /* 让文字垂直居中，和输入框对齐 */
 .spec-label {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
   font-weight: 600;
   color: #606266;
-  line-height: 32px;
-  text-align: right;
+  /* line-height: 32px; */
+  /* text-align: right; */
   padding-right: 8px;
 }
 

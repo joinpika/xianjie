@@ -21,7 +21,7 @@ export function listRole(query) {
 // 下架审核
 export function getProcesser(fileId) {
   return request({
-    url: '/processer/file/' + fileId,
+    url: '/flowable/processer/file/' + fileId,
     method: 'post'
     // data: orderId
   })

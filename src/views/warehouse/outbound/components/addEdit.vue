@@ -38,7 +38,7 @@
           <div>规格型号</div>
           <div>计量单位</div>
           <div>出库数量</div>
-          <div>操作</div>
+          <div v-if="!disabledFlag" style="width: 100px;">操作</div>
         </div>
 
         <div class="boxBody">
@@ -78,8 +78,9 @@
             <div class="col">
               <el-input v-model="item.quantity" placeholder="请输入出库数量" style="width: 100%" :disabled="disabledFlag" />
             </div>
-            <div class="col">
-              <el-button type="danger" :icon="Delete" size="small" @click="deleteRow(index)">删除</el-button>
+            <div class="col btn-col" v-if="!disabledFlag">
+              <el-button type="danger" :icon="Delete" size="small"
+                @click="deleteRow(index)">删除</el-button>
             </div>
           </div>
         </div>
@@ -500,8 +501,12 @@ defineExpose({
     margin-bottom: 10px;
 
     >div {
-      width: 16%;
+      width: calc((100% - 100px) / 7);
       padding-left: 10px;
+      
+      &:last-child {
+        width: 100px;
+      }
     }
   }
 
@@ -517,11 +522,17 @@ defineExpose({
     }
 
     .col {
-      width: 16%;
+      width: calc((100% - 100px) / 7);
+      // flex: 1;
       height: 45px;
       display: flex;
       align-items: center;
       margin-right: 5px;
+      
+      &.btn-col {
+        width: 100px;
+        justify-content: center;
+      }
     }
   }
 }

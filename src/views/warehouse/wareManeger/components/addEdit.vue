@@ -150,6 +150,8 @@ const openDialog = (type, row = null) => {
       Object.assign(formData, { ...row })
     }
   } else if (type === 'view') {
+    console.log('查看row :>> ', row)
+
     title.value = '查看仓库'
     disabledFlag.value = true
     if (row) {
