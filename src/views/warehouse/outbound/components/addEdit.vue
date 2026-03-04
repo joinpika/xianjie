@@ -5,24 +5,22 @@
       <el-form ref="formRef" :model="formData" label-width="110px" :rules="formRules">
         <el-row :gutter="10">
           <el-col :span="6">
-            <el-form-item label="出库单号" prop="busOutboundMain.outboundNo">
-              <div v-if="disabledFlag && formData.busOutboundMain.outboundNo">{{ formData.busOutboundMain.outboundNo }}
+            <el-form-item label="出库单号：" prop="busOutboundMain.outboundNo">
+              <div>{{ formData.busOutboundMain.outboundNo }}
               </div>
-              <el-input v-else v-model="formData.busOutboundMain.outboundNo" placeholder="请输入出库单号" style="width: 200px;"
-                :disabled="disabledFlag" />
+              <!-- <el-input v-else v-model="formData.busOutboundMain.outboundNo" placeholder="请输入出库单号" style="width: 200px;"
+                :disabled="disabledFlag" /> -->
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="物料分类" prop="busOutboundMain.inventoryType">
-              <el-select v-if="dict.type.material_type.length && !disabledFlag"
+            <el-form-item label="出库类型：" prop="busOutboundMain.outboundType">
+              <!-- <el-select v-if="dict.type.material_type.length && !disabledFlag"
                 v-model="formData.busOutboundMain.inventoryType" placeholder="请选择物料分类" style="width: 200px;">
                 <el-option v-for="dict in dict.type.material_type" :key="dict.value" :label="dict.label"
                   :value="dict.value"></el-option>
-              </el-select>
-              <span
-                v-if="dict.type.material_type.length && disabledFlag && formData.busOutboundMain.inventoryType !== ''">
-                {{dict.type.material_type.find(val => val.value == formData.busOutboundMain.inventoryType).label || '-'
-                }}
+              </el-select> -->
+              <span>
+                {{dict.type.sys_outbound_type.find(val => val.value == formData.busOutboundMain.outboundType)?.label}}
               </span>
             </el-form-item>
           </el-col>
@@ -33,6 +31,7 @@
         <div class="tit">
           <div>仓库名称</div>
           <div>库位</div>
+          <div>物料分类</div>
           <div>物料编码</div>
           <div>商品名称</div>
           <div>规格型号</div>
@@ -51,13 +50,16 @@
                 :filterable="true" :clearable="true" :default-expand-all="false" />
             </div>
             <div class="col">
-              <div v-if="disabledFlag && item.locationName">{{ item.locationName }}</div>
-              <el-select v-else clearable filterable :disabled="disabledFlag"
+              <div>{{ item.locationName || '--' }}</div>
+              <!-- <el-select v-else clearable filterable :disabled="disabledFlag"
                 @change="(value) => handleLocationChange(value, index)" v-model="item.locationId" placeholder="选择库位"
                 style="width: 100%;">
                 <el-option v-for="location in locationOptions" :key="location.id" :label="location.locationName"
                   :value="location.id" />
-              </el-select>
+              </el-select> -->
+            </div>
+            <div class="col">
+              <span>{{ dict.type.material_type.find(val => val.value == item.inventoryType)?.label || '--' }}</span>
             </div>
             <div class="col">
               <el-select clearable filterable @change="(value) => itemCodeChange(value, index)" v-model="item.itemCode"
@@ -123,10 +125,13 @@ const props = defineProps({
 const emit = defineEmits(['refreshData'])
 
 // 响应式数据
+// 字典数据
 const { proxy } = getCurrentInstance()
+const { sys_outbound_type } = proxy.useDict("sys_outbound_type")
 const { material_type } = proxy.useDict("material_type")
 const dict = reactive({
   type: {
+    sys_outbound_type: sys_outbound_type,
     material_type: material_type
   }
 })
@@ -287,8 +292,8 @@ const openDialog = (type, row = null) => {
         if (res.code === 200) {
           if (res.rows.length) {
             formData.busOutboundMain = {
-              outboundNo: res.rows[0].outboundNo,
-              inventoryType: res.rows[0].inventoryType
+              outboundNo: row.outboundNo,
+              outboundType: row.outboundType
             }
             formData.busOutboundDetailList = res.rows.map(val => ({
               warehouseId: val.warehouseId,

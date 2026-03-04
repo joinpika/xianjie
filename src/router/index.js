@@ -121,12 +121,6 @@ export const constantRoutes = [
       }
     ]
   },
-  {
-    path: '/warehouse/print',
-    component: () => import('@/views/warehouse/beforeWarehousing/print.vue'),
-    name: 'Print',
-    meta: { title: '打印二维码' }
-  },
 ]
 
 // 动态路由，基于用户权限动态去加载

@@ -7,6 +7,11 @@
         :header-cell-style="{ backgroundColor: '#f5f7fa', color: '#606266' }"
       >
         <el-table-column label="序号" type="index" width="50" align="center" />
+        <el-table-column label="物料分类" align="center" prop="materialType">
+          <template #default="scope">
+            <span>{{ dict.type.material_type.find(item => item.value == scope.row.materialType)?.label || scope.row.materialType }}</span>
+          </template>
+        </el-table-column>
         <el-table-column label="物料编码" align="center" prop="materialCode" />
         <el-table-column label="物料名称" align="center" prop="materialName" />
         <el-table-column label="规格" align="center" prop="materialSpec" />
@@ -44,7 +49,16 @@ const props = defineProps({
     default: () => ({})
   }
 })
-console.log('detailData :>> ', props.detailData);
+// 字典数据
+const { proxy } = getCurrentInstance()
+const { material_type } = proxy.useDict("material_type")
+
+const dict = reactive({
+  type: {
+    material_type: material_type
+  }
+})
+// console.log('detailData :>> ', props.detailData);
 // 响应式数据
 const loading = ref(false)
 const showLoading = ref(false)

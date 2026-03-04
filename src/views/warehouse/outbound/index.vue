@@ -7,9 +7,9 @@
           <el-date-picker v-model="dateRange" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
             start-placeholder="开始日期" end-placeholder="结束日期" class="form-input" />
         </el-form-item>
-        <el-form-item label="物料分类">
-          <el-select v-model="searchForm.inventoryType" placeholder="请选择">
-            <el-option v-for="dict in dict.type.material_type" :key="dict.value" :label="dict.label"
+        <el-form-item label="出库类型" prop="outboundType">
+          <el-select v-model="searchForm.outboundType" placeholder="请选择">
+            <el-option v-for="dict in dict.type.sys_outbound_type" :key="dict.value" :label="dict.label"
               :value="dict.value"></el-option>
           </el-select>
         </el-form-item>
@@ -22,25 +22,23 @@
 
     <!-- 列表相关 -->
     <div class="box-table">
-      <el-row :gutter="10">
+      <!-- <el-row :gutter="10">
         <el-col :span="1.5">
           <el-button type="primary" :icon="Plus" @click="handleDialog('add')">新增出库单</el-button>
         </el-col>
-      </el-row>
+      </el-row> -->
 
       <el-table :data="tableData" style="width: 100%; margin-top: 16px;" height="550px" v-loading="loading"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column label="序号" align="center" type="index" width="50" />
         <el-table-column label="出库单号" align="center" prop="outboundNo" />
-        <el-table-column label="出库日期" align="center" prop="outboundDate" />
-        <el-table-column label="出库总数量" align="center" prop="totalQuantity" />
-        <el-table-column label="物料分类" align="center" prop="inventoryType">
+        <el-table-column label="出库类型" align="center" prop="inventoryType">
           <template #default="scope">
-            {{ getMaterialTypeLabel(scope.row.inventoryType) }}
+            {{ getOutboundTypeLabel(scope.row.outboundType) }}
           </template>
         </el-table-column>
-        <el-table-column label="创建者" align="center" prop="createBy" />
-        <el-table-column label="创建时间" align="center" prop="createTime" />
+        <el-table-column label="出库人" align="center" prop="createBy" />
+        <el-table-column label="出库时间" align="center" prop="createTime" />
         <el-table-column label="操作" width="180" fixed="right" align="center">
           <template #default="scope">
             <el-button size="small" type="primary" link @click="handleDialog('view', scope.row)">查看</el-button>
@@ -103,11 +101,11 @@ import { getBusOutboundList, delBusOutbound } from '@/api/statistics/busInventor
 
 // 字典数据
 const { proxy } = getCurrentInstance()
-const { material_type } = proxy.useDict("material_type")
+const { sys_outbound_type } = proxy.useDict("sys_outbound_type")
 
 const dict = reactive({
   type: {
-    material_type: material_type
+    sys_outbound_type: sys_outbound_type
   }
 })
 
@@ -139,9 +137,9 @@ const upload = reactive({
   url: import.meta.env.VITE_APP_BASE_API + '/system/user/importData'
 })
 
-// 获取物料分类标签
-const getMaterialTypeLabel = (value) => {
-  const item = dict.type.material_type.find(item => item.value === value)
+// 获取出库类型标签
+const getOutboundTypeLabel = (value) => {
+  const item = dict.type.sys_outbound_type.find(item => item.value == value)
   return item ? item.label : value
 }
 
@@ -275,8 +273,8 @@ const download = (url, params, filename) => {
 
 // 设置字典数据（由父组件调用）
 const setDictData = (dicts) => {
-  if (dicts?.material_type) {
-    materialTypeOptions.value = dicts.material_type
+  if (dicts?.sys_outbound_type) {
+    materialTypeOptions.value = dicts.sys_outbound_type
   }
 }
 

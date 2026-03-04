@@ -3,12 +3,18 @@
     <!-- 搜索区域 -->
     <div class="search-box">
       <el-form :inline="true" :model="searchForm" ref="warehousingFormRef" label-width="120px">
-        <el-form-item label="物料分类" prop="inventoryType">
+        <!-- <el-form-item label="物料分类" prop="inventoryType">
           <el-select v-model="searchForm.inventoryType" placeholder="请选择物料分类" style="width: 200px">
             <el-option label="成品" :value="0"></el-option>
             <el-option label="半成品" :value="1"></el-option>
             <el-option label="原料" :value="2"></el-option>
             <el-option label="辅料" :value="3"></el-option>
+          </el-select>
+        </el-form-item> -->
+        <el-form-item label="入库类型" prop="inboundType">
+          <el-select v-model="searchForm.inboundType" placeholder="请选择入库类型" style="width: 200px">
+            <el-option v-for="dict in dict.type.sys_inbound_type" :key="dict.value" :label="dict.label"
+              :value="dict.value"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="入库日期" prop="inboundDate">
@@ -38,19 +44,24 @@
         <el-table-column label="入库单号" align="center" prop="inboundNo" :show-overflow-tooltip="true" />
         <!-- <el-table-column label="批次号" align="center" prop="batchNo" :show-overflow-tooltip="true" /> -->
         <el-table-column label="入库日期" align="center" prop="createTime" :show-overflow-tooltip="true" />
-        <el-table-column label="物料分类" align="center" prop="inventoryType">
+        <!-- <el-table-column label="物料分类" align="center" prop="inventoryType">
           <template #default="scope">
             <span v-if="scope.row.inventoryType == 0">成品</span>
             <span v-else-if="scope.row.inventoryType == 1">半成品</span>
             <span v-else-if="scope.row.inventoryType == 2">原料</span>
             <span v-else-if="scope.row.inventoryType == 3">辅料</span>
           </template>
+        </el-table-column> -->
+        <el-table-column label="入库类型" align="center" prop="inboundType">
+          <template #default="scope">
+            <span>{{ dict.type.sys_inbound_type.find(item => item.value == scope.row.inboundType)?.label || scope.row.inboundType }}</span>
+          </template>
         </el-table-column>
         <!-- <el-table-column label="入库总数量" align="center" prop="totalQuantity" :show-overflow-tooltip="true" /> -->
         <el-table-column label="操作" width="180" fixed="right" align="center">
           <template #default="scope">
             <el-button size="small" type="text" @click="handleDialog('view', scope.row)">查看</el-button>
-            <el-button size="small" type="text" @click="handleDelete(scope.row)" class="button-del">删除</el-button>
+            <!-- <el-button size="small" type="text" @click="handleDelete(scope.row)" class="button-del">删除</el-button> -->
           </template>
         </el-table-column>
       </el-table>
@@ -96,6 +107,16 @@ import { Search, Refresh, Plus, Download, UploadFilled } from '@element-plus/ico
 import addEdit from "./components/addEdit.vue"
 import { getToken } from "@/utils/auth"
 import { listBusInboundMain, getBusInboundMainExport, delBusInboundMain } from "@/api/statistics/BusInboundMain"
+
+// 字典数据
+const { proxy } = getCurrentInstance()
+const { sys_inbound_type } = proxy.useDict("sys_inbound_type")
+
+const dict = reactive({
+  type: {
+    sys_inbound_type: sys_inbound_type
+  }
+})
 
 const loading = ref(true)
 const inboundDate = ref([])

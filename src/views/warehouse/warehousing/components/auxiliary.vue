@@ -5,67 +5,75 @@
       :header-cell-style="{ backgroundColor: '#f5f7fa' }">
       <el-table-column prop="warehouseId" label="仓库信息" align="center" min-width="180">
         <template #default="scope">
-          <el-tree-select v-model="scope.row.warehouseId" :data="warehouseOptions"
+          <!-- <el-tree-select v-model="scope.row.warehouseId" :data="warehouseOptions"
             :props="{ label: 'warehouseName', value: 'id', children: 'children' }" placeholder="请选择仓库名称"
             :disabled="mode || disabledFlag" style="width: 100%;"
             @node-click="(data) => handleWarehouseSelect(data, scope.row)" :filterable="true" :clearable="true"
-            :default-expand-all="true" />
+            :default-expand-all="true" /> -->
+            <span>{{ scope.row.warehouseName }}</span>
         </template>
       </el-table-column>
 
       <el-table-column prop="locationId" label="库位" align="center" min-width="150">
         <template #default="scope">
-          <el-select v-model="scope.row.locationId" placeholder="请选择库位" clearable filterable
-            :disabled="!scope.row.warehouseId || mode || disabledFlag" style="width: 100%;">
-            <el-option v-for="item in scope.row.locationOptions" :key="item.id" :label="item.locationName"
-              :value="item.id" />
-          </el-select>
+          <span>{{ scope.row.locationName }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column prop="inventoryType" label="物料分类" align="center" min-width="150">
+        <template #default="scope">
+          <span>{{ dict.type.material_type.find(val => val.value == scope.row.inventoryType)?.label || '--' }}</span>
         </template>
       </el-table-column>
 
       <el-table-column prop="itemCode" label="物料编码" align="center" min-width="150">
         <template #default="scope">
-          <el-select v-model="scope.row.itemCode" placeholder="请选择物料编码" clearable filterable
+          <!-- <el-select v-model="scope.row.itemCode" placeholder="请选择物料编码" clearable filterable
             @change="getSelectByCode(scope.row)" :disabled="mode || disabledFlag" style="width: 100%;">
             <el-option v-for="item in scope.row.productCodeOptions" :key="item.productCode" :label="item.productCode"
               :value="item.productCode" />
-          </el-select>
+          </el-select> -->
+          <span>{{ scope.row.itemCode }}</span>
         </template>
       </el-table-column>
 
       <el-table-column prop="itemName" label="物料名称" align="center" min-width="150">
         <template #default="scope">
-          <el-input v-model="scope.row.itemName" disabled size="small" />
+          <span>{{ scope.row.itemName }}</span>
         </template>
       </el-table-column>
 
       <el-table-column prop="specification" label="规格型号" align="center" min-width="150">
         <template #default="scope">
-          <el-input v-model="scope.row.specification" disabled size="small" />
+          <span>{{ scope.row.specification }}</span>
         </template>
       </el-table-column>
 
       <el-table-column prop="quantity" label="入库数量" align="center" min-width="120">
         <template #default="scope">
-          <el-input-number v-model="scope.row.quantity" :min="0" :precision="0" controls-position="right" size="small"
-            :disabled="mode || disabledFlag" style="width: 100%;" />
+          <span>{{ scope.row.quantity }}</span>
         </template>
       </el-table-column>
+      <el-table-column prop="unit" label="单位" align="center" min-width="120">
+        <template #default="scope">
+          <span>{{ scope.row.unit }}</span>
+        </template>
+      </el-table-column>
+
 
       <el-table-column prop="batchNo" label="批次号" align="center" min-width="150" v-if="disabledFlag">
         <template #default="scope">
-          <el-input v-model="scope.row.batchNo" disabled size="small" />
+          <span>{{ scope.row.batchNo }}</span>
         </template>
       </el-table-column>
 
-      <el-table-column label="操作" min-width="80" fixed="right" align="center" v-if="!disabledFlag">
+      <!-- <el-table-column label="操作" min-width="80" fixed="right" align="center" v-if="!disabledFlag">
         <template #default="scope">
           <el-button type="danger" link size="small" :disabled="mode || disabledFlag"
             @click="handleDeleteForm(scope.$index)">
             删除
           </el-button>
         </template>
-      </el-table-column>
+      </el-table-column> -->
     </el-table>
 
     <div class="first-text" style="margin-top: 10px;">
@@ -85,6 +93,15 @@ import { listBusWarehouseTreeFa } from '@/api/statistics/BusWarehouse'
 import { listBusWarehouseLocation } from '@/api/statistics/BusWarehouseLocation'
 import { listSelectByCategory } from '@/api/statistics/busFinishedProduct'
 
+const { proxy } = getCurrentInstance()
+const { sys_outbound_type } = proxy.useDict("sys_outbound_type")
+const { material_type } = proxy.useDict("material_type")
+const dict = reactive({
+  type: {
+    sys_outbound_type: sys_outbound_type,
+    material_type: material_type
+  }
+})
 // Props
 const props = defineProps({
   categoryId: {

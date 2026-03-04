@@ -16,8 +16,8 @@
           </el-form-item>
         </el-form>
         <div class="search-btns">
-          <el-button type="primary" icon="Search"  @click="getList">搜索</el-button>
-          <el-button icon="Refresh"  @click="handleReset">重置</el-button>
+          <el-button type="primary" icon="Search" @click="getList">搜索</el-button>
+          <el-button icon="Refresh" @click="handleReset">重置</el-button>
         </div>
       </div>
       <div class="box-line"></div>
@@ -35,8 +35,7 @@
               <el-table-column type="index" align="center" label="序号" width="50" />
               <el-table-column prop="qrCode" label="二维码" min-width="140" align="center">
                 <template #default="scope">
-                  <el-image :src="scope.row.qrCode" style="width: 100px; height: 100px"
-                    :preview-src-list="[scope.row.qrCode]" />
+                  <img @click="showImg(scope.row.qrCode)" :src="scope.row.qrCode" alt="二维码" style="width: 100px; height: 100px;cursor: pointer;" />
                 </template>
               </el-table-column>
               <el-table-column prop="warehouseName" label="仓库名称" align="center" :show-overflow-tooltip="true" />
@@ -62,7 +61,9 @@
     </div>
     <!-- (新增/修改/查看)弹窗 -->
     <add-edit ref="rawDialog" @getList="getList" />
-    <qrcode ref="qrcodeRef"  @close="handleCloseDetail" />
+    <qrcode ref="qrcodeRef" @close="handleCloseDetail" />
+    <el-image-viewer  v-if="showPreview" :zoom-rate="1.2" :max-scale="7" :min-scale="0.2" :z-index="999999" 
+      :url-list="[imgUrl]"  show-progress  @close="showPreview = false" />
   </div>
 </template>
 
@@ -101,14 +102,19 @@ const defaultProps = {
   children: "children",
   label: "warehouseName",
 }
-
+const imgUrl=ref("");
+const showPreview = ref(false);
 onMounted(() => {
   getList()
   getLocationList()
   getWarehouseList()
 })
 
-const handlePrint=(row)=>{
+const showImg=(url)=>{
+  imgUrl.value=url;
+  showPreview.value=true;
+}
+const handlePrint = (row) => {
   if (qrcodeRef.value) {
     qrcodeRef.value.openCode(row)
   }

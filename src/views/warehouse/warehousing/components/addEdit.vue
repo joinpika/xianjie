@@ -4,32 +4,36 @@
       <el-form ref="formRef" :model="formData" label-width="130px" :rules="formRules">
         <el-row :gutter="10">
           <el-col :span="6">
-            <el-form-item label="物料分类" prop="inventoryType">
-              <el-select v-model="formData.inventoryType" placeholder="请选择物料分类" style="width: 100%"
+            <el-form-item label="入库类型：" prop="inboundType">
+              <!-- <el-select v-model="formData.inventoryType" placeholder="请选择物料分类" style="width: 100%"
                 :disabled="disabledFlag">
                 <el-option label="成品" :value="0"></el-option>
                 <el-option label="半成品" :value="1"></el-option>
                 <el-option label="原料" :value="2"></el-option>
                 <el-option label="辅料" :value="3"></el-option>
-              </el-select>
+              </el-select> -->
+              <span>{{ dict.type.sys_inbound_type.find(item => item.value == String(formData.inboundType))?.label }}</span>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="入库单号" prop="inboundNo">
-              <el-input v-model="formData.inboundNo" placeholder="请输入入库单号" style="width: 100%"
-                :disabled="disabledFlag" />
+            <el-form-item label="入库单号：" prop="inboundNo">
+              <!-- <el-input v-model="formData.inboundNo" placeholder="请输入入库单号" style="width: 100%"
+                :disabled="disabledFlag" /> -->
+              <span>{{ formData.inboundNo }}</span>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="创建人" prop="createBy">
-              <el-input v-model="formData.createBy" placeholder="请输入创建人" style="width: 100%"
-                :disabled="disabledFlag" />
+            <el-form-item label="入库人：" prop="createBy">
+              <!-- <el-input v-model="formData.createBy" placeholder="请输入创建人" style="width: 100%"
+                :disabled="disabledFlag" /> -->
+                <span>{{ formData.createBy }}</span>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="创建时间" prop="createTime">
-              <el-input v-model="formData.createTime" placeholder="请输入入库单号" style="width: 100%"
-                :disabled="disabledFlag" />
+            <el-form-item label="入库时间：" prop="createTime">
+              <!-- <el-input v-model="formData.createTime" placeholder="请输入入库单号" style="width: 100%"
+                :disabled="disabledFlag" /> -->
+                <span>{{ formData.createTime }}</span>
             </el-form-item>
           </el-col>
         </el-row>
@@ -57,7 +61,16 @@ import auxiliary from "./auxiliary.vue";
 import { listBusWarehouse } from "@/api/statistics/BusWarehouse";
 import { addBusInboundMainadd } from "@/api/statistics/BusInboundMain";
 import { listBusInboundDetail } from "@/api/statistics/BusInboundDetail";
+// 字典数据
+const { proxy } = getCurrentInstance()
+const { sys_inbound_type } = proxy.useDict("sys_inbound_type")
 
+const dict = reactive({
+  type: {
+    sys_inbound_type: sys_inbound_type
+  }
+})
+// console.log(dict.type.sys_inbound_type,'111')
 const emit = defineEmits(['refresh']);
 
 // Refs
@@ -74,15 +87,17 @@ const warehouseOptions = ref([]);
 const formData = reactive({
   inventoryType: null,
   inboundNo: "",
+  createBy: "",
+  createTime: "",
 });
 
 const formRules = reactive({
-  inventoryType: [
-    { required: true, message: "请选择物料分类", trigger: "change" },
-  ],
-  inboundNo: [
-    { required: true, message: "请输入入库单号", trigger: "blur" },
-  ],
+  // inventoryType: [
+  //   { required: true, message: "请选择物料分类", trigger: "change" },
+  // ],
+  // inboundNo: [
+  //   { required: true, message: "请输入入库单号", trigger: "blur" },
+  // ],
 });
 
 // Init
@@ -94,8 +109,8 @@ listBusWarehouse().then((res) => {
 
 const openDialog = (type, row = null) => {
   showDialog.value = true;
-  formData.inventoryType = null;
-  formData.inboundNo = "";
+  // formData.inventoryType = null;
+  // formData.inboundNo = "";
 
   if (type === "add") {
     title.value = "新增入库";
