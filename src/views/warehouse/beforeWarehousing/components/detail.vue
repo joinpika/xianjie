@@ -183,7 +183,10 @@ const getDetailList = async (id, mode) => {
 
 // 初始化
 onMounted(() => {
-  getWarehouseList()
+  if(props.detailData.value){
+    productList.value = []
+  }
+  
 })
 
 </script>

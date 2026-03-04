@@ -22,7 +22,8 @@ export function previewFileWithKKFileView(fileUrl, customKKFileViewUrl = KK_FILE
 
   // 对文件URL进行Base64编码，使用UTF-8编码方式
   // const originUrl = encodeURIComponent(fileUrl)
-  const base64Url = Buffer.from(fileUrl, 'utf-8').toString('base64')
+  // 使用浏览器原生的 btoa 和 encodeURIComponent 来进行 Base64 编码，解决 Vue 3 中 Buffer 报错问题
+  const base64Url = window.btoa(unescape(encodeURIComponent(fileUrl)))
   // 再次编码，防止base64中的特殊字符（如+、/、=）在URL传输中出现问题
   const encodedUrl = encodeURIComponent(base64Url)
 
