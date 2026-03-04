@@ -13,8 +13,8 @@
           </el-form-item>
         </el-form>
         <div class="search-btns">
-          <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
-          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
+          <el-button type="primary" :icon="Search" @click="getList">搜索</el-button>
+          <el-button :icon="Refresh" @click="handleReset">重置</el-button>
         </div>
       </div>
       <div class="box-line"></div>
@@ -93,6 +93,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Splitpanes, Pane } from "splitpanes";
 import "splitpanes/dist/splitpanes.css";
+import { Search, Refresh, Plus } from '@element-plus/icons-vue'
 // import { listBusFileLog } from "@/file/busFileLog.js";
 import addEdit from "./components/addEdit.vue";
 import { finishedProductList, delPost } from "@/api/material/finishedProduct";

@@ -112,7 +112,7 @@ const openDialog = (type, row = null) => {
       });
     }
   } else if (type === "view") {
-    title.value = "查看原材料";
+    title.value = "查看详情";
     disabledFlag.value = true;
     if (row) {
       Object.assign(formData, row);

@@ -52,13 +52,13 @@
         </template>
       </el-table-column>
 
-      <el-table-column prop="quantity" label="批次号" align="center" min-width="150">
+      <el-table-column prop="quantity" label="批次号" align="center" min-width="150" v-if="disabledFlag">
         <template #default="scope">
           <el-input v-model="scope.row.quantity" disabled size="small" />
         </template>
       </el-table-column>
 
-      <el-table-column label="操作" min-width="80" fixed="right" align="center">
+      <el-table-column label="操作" min-width="80" fixed="right" align="center" v-if="!disabledFlag">
         <template #default="scope">
           <el-button type="danger" link size="small" :disabled="mode || disabledFlag"
             @click="handleDeleteForm(scope.$index)">
@@ -69,7 +69,8 @@
     </el-table>
 
     <div class="first-text" style="margin-top: 10px;">
-      <el-button type="primary" size="small" :icon="Plus" :disabled="mode || disabledFlag" plain @click="onAdd">
+      <!-- <el-button type="primary" size="small" :icon="Plus" :disabled="mode || disabledFlag" plain @click="onAdd"> -->
+      <el-button type="primary" size="small" :icon="Plus" plain @click="onAdd" v-if="!disabledFlag">
         新增一项
       </el-button>
     </div>

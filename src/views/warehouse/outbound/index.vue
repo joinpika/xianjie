@@ -14,8 +14,8 @@
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" :icon="Search" size="small" @click="getList">搜索</el-button>
-          <el-button :icon="Refresh" size="small" @click="handleReset">重置</el-button>
+          <el-button type="primary" :icon="Search"  @click="getList">搜索</el-button>
+          <el-button :icon="Refresh"  @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </div>

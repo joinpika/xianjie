@@ -204,7 +204,7 @@ import { listBusWarehouseTreeFa } from '@/api/statistics/BusWarehouse'
 import { listBusWarehouse } from '@/api/statistics/BusWarehouse'
 import { addBusInboundMainadd } from '@/api/statistics/BusInboundMain'
 import { listBusInboundDetail } from '@/api/statistics/BusInboundDetail'
-
+import { listWmsWaitInbound, addWmsWaitInbound, updateWmsWaitInbound,delWmsWaitInbound } from '@/api/statistics/WmsWaitInbound'
 // Emits
 const emit = defineEmits(['refresh'])
 
@@ -392,8 +392,6 @@ const initProductList = (list, mode) => {
   productList.value = list.map(item => {
     const row = reactive({
       ...item,
-      materialSpec: item.spec,
-      planQty: item.quantity || 0,
       productCodeOptions: [],
       productNameOptions: []
     })
@@ -508,18 +506,19 @@ const submitForm = () => {
       
       // 构建提交参数
       const params = {
-        busInboundMain: {
-          inboundNo: formData.inboundNo,
-          materialType: formData.materialType
+        // 主表
+        waitInbound: {
+          materialType: formData.materialType,//物料分类
+          inboundType: formData.inboundType //入库类型
         },
-        busInboundDetailList: productList.value.map(item => ({
-          warehouseId: item.warehouseId,
-          locationId: item.locationId,
-          itemCode: item.itemCode,
-          itemName: item.itemName,
-          spec: item.specification,
+        // 子表
+        waitInboundItemList: productList.value.map(item => ({
+          materialCode: item.materialCode,
+          materialName: item.materialName,
+          materialSpec: item.materialSpec,
+          materialType: formData.materialType,
           unit: item.unit,
-          quantity: item.quantity,
+          planQty: item.planQty,
           remark: item.remark
         }))
       }
@@ -532,7 +531,7 @@ const submitForm = () => {
       loading.value = true
       
       try {
-        const res = await addBusInboundMainadd(params)
+        const res = await addWmsWaitInbound(params)
         if (res.code === 200) {
           ElMessage.success('保存成功')
           cancel()

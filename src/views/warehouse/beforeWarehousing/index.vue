@@ -66,7 +66,8 @@
         <el-table-column label="入库单据" align="center" prop="waitInboundNo" min-width="120"/>
         <el-table-column label="入库类型" align="center" prop="inboundType" min-width="120">
           <template #default="scope">
-            <el-tag :type="getInventoryTypeTag(scope.row.inventoryType)" effect="plain">{{ scope.row.type }}</el-tag>
+             <!-- <span style="color: #409EFF">{{ scope.row.inboundType }}</span> -->
+             <el-tag effect="plain">{{ scope.row.inboundType }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="到货总数量" align="center" prop="totalQty" min-width="100"/>
@@ -78,8 +79,9 @@
         </el-table-column>
         <el-table-column label="状态" align="center" prop="status">
           <template #default="scope">
-             <el-tag v-if="scope.row.status === '质检通过'" type="success" effect="plain">质检通过</el-tag>
-             <span v-else style="color: #409EFF">{{ scope.row.status || '待质检' }}</span>
+             <el-tag v-if="scope.row.warehousingStatus === 0" type="info" effect="plain">待入库</el-tag>
+             <el-tag v-else-if="scope.row.warehousingStatus === 1" type="success" effect="plain">已入库</el-tag>
+             <el-tag v-else-if="scope.row.warehousingStatus === 2" type="warning" effect="plain">部分入库</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="备注" align="center" prop="remark" />
