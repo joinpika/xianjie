@@ -116,7 +116,7 @@ export function getBusInventoryAllList(query) {
 //查询出库单明细
 export function getBusOutboundDetailList(query) {
   return request({
-    url: '/wms/BusInboundDetail/list',
+    url: '/wms/busOutboundDetail/list',
     method: 'get',
     params: query
   })
