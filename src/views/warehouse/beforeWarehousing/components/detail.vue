@@ -7,11 +7,12 @@
         :header-cell-style="{ backgroundColor: '#f5f7fa', color: '#606266' }"
       >
         <el-table-column label="序号" type="index" width="50" align="center" />
-        <el-table-column label="物料编码" align="center" prop="orderNo" />
-        <el-table-column label="物料名称" align="center" prop="orderNo" />
-        <el-table-column label="规格" align="center" prop="orderNo" />
-        <el-table-column label="数量" align="center" prop="orderNo" />
-        <el-table-column label="单位" align="center" prop="orderNo" />
+        <el-table-column label="物料编码" align="center" prop="materialCode" />
+        <el-table-column label="物料名称" align="center" prop="materialName" />
+        <el-table-column label="规格" align="center" prop="materialSpec" />
+        <el-table-column label="数量" align="center" prop="planQty" />
+        <el-table-column label="单位" align="center" prop="unit" />
+        <el-table-column label="批次号" align="center" prop="batchNo" :show-overflow-tooltip="true" min-width="150"/>
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="280">
           <template #default="scope">
                <el-button link type="primary" @click="handlePrintQR(scope.row)">打印二维码</el-button>
@@ -32,7 +33,7 @@ import { listBusWarehouseTreeFa } from '@/api/statistics/BusWarehouse'
 import { listBusWarehouse } from '@/api/statistics/BusWarehouse'
 import { addBusInboundMainadd } from '@/api/statistics/BusInboundMain'
 import { listBusInboundDetail } from '@/api/statistics/BusInboundDetail'
-
+import { listWmsWaitInboundItem, addWmsWaitInboundItem, updateWmsWaitInboundItem,delWmsWaitInboundItem } from "@/api/statistics/WmsWaitInboundItem"
 // Emits
 const emit = defineEmits(['refresh', 'close'])
 
@@ -43,7 +44,7 @@ const props = defineProps({
     default: () => ({})
   }
 })
-
+console.log('detailData :>> ', props.detailData);
 // 响应式数据
 const loading = ref(false)
 const showLoading = ref(false)
@@ -92,7 +93,7 @@ const getWarehouseList = async () => {
     }
     await getWarehouseTree()
   } catch (error) {
-    ElMessage.error('获取仓库列表失败')
+    ElMessage.error('获取详情失败')
   }
 }
 
@@ -165,12 +166,16 @@ const initProductList = (list, mode) => {
 }
 
 // 获取详情数据
-const getDetailList = async (id, mode) => {
+const getDetailList = async () => {
   try {
+    if(!props.detailData.waitInboundNo) return
+    const waitInboundNo = props.detailData.waitInboundNo
     showLoading.value = true
-    const res = await listBusInboundDetail({ inboundId: id })
+    const res = await listWmsWaitInboundItem({ waitInboundNo: waitInboundNo })
     if (res.code === 200) {
-      initProductList(res.rows || [], mode)
+      console.log('详情 :>> ', res.rows);
+      // initProductList(res.rows || [], mode)
+      mainList.value = res.rows || []
     }
   } catch (error) {
     ElMessage.error('获取详情失败')
@@ -183,8 +188,8 @@ const getDetailList = async (id, mode) => {
 
 // 初始化
 onMounted(() => {
-  if(props.detailData.value){
-    productList.value = []
+  if(props.detailData.waitInboundNo){
+    getDetailList()
   }
   
 })

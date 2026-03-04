@@ -13,10 +13,10 @@
         </el-form-item>
         <el-form-item label="入库类型" prop="inventoryType">
           <el-select v-model="searchForm.inventoryType" placeholder="请选择入库类型" clearable style="width: 200px">
-            <el-option label="调拨入库" :value="1" />
+            <el-option label="采购入库" :value="1" />
             <el-option label="生产入库" :value="2" />
-            <el-option label="退货入库" :value="3" />
-            <el-option label="采购入库" :value="4" />
+            <el-option label="调拨入库" :value="3" />
+            <el-option label="退货入库" :value="4" />
           </el-select>
         </el-form-item>
         <el-form-item label="创建时间" style="width: 308px">
@@ -30,7 +30,7 @@
           ></el-date-picker>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+          <el-button type="primary" icon="Search" @click="getList">搜索</el-button>
           <el-button icon="Refresh" @click="resetQuery">重置</el-button>
         </el-form-item>
       </el-form>
@@ -63,28 +63,33 @@
       >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="序号" type="index" width="50" align="center" />
-        <el-table-column label="入库单据" align="center" prop="waitInboundNo" min-width="120"/>
+        <el-table-column label="入库单据" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/>
         <el-table-column label="入库类型" align="center" prop="inboundType" min-width="120">
           <template #default="scope">
-             <!-- <span style="color: #409EFF">{{ scope.row.inboundType }}</span> -->
-             <el-tag effect="plain">{{ scope.row.inboundType }}</el-tag>
+            <el-tag v-if="scope.row.inboundType === '1'" effect="plain">采购入库</el-tag>
+            <el-tag v-else-if="scope.row.inboundType === '2'" effect="plain">生产入库</el-tag>
+            <el-tag v-else-if="scope.row.inboundType === '3'" effect="plain">调拨入库</el-tag>
+            <el-tag v-else-if="scope.row.inboundType === '4'" effect="plain">退货入库</el-tag>
           </template>
+          <!-- <template #default="scope">
+             <el-tag effect="plain">{{ scope.row.inboundType }}</el-tag>
+          </template> -->
         </el-table-column>
         <el-table-column label="到货总数量" align="center" prop="totalQty" min-width="100"/>
         <el-table-column label="创建人" align="center" prop="createBy" />
-        <el-table-column label="创建时间" align="center" prop="createTime" width="150">
+        <el-table-column label="创建时间" align="center" prop="createTime" min-width="180">
           <!-- <template #default="scope">
             <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
           </template> -->
         </el-table-column>
         <el-table-column label="状态" align="center" prop="status">
           <template #default="scope">
-             <el-tag v-if="scope.row.warehousingStatus === 0" type="info" effect="plain">待入库</el-tag>
-             <el-tag v-else-if="scope.row.warehousingStatus === 1" type="success" effect="plain">已入库</el-tag>
-             <el-tag v-else-if="scope.row.warehousingStatus === 2" type="warning" effect="plain">部分入库</el-tag>
-          </template>
+            <el-tag v-if="scope.row.status === 0" effect="plain">待入库</el-tag>
+            <el-tag v-else-if="scope.row.status === 1" effect="plain">已入库</el-tag>
+            <el-tag v-else-if="scope.row.status === 2" effect="plain">部分入库</el-tag>
+         </template>
         </el-table-column>
-        <el-table-column label="备注" align="center" prop="remark" />
+        <!-- <el-table-column label="备注" align="center" prop="remark" /> -->
         <el-table-column label="操作" align="center" class-name="small-padding" fixed="right" width="180">
           <template #default="scope">
             <el-button link type="primary" @click="handleDetail(scope.row)">查看</el-button>
@@ -93,10 +98,10 @@
                <el-button link type="primary" @click="handleViewBatch(scope.row)">查看批次号</el-button>
                <!-- <el-button link type="primary" @click="handleQCResult(scope.row)">质检结果</el-button> -->
             </template>
-            <template v-else>
-               <el-button link type="primary" @click="handleGenerateBatch(scope.row)">生成批次号</el-button>
+            <!-- <template v-else> -->
+               <!-- <el-button link type="primary" @click="handleGenerateBatch(scope.row)">生成批次号</el-button> -->
                <!-- <el-button link type="primary" @click="handleQC(scope.row)">去质检</el-button> -->
-            </template>
+            <!-- </template> -->
           </template>
         </el-table-column>
       </el-table>
@@ -160,7 +165,7 @@
      <el-drawer 
       title="查看详情" 
       v-model="detailDialogVisible" 
-      size="70%" 
+      size="80%" 
       direction="rtl"
       :before-close="handleCloseDetail"
     >
@@ -216,7 +221,7 @@ const multiple = ref(true)
 
 // 搜索表单
 const searchForm = reactive({
-  inboundNo: '',
+  waitInboundNo: '',
   inventoryType: '',
   pageSize: 10,
   pageNum: 1
@@ -281,38 +286,13 @@ const getList = async () => {
       endInboundDate: dateRange.value?.[1] || ''
     }
     
-    // const res = await listWmsWaitInbound(params)
-    const res = { code: 200, total: 123, rows: [] }
+    const res = await listWmsWaitInbound(params)
+    // const res = { code: 200, total: 123, rows: [] }
     console.log('111res :>> ', res);
     if (res.code === 200) {
       // 模拟数据转换（实际开发中替换为真实数据）
       total.value = res.total || 0
-      mainList.value = (res.rows || []).map((item, index) => {
-        let typeStr = ''
-        if (item.inventoryType == 0) typeStr = '成品'
-        else if (item.inventoryType == 1) typeStr = '半成品'
-        else if (item.inventoryType == 2) typeStr = '原料'
-        else if (item.inventoryType == 3) typeStr = '辅料'
-
-        const details = item.busInboundDetailList || item.details || []
-        const totalQuantity = details.reduce((sum, d) => sum + (d.quantity || d.purchaseQty || 0), 0)
-        
-        return {
-          ...item,
-          orderNo: item.inboundNo,
-          type: typeStr,
-          totalQuantity: totalQuantity,
-          status: item.status || (index % 2 === 0 ? '待质检' : '质检通过'), // 模拟状态: 偶数行待质检，奇数行通过
-          items: details.map(d => ({
-            ...d,
-            code: d.itemCode || d.productCode || d.materialCode,
-            name: d.itemName || d.productName || d.materialName,
-            spec: d.spec || d.specification || d.specModel,
-            num: d.quantity || d.purchaseQty || 0,
-            unit: d.unit || d.unitName || ''
-          }))
-        }
-      })
+      mainList.value = res.rows || []
     }
   } catch (error) {
     ElMessage.error('获取列表失败')
@@ -332,7 +312,8 @@ const handleQuery = () => {
 // 重置
 const resetQuery = () => {
   dateRange.value = []
-  searchForm.inboundNo = ''
+  
+  searchForm.waitInboundNo = ''
   searchForm.inventoryType = ''
   searchForm.pageNum = 1
   searchForm.pageSize = 10

@@ -495,7 +495,7 @@ const submitForm = () => {
       }
       
       for (let item of productList.value) {
-        if (!item.itemCode || !item.itemName || !item.quantity) {
+        if (!item.materialCode || !item.planQty) {
           return ElMessage.warning('请完善入库明细信息')
         }
         if (item.planQty <= 0) {
