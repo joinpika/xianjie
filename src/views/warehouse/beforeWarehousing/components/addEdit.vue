@@ -3,7 +3,7 @@
     <el-dialog 
       :title="title" 
       v-model="showDialog" 
-      width="1200px" 
+      width="1100px" 
       @close="cancel" 
       class="dialog-material"
       v-loading="showLoading"
@@ -83,7 +83,7 @@
             style="width: 100%; margin-top:10px;"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
           >
-            <el-table-column prop="materialCode" label="物料编码" align="center" width="150">
+            <el-table-column prop="materialCode" label="物料编码" align="center" min-width="150">
               <template #default="scope">
                 <el-select 
                   v-model="scope.row.materialCode" 
@@ -104,19 +104,19 @@
               </template>
             </el-table-column>
             
-            <el-table-column prop="materialName" label="物料名称" align="center" width="150">
+            <el-table-column prop="materialName" label="物料名称" align="center" min-width="150">
               <template #default="scope">
                 <el-input v-model="scope.row.materialName" disabled size="small" />
               </template>
             </el-table-column>
             
-            <el-table-column prop="materialSpec" label="规格型号" align="center" width="150">
+            <el-table-column prop="materialSpec" label="规格型号" align="center" min-width="150">
               <template #default="scope">
                 <el-input v-model="scope.row.materialSpec" disabled size="small" />
               </template>
             </el-table-column>
             
-            <el-table-column prop="planQty" label="数量" align="center" width="120">
+            <el-table-column prop="planQty" label="数量" align="center" min-width="120">
               <template #default="scope">
                 <el-input-number
                   v-model="scope.row.planQty"
@@ -130,7 +130,7 @@
               </template>
             </el-table-column>
             
-            <el-table-column prop="unit" label="单位" align="center" width="100">
+            <el-table-column prop="unit" label="单位" align="center" min-width="120">
               <template #default="scope">
                 <el-input v-model="scope.row.unit" disabled size="small" />
               </template>
@@ -303,7 +303,9 @@ const getWarehouseList = async () => {
 
 // 根据分类查询产品列表
 const getSelectByCategory = async (row) => {
-  if (!formData.materialType) return
+   if (formData.materialType === null || formData.materialType === undefined) {
+   return
+  }
   
   try {
     const res = await listSelectByCategory({ categoryId: formData.materialType })

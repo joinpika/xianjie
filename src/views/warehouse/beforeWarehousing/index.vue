@@ -63,15 +63,15 @@
       >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="序号" type="index" width="50" align="center" />
-        <el-table-column label="入库单据" align="center" prop="waitInboundNo" />
-        <el-table-column label="入库类型" align="center" prop="inboundType">
+        <el-table-column label="入库单据" align="center" prop="waitInboundNo" min-width="120"/>
+        <el-table-column label="入库类型" align="center" prop="inboundType" min-width="120">
           <template #default="scope">
             <el-tag :type="getInventoryTypeTag(scope.row.inventoryType)" effect="plain">{{ scope.row.type }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="到货总数量" align="center" prop="totalQty" min-width="100"/>
         <el-table-column label="创建人" align="center" prop="createBy" />
-        <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+        <el-table-column label="创建时间" align="center" prop="createTime" width="150">
           <!-- <template #default="scope">
             <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
           </template> -->
@@ -83,7 +83,7 @@
           </template>
         </el-table-column>
         <el-table-column label="备注" align="center" prop="remark" />
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="280">
+        <el-table-column label="操作" align="center" class-name="small-padding" fixed="right" width="180">
           <template #default="scope">
             <el-button link type="primary" @click="handleDetail(scope.row)">查看</el-button>
             <template v-if="scope.row.status === '质检通过'">
