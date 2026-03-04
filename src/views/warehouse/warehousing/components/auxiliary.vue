@@ -243,9 +243,11 @@ const initData = (list, viewMode = false) => {
 
   mode.value = viewMode
 
-  productList.value = list.map(item => {
+  productList.value = list.map((item, index) => {
+    // 使用 JSON 序列化确保每行都是独立的对象
+    const baseData = JSON.parse(JSON.stringify(item))
     const row = reactive({
-      ...item,
+      ...baseData,
       specification: item.spec || item.specification,
       quantity: item.quantity || 0,
       locationOptions: [],
@@ -254,8 +256,8 @@ const initData = (list, viewMode = false) => {
     })
 
     // 异步加载联动数据
-    getLocationByProduct(row)
-    getSelectByCategory(row)
+    // getLocationByProduct(row)
+    // getSelectByCategory(row)
 
     return row
   })

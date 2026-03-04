@@ -11,8 +11,8 @@
             @keyup.enter="handleQuery"
           />
         </el-form-item>
-        <el-form-item label="入库类型" prop="inventoryType">
-          <el-select v-model="searchForm.inventoryType" placeholder="请选择入库类型" clearable style="width: 200px">
+        <el-form-item label="入库类型" prop="inboundType">
+          <el-select v-model="searchForm.inboundType" placeholder="请选择入库类型" clearable style="width: 200px">
             <el-option label="采购入库" :value="1" />
             <el-option label="生产入库" :value="2" />
             <el-option label="调拨入库" :value="3" />

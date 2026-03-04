@@ -3,7 +3,7 @@
     <!-- 搜索区域 -->
     <div class="search-box">
       <el-form :inline="true" :model="searchForm" ref="warehousingFormRef" label-width="120px">
-        <el-form-item label="物流分类" prop="inventoryType">
+        <el-form-item label="物料分类" prop="inventoryType">
           <el-select v-model="searchForm.inventoryType" placeholder="请选择物料分类" style="width: 200px">
             <el-option label="成品" :value="0"></el-option>
             <el-option label="半成品" :value="1"></el-option>

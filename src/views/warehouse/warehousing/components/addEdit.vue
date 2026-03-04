@@ -114,6 +114,7 @@ const openDialog = (type, row = null) => {
   } else if (type === "view") {
     title.value = "查看详情";
     disabledFlag.value = true;
+    console.log('查看数据 :>> ', row);
     if (row) {
       Object.assign(formData, row);
       getDetailList(row.id);
@@ -137,7 +138,7 @@ const cancel = () => {
 };
 
 const getDetailList = (id) => {
-  listBusInboundDetail({ inboundId: id }).then((res) => {
+  listBusInboundDetail({ boundId: id }).then((res) => {
     if (res.code === 200) {
       const detailList = res.rows;
       nextTick(() => {
