@@ -66,10 +66,10 @@
         <el-table-column label="入库单据" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/>
         <el-table-column label="入库类型" align="center" prop="inboundType" min-width="120">
           <template #default="scope">
-            <el-tag v-if="scope.row.inboundType === '1'" effect="plain">采购入库</el-tag>
-            <el-tag v-else-if="scope.row.inboundType === '2'" effect="plain">生产入库</el-tag>
-            <el-tag v-else-if="scope.row.inboundType === '3'" effect="plain">调拨入库</el-tag>
-            <el-tag v-else-if="scope.row.inboundType === '4'" effect="plain">退货入库</el-tag>
+            <span v-if="scope.row.inboundType === '1'" effect="plain">采购入库</span>
+            <span v-else-if="scope.row.inboundType === '2'" effect="plain">生产入库</span>
+            <span v-else-if="scope.row.inboundType === '3'" effect="plain">调拨入库</span>
+            <span v-else-if="scope.row.inboundType === '4'" effect="plain">退货入库</span>
           </template>
           <!-- <template #default="scope">
              <el-tag effect="plain">{{ scope.row.inboundType }}</el-tag>
@@ -84,9 +84,9 @@
         </el-table-column>
         <el-table-column label="状态" align="center" prop="warehousingStatus">
           <template #default="scope">
-            <el-tag v-if="scope.row.warehousingStatus === 0" effect="plain">待入库</el-tag>
-            <el-tag v-else-if="scope.row.warehousingStatus === 1" effect="plain">已入库</el-tag>
-            <el-tag v-else-if="scope.row.warehousingStatus === 2" effect="plain">部分入库</el-tag>
+            <span v-show="scope.row.warehousingStatus === 0" style="color: #409EFF;">待入库</span>
+            <span v-show="scope.row.warehousingStatus === 1" style="color:#67C23A">已入库</span>
+            <span v-show="scope.row.warehousingStatus === 2" style="color: #E6A23C;">部分入库</span>
          </template>
         </el-table-column>
         <!-- <el-table-column label="备注" align="center" prop="remark" /> -->
