@@ -2,7 +2,7 @@
   <div>
     <el-dialog v-loading="loading" :title="title" v-model="showDialog" width="800px" @close="cancel"
       class="dialog-material">
-      <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
+      <el-form ref="formRef" :model="formData" label-width="110px" :rules="formRules">
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item label="仓库名称" prop="warehouseId">

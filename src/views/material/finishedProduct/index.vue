@@ -2,7 +2,7 @@
   <div class="container">
     <div class="wrap-content">
       <!-- <div class="header-tit">成品{{ type ? '(' + type + ')' : '' }}</div> -->
-       <div class="header-tit">成品</div>
+      <div class="header-tit">成品</div>
       <!-- 搜索区域 -->
       <div class="search-box">
         <el-form :inline="true" :model="searchForm">
@@ -111,7 +111,7 @@ const searchForm = reactive({
   pageSize: 10,
   pageNum: 1,
   status: 0,
-  productType:"",
+  productType: "",
 })
 const addFlag = ref(true)
 const deptOptions = ref([])
@@ -157,7 +157,7 @@ const handleReset = () => {
     pageSize: 10,
     pageNum: 1,
     status: 0,
-    productType:"",
+    productType: "",
   })
   getList();
 }
@@ -187,9 +187,9 @@ const getFileTree = () => {
       catalogName: "产品档案分类",
       children: [
         { id: 1, catalogName: "成品" },
-        // { id: 2, catalogName: "前档" },
-        // { id: 3, catalogName: "后档" },
-        // { id: 4, catalogName: "天幕" },
+        { id: 2, catalogName: "前档" },
+        { id: 3, catalogName: "后档" },
+        { id: 4, catalogName: "天幕" },
       ],
     },
   ];

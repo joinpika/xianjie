@@ -93,37 +93,50 @@ export const constantRoutes = [
         path: 'task/finished/detail/index',
         component: () => import('@/views/flowable/task/finished/detail/index'),
         name: 'FinishedRecord',
-        meta: { title: '流转记录' }
+        meta: { title: '流程详情' }
       },
       {
         path: 'task/myProcess/detail/index',
         component: () => import('@/views/flowable/task/myProcess/detail/index'),
         name: 'MyProcessRecord',
-        meta: { title: '流转记录' }
+        meta: { title: '流程详情' }
       },
       {
         path: 'task/myProcess/send/index',
         component: () => import('@/views/flowable/task/myProcess/send/index'),
         name: 'SendProcess',
-        meta: { title: '发起流程' }
+        meta: { title: '流程发起' }
       },
       {
         path: 'task/todo/detail/index',
         component: () => import('@/views/flowable/task/todo/detail/index'),
         name: 'TodoRecord',
-        meta: { title: '流转记录' }
+        meta: { title: '流程处理' }
       },
       {
         path: 'task/flowForm/index',
         component: () => import('@/views/flowable/task/flowForm/index'),
         name: 'FlowForm',
-        meta: { title: '表单配置' }
+        meta: { title: '流程表单' }
       },
       {
         path: 'definition/model',
         component: () => import('@/views/flowable/definition/model'),
         name: 'Model',
         meta: { title: '流程设计' }
+      }
+    ]
+  },
+  {
+    path: '/tool',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'build/index',
+        component: () => import('@/views/tool/build/index'),
+        name: 'FormBuild',
+        meta: { title: '表单配置', icon: '' }
       }
     ]
   },
@@ -213,5 +226,17 @@ const router = createRouter({
     return { top: 0 }
   },
 })
+
+// 防止连续点击多次路由报错（Vue Router 4 写法）
+const originalPush = router.push;
+const originalReplace = router.replace;
+
+router.push = function push(location) {
+  return originalPush.call(this, location).catch(err => err);
+};
+
+router.replace = function replace(location) {
+  return originalReplace.call(this, location).catch(err => err);
+};
 
 export default router

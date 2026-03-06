@@ -70,6 +70,10 @@ export default defineConfig(({ mode, command }) => {
       port: 80,
       host: true,
       open: true,
+      hmr: {
+        overlay: false,  // 禁用报错遮罩层
+        timeout: 3000,   // 缩短重连超时
+      },
       proxy: {
         // 参考原vue.config.js中的/api代理配置
         '/api': {
@@ -77,19 +81,13 @@ export default defineConfig(({ mode, command }) => {
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/api/, '/api'),  // 保持/api前缀，与参考代码的pathRewrite一致
           secure: false,  // 允许HTTPS自签名证书
-          // configure: (proxy, options) => {
-          //   // Vite的代理配置方式，等效于onProxyReq
-          //   proxy.on('proxyReq', (proxyReq, req, res) => {
-          //     console.log(`[代理] ${req.method} ${req.url} -> ${proxyReq.path}`);
-          //   });
-          // }
         },
         // 保留原有的springdoc代理
         '^/v3/api-docs/(.*)': {
           target: baseUrl,
           changeOrigin: true,
         }
-      }
+      },
     },
     css: {
       postcss: {

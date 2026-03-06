@@ -1,16 +1,16 @@
 <template>
   <div class="app-container">
-    <el-card class="box-card" >
+    <el-card class="box-card">
       <div slot="header" class="clearfix">
         <span class="el-icon-document">发起任务</span>
         <el-button style="float: right;" size="mini" type="danger" @click="goBack">关闭</el-button>
       </div>
-      <el-tabs  tab-position="top" v-model="activeName"  @tab-click="handleClick">
+      <el-tabs tab-position="top" v-model="activeName" @tab-click="handleClick">
         <!--表单信息-->
         <el-tab-pane label="表单信息" name="1">
           <!--初始化流程加载表单信息-->
           <el-col :span="16" :offset="4">
-            <v-form-render :form-data="formRenderData" ref="vFormRef"/>
+            <v-form-render :form-data="formRenderData" ref="vFormRef" />
             <div style="margin-left:15%;margin-bottom: 20px;font-size: 14px;">
               <el-button type="primary" @click="submitForm">提 交</el-button>
               <el-button type="primary" @click="resetForm">重 置</el-button>
@@ -19,13 +19,13 @@
         </el-tab-pane>
         <!--流程图-->
         <el-tab-pane label="流程图" name="2">
-          <bpmn-viewer :flowData="flowData"/>
+          <bpmn-viewer :flowData="flowData" />
         </el-tab-pane>
       </el-tabs>
       <!--选择流程接收人-->
       <el-dialog :title="taskTitle" :visible.sync="taskOpen" width="65%" append-to-body>
-        <flow-user v-if="checkSendUser" :checkType="checkType"  @handleUserSelect="handleUserSelect"/>
-        <flow-role v-if="checkSendRole" @handleRoleSelect="handleRoleSelect"/>
+        <flow-user v-if="checkSendUser" :checkType="checkType" @handleUserSelect="handleUserSelect" />
+        <flow-role v-if="checkSendRole" @handleRoleSelect="handleRoleSelect" />
         <span slot="footer" class="dialog-footer">
           <el-button @click="taskOpen = false">取 消</el-button>
           <el-button type="primary" @click="submitTask">提 交</el-button>
@@ -78,7 +78,8 @@ onMounted(() => {
 });
 
 function handleClick(tab, event) {
-  if (tab.name === '2') {
+  let targetName = tab.paneName || tab.props?.name || activeName.value;
+  if (targetName === '2') {
     flowXmlAndNode({ deployId: deployId.value }).then(res => {
       flowData.value = res.data;
     });
@@ -233,6 +234,7 @@ function handleRoleSelect(selection) {
   display: table;
   content: "";
 }
+
 .clearfix:after {
   clear: both
 }
@@ -242,7 +244,7 @@ function handleRoleSelect(selection) {
   margin-bottom: 20px;
 }
 
-.el-tag + .el-tag {
+.el-tag+.el-tag {
   margin-left: 10px;
 }
 

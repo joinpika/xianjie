@@ -126,7 +126,7 @@
 </template>
 
 <script setup name="Record">
-import { ref, reactive, toRefs, getCurrentInstance, onMounted, nextTick} from 'vue';
+import { ref, reactive, toRefs, getCurrentInstance, onMounted, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
 import { flowRecord } from "@/api/flowable/finished";
 import FlowUser from '@/components/flow/User';
@@ -212,7 +212,8 @@ onMounted(() => {
 });
 
 function handleClick(tab, event) {
-  if (tab.name === '3') {
+  let targetName = tab.paneName || tab.props?.name || activeName.value;
+  if (targetName === '3') {
     flowXmlAndNode({ procInsId: taskForm.value.procInsId, deployId: taskForm.value.deployId }).then(res => {
       flowData.value = res.data;
     });

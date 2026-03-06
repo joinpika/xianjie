@@ -13,8 +13,8 @@
           </el-form-item>
         </el-form>
         <div class="search-btns">
-          <el-button type="primary" icon="Search"  @click="getList">搜索</el-button>
-          <el-button icon="Refresh"  @click="handleReset">重置</el-button>
+          <el-button type="primary" icon="Search" @click="getList">搜索</el-button>
+          <el-button icon="Refresh" @click="handleReset">重置</el-button>
         </div>
       </div>
       <div class="box-line"></div>
@@ -42,8 +42,8 @@
                 <el-table v-loading="loading" :data="tableData" style="width: 100%"
                   :header-cell-style="{ backgroundColor: '#f5f7fa' }">
                   <el-table-column type="index" align="center" label="序号" width="50" />
-                  <el-table-column prop="productCode" label="半成品编码" min-width="120" :show-overflow-tooltip="true"/>
-                  <el-table-column prop="productName" label="半成品名称"min-width="120" :show-overflow-tooltip="true" />
+                  <el-table-column prop="productCode" label="半成品编码" min-width="120" :show-overflow-tooltip="true" />
+                  <el-table-column prop="productName" label="半成品名称" min-width="120" :show-overflow-tooltip="true" />
                   <el-table-column prop="model" label="型号" />
                   <el-table-column prop="productSpec" label="规格" />
                   <el-table-column prop="vendorName" label="厂商" />
@@ -107,7 +107,7 @@ const searchForm = reactive({
   pageSize: 10,
   pageNum: 1,
   status: 1,
-  productType:"",
+  productType: "",
 })
 const addFlag = ref(true)
 const deptOptions = ref([])
@@ -155,7 +155,7 @@ const handleReset = () => {
     pageSize: 10,
     pageNum: 1,
     status: 1,
-    productType:"",
+    productType: "",
   });
   getList();
 }
@@ -187,9 +187,9 @@ const getFileTree = () => {
       catalogName: "产品档案分类",
       children: [
         { id: 1, catalogName: "半成品" },
-        // { id: 2, catalogName: "前档" },
-        // { id: 3, catalogName: "后档" },
-        // { id: 4, catalogName: "天幕" },
+        { id: 2, catalogName: "前档" },
+        { id: 3, catalogName: "后档" },
+        { id: 4, catalogName: "天幕" },
       ],
     },
   ];

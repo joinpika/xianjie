@@ -113,7 +113,8 @@ onMounted(() => {
 });
 
 function handleClick(tab, event) {
-  if (tab.name === '3') {
+  let targetName = tab.paneName || tab.props?.name || activeName.value;
+  if (targetName === '3') {
     flowXmlAndNode({
       procInsId: taskForm.value.procInsId,
       deployId: taskForm.value.deployId

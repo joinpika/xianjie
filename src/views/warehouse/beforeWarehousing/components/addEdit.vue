@@ -2,7 +2,7 @@
   <div>
     <el-dialog :title="title" v-model="showDialog" width="1100px" @close="cancel" class="dialog-material"
       v-loading="showLoading">
-      <el-form ref="formRef" :model="formData" label-width="130px" :rules="formRules" size="small">
+      <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
         <el-row :gutter="10">
           <el-col :span="12">
 
@@ -51,7 +51,7 @@
               </el-select> -->
             <!-- </el-form-item> -->
           </el-col>
-          
+
         </el-row>
 
         <!-- <el-row>
@@ -321,7 +321,7 @@ const getSelectByCode = async (row) => {
 }
 
 // 物料分类变化
-const handleCategoryChange = async(val, row) => {
+const handleCategoryChange = async (val, row) => {
   //查询所有物料编码数据
   try {
     const res = await listSelectByCategory({ categoryId: val })
@@ -337,7 +337,7 @@ const handleCategoryChange = async(val, row) => {
 // 新增一行
 const onAdd = () => {
   const newRow = reactive({
-    materialType:'',
+    materialType: '',
     materialCode: '',
     materialName: '',
     planQty: 0,
