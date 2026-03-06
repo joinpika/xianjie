@@ -2,11 +2,10 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="表单名称" prop="formName">
-        <el-input v-model="queryParams.formName" placeholder="请输入表单名称" clearable 
-          @keyup.enter.native="handleQuery" />
+        <el-input v-model="queryParams.formName" placeholder="请输入表单名称" clearable @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="Search"  @click="handleQuery">搜索</el-button>
+        <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
         <el-button icon="Refresh" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
@@ -19,7 +18,7 @@
         <el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete"
           v-hasPermi="['flowable:form:remove']">删除</el-button>
       </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="formListTable" @selection-change="handleSelectionChange">
@@ -38,11 +37,11 @@
       </el-table-column>
     </el-table>
 
-    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-      @pagination="getList" />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 添加或修改流程表单对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="表单名称" prop="formName">
           <el-input v-model="form.formName" placeholder="请输入表单名称" />
@@ -61,12 +60,12 @@
     </el-dialog>
 
     <!--表单详情-->
-    <el-dialog :title="formTitle" :visible.sync="formRenderOpen" width="60%" append-to-body>
+    <el-dialog :title="formTitle" v-model="formRenderOpen" width="60%" append-to-body>
       <v-form-render :form-data="formData" ref="vFormRef" />
     </el-dialog>
 
     <!--表单设计器-->
-    <el-dialog custom-class="dialogClass" :visible.sync="dialogVisible" :close-on-press-escape="false" :fullscreen=true
+    <el-dialog custom-class="dialogClass" v-model="dialogVisible" :close-on-press-escape="false" :fullscreen=true
       :before-close="handleClose" append-to-body>
       <div style="position: relative; height: 100%;">
         <v-form-designer ref="vfDesigner" :designer-config="designerConfig">
@@ -79,7 +78,7 @@
     </el-dialog>
 
     <!--系统表单信息-->
-    <el-dialog :title="formTitle" :visible.sync="formOpen" width="500px" append-to-body>
+    <el-dialog :title="formTitle" v-model="formOpen" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="表单名称" prop="formName">
           <el-input v-model="form.formName" placeholder="请输入表单名称" />

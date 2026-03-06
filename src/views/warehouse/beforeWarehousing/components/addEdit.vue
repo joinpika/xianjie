@@ -277,12 +277,12 @@ const getWarehouseList = async () => {
 
 // 根据分类查询产品列表
 const getSelectByCategory = async (row) => {
-  if (formData.materialType === null || formData.materialType === undefined) {
+  if (row.materialType === null || row.materialType === undefined) {
     return
   }
 
   try {
-    const res = await listSelectByCategory({ categoryId: formData.materialType })
+    const res = await listSelectByCategory({ categoryId: row.materialType })
     // const res = await listSelectByCategory()
     if (res.code === 200 && row) {
       console.log('物料编码 :>> ', res.data);
@@ -306,7 +306,7 @@ const getSelectByCode = async (row) => {
   try {
     const res = await listSelectByCategory({
       productCode: row.materialCode,
-      categoryId: formData.materialType
+      categoryId: row.materialType
     })
 
     if (res.code === 200 && res.data && res.data.length > 0) {
@@ -332,7 +332,7 @@ const handleCategoryChange = async (val, row) => {
   try {
     const res = await listSelectByCategory({ categoryId: val })
     if (res.code === 200 && row) {
-      //console.log('物料编码 :>> ', res.data);
+      console.log('物料编码1111 :>> ', res.data);
       row.productCodeOptions = res.data || []
     }
   } catch (error) {

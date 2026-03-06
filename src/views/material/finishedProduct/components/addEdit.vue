@@ -5,44 +5,21 @@
         <!-- 公共字段 -->
         <el-row :gutter="10">
           <el-col :xs="24" :sm="12">
-            <el-form-item label="成品编码" prop="productCode">
-              <el-input v-model="formData.productCode" placeholder="请输入" style="width: 100%"
+            <el-form-item :label="types ? types + '编码' : '成品编码'" prop="productCode">
+              <el-input v-model="formData.productCode" placeholder="请输入编码" style="width: 100%"
                 :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="12">
-            <el-form-item label="成品名称" prop="productName">
-              <el-input v-model="formData.productName" placeholder="请输入" style="width: 100%"
+            <el-form-item :label="types ? types + '名称' : '成品名称'" prop="productName">
+              <el-input v-model="formData.productName" placeholder="请输入名称" style="width: 100%"
                 :disabled="disabledFlag" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="10">
-          <el-col :xs="24" :sm="12">
-            <el-form-item label="型号" prop="model">
-              <el-input v-model="formData.model" placeholder="请输入" style="width: 100%"
-                :disabled="disabledFlag" />
-            </el-form-item>
-          </el-col>
-          <el-col :xs="24" :sm="12">
-            <el-form-item label="规格" prop="productSpec">
-              <el-input v-model="formData.productSpec" placeholder="请输入" style="width: 100%"
-                :disabled="disabledFlag" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-         <el-row :gutter="10">
-          <el-col :xs="24" :sm="12">
-            <el-form-item label="厂商" prop="vendorId">
-             <el-select v-model="formData.vendorId" style="width: 100%" placeholder="请选择厂商" :disabled="disabledFlag">
-                <el-option v-for="item in factoryList" :key="item.value" :label="item.label" :value="item.value" />
-              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
 
         <!-- 边窗特有字段 -->
-        <div v-if="false">
+        <div v-if="types === 1">
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
               <el-form-item label="型号" prop="model">
@@ -72,18 +49,18 @@
           </el-row>
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
-              <el-form-item label="厂商" prop="vendorId">
+              <el-form-item label="产商" prop="vendorId">
                 <el-select v-model="formData.vendorId" style="width: 100%" placeholder="请选择厂商" :disabled="disabledFlag">
                   <el-option v-for="item in factoryList" :key="item.value" :label="item.label" :value="item.value" />
                 </el-select>
               </el-form-item>
             </el-col>
-            <!-- <el-col :xs="24" :sm="12">
+            <el-col :xs="24" :sm="12">
               <el-form-item label="采购数量" prop="purchaseQuantity">
                 <el-input v-model="formData.purchaseQuantity" type="number" placeholder="请输入采购数量" style="width: 100%"
                   :disabled="disabledFlag" />
               </el-form-item>
-            </el-col> -->
+            </el-col>
           </el-row>
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
@@ -92,20 +69,20 @@
                   :disabled="disabledFlag" />
               </el-form-item>
             </el-col>
-            <!-- <el-col :xs="24" :sm="12">
+            <el-col :xs="24" :sm="12">
               <el-form-item label="采购单价" prop="purchasePrice">
                 <el-input v-model="formData.purchasePrice" placeholder="请输入采购单价" style="width: 100%"
                   :disabled="disabledFlag" />
               </el-form-item>
-            </el-col> -->
+            </el-col>
           </el-row>
           <el-row :gutter="10">
-            <!-- <el-col :xs="24" :sm="12">
+            <el-col :xs="24" :sm="12">
               <el-form-item label="启用时间" prop="enableTime">
                 <el-date-picker v-model="formData.enableTime" placeholder="请输入启用时间" style="width: 100%"
                   format="YYYY-MM-DD" value-format="YYYY-MM-DD" type="date" :disabled="disabledFlag" />
               </el-form-item>
-            </el-col> -->
+            </el-col>
             <!--<el-col :xs="24" :sm="12">
               <el-form-item label="入库状态" prop="stockStatus">
                 <el-select v-model="formData.stockStatus" placeholder="请选择入库状态" style="width: 100%"
@@ -121,7 +98,7 @@
         </div>
 
         <!-- 后档/天幕/前档公共字段 -->
-        <div v-if="false">
+        <div v-else>
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
               <el-form-item label="车型" prop="model">
@@ -140,7 +117,7 @@
               </el-form-item>
             </el-col>
           </el-row>
-          <!-- <el-row :gutter="10">
+          <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
               <el-form-item label="规格面积" prop="specArea">
                 <el-input v-model="formData.specArea" placeholder="请输入规格面积" style="width: 100%"
@@ -153,7 +130,7 @@
                   :disabled="disabledFlag" />
               </el-form-item>
             </el-col>
-          </el-row> -->
+          </el-row>
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
               <el-form-item label="切割图号" prop="cuttingDrawingNo">
@@ -189,7 +166,7 @@
         </div>
 
         <!-- 单片工艺部分（后档/天幕/边窗共有） -->
-        <div v-if="false">
+        <div v-if="types !== 2">
           <div class="add-title"><span>单片工艺</span></div>
           <el-row :gutter="10">
             <el-col :xs="24" :sm="24">
@@ -235,7 +212,7 @@
           </el-row>
         </div>
         <!-- 前档特有的选项卡 -->
-        <div v-if="false">
+        <div v-if="types === 2">
           <el-tabs v-model="activeName">
             <el-tab-pane label="内片" name="inner">
               <el-row :gutter="10">
@@ -464,7 +441,7 @@ const formData = reactive({
   outerThickness: "", // 外片厚度
   outerGlassColor: "", // 外片玻璃颜色
   outerFineProcessing: "", // 外片精细处理
-  status: 0, // 类型，成品
+  status: 0, // 状态
 })
 const factoryList = ref([])
 const unitList = ref([
@@ -494,7 +471,7 @@ const formRules = reactive({
     { required: true, message: "请输入每车套片数", trigger: "blur" },
   ],
   vendorId: [
-    { required: false, message: "请选择产商", trigger: "change" },
+    { required: true, message: "请选择产商", trigger: "change" },
   ],
   purchaseQuantity: [
     { required: true, message: "请输入采购数量", trigger: "blur" },
@@ -604,10 +581,10 @@ const openDialog = (type, row = null, typeParam) => {
   console.log("typeParam", typeParam);
   formData.productType = typeParam;
   if (type === "add") {
-    title.value ="新增成品";
+    title.value = typeParam ? `新增${typeParam}` : "新增成品";
     disabledFlag.value = false;
   } else if (type === "edit") {
-    title.value ="修改成品";
+    title.value = typeParam ? `修改${typeParam}` : "修改成品";
     disabledFlag.value = false;
     if (row) {
       detailList(row.id).then((response) => {
@@ -615,7 +592,7 @@ const openDialog = (type, row = null, typeParam) => {
       });
     }
   } else if (type === "view") {
-    title.value ="查看成品";
+    title.value = typeParam ? `查看${typeParam}` : "查看成品";
     disabledFlag.value = true;
     if (row) {
       detailList(row.id).then((response) => {

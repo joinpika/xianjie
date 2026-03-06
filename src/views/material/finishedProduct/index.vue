@@ -186,7 +186,7 @@ const getFileTree = () => {
       id: 0,
       catalogName: "产品档案分类",
       children: [
-        { id: 1, catalogName: "成品" },
+        { id: 1, catalogName: "边窗" },
         { id: 2, catalogName: "前档" },
         { id: 3, catalogName: "后档" },
         { id: 4, catalogName: "天幕" },
