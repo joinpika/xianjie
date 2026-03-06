@@ -27,23 +27,24 @@
         <el-table v-loading="loading" :data="tableData" style="width: 100%"
           :header-cell-style="{ backgroundColor: '#f5f7fa' }">
           <el-table-column type="index" align="center" label="序号" width="50" />
-          <el-table-column prop="auxCode" label="辅料编码" align="center" width="100" />
-          <el-table-column prop="auxName" label="辅料名称" align="center" width="100" />
-          <el-table-column prop="specModel" label="规格型号 (mm)" align="center" width="120"
+          <el-table-column prop="auxCode" label="辅料编码" align="center" min-width="100" :show-overflow-tooltip="true" />
+          <el-table-column prop="auxName" label="辅料名称" align="center" min-width="150" :show-overflow-tooltip="true" />
+          <el-table-column prop="specModel" label="规格型号" align="center" min-width="150"
             :show-overflow-tooltip="true" />
-          <el-table-column prop="unit" label="单位" align="center" />
-          <el-table-column prop="isCoated" label="是否镀膜" align="center">
+          <el-table-column prop="unit" label="单位" align="center" width="100"/>
+          <!-- <el-table-column prop="isCoated" label="是否镀膜" align="center">
             <template #default="scope">
               <span :style="coatedStyle(scope.row.isCoated)">{{ scope.row.isCoated == 1 ? '是' : '否' }}</span>
             </template>
-          </el-table-column>
-          <el-table-column prop="productionLineName" label="使用产线" align="center" :show-overflow-tooltip="true" />
-          <el-table-column prop="vendorName" label="厂商" align="center" />
-          <el-table-column prop="stockQuantity" label="库存数量" align="center" />
-          <el-table-column prop="safetyStock" label="最低库存" align="center" />
+          </el-table-column> -->
+          <!-- <el-table-column prop="productionLineName" label="使用产线" align="center" :show-overflow-tooltip="true" /> -->
+          <el-table-column prop="vendorName" label="厂商" align="center" min-width="150" :show-overflow-tooltip="true" />
+          <!-- <el-table-column prop="stockQuantity" label="库存数量" align="center" />
+          <el-table-column prop="safetyStock" label="最低库存" align="center" /> -->
+          
+          <!-- <el-table-column prop="enableTime" label="启用时间" align="center" width="160" /> -->
+          <el-table-column prop="remark" label="备注" align="center" min-width="200" :show-overflow-tooltip="true" />
           <el-table-column prop="createTime" label="创建时间" align="center" width="160" />
-          <el-table-column prop="enableTime" label="启用时间" align="center" width="160" />
-          <el-table-column prop="remark" label="备注" align="center" :show-overflow-tooltip="true" />
           <el-table-column label="操作" width="180" fixed="right" align="center">
             <template #default="scope">
               <el-button size="small" type="primary" link @click="handleDialog('view', scope.row)">查看</el-button>

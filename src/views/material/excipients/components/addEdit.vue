@@ -45,14 +45,14 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :xs="24" :sm="12">
+          <!-- <el-col :xs="24" :sm="12">
             <el-form-item label="最低库存" prop="safetyStock">
               <el-input v-model="formData.safetyStock" type="number" placeholder="请输入最低库存" style="width: 100%"
                 :disabled="disabledFlag" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
         </el-row>
-        <el-row :gutter="10">
+        <!-- <el-row :gutter="10">
           <el-col :xs="24" :sm="12">
             <el-form-item label="启用时间" prop="enableTime">
               <el-date-picker v-model="formData.enableTime" placeholder="请输入启用时间" style="width: 100%"
@@ -60,9 +60,9 @@
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="12">
-            <!-- 预留字段 -->
+           
           </el-col>
-        </el-row>
+        </el-row> -->
         <el-row :gutter="10">
           <el-col :xs="24" :sm="24">
             <el-form-item label="备注" prop="remark">
@@ -134,7 +134,7 @@ const formRules = reactive({
     { required: true, message: "请选择使用产线", trigger: "change" },
   ],
   vendorId: [
-    { required: true, message: "请选择厂商", trigger: "change" },
+    { required: false, message: "请选择厂商", trigger: "change" },
   ],
   specModel: [
     { required: true, message: "请输入规格型号", trigger: "blur" },
@@ -143,7 +143,7 @@ const formRules = reactive({
     { required: true, message: "请选择单位", trigger: "change" },
   ],
   safetyStock: [
-    { required: true, message: "请输入最低库存", trigger: "blur" },
+    { required: false, message: "请输入最低库存", trigger: "blur" },
   ],
   enableTime: [
     { required: true, message: "请选择启用时间", trigger: "change" },
@@ -192,10 +192,10 @@ const openDialog = (type, row = null) => {
   resetFormData()
 
   if (type === "add") {
-    title.value = "新增汽玻物料"
+    title.value = "新增辅料"
     disabledFlag.value = false
   } else if (type === "edit") {
-    title.value = "修改汽玻物料"
+    title.value = "修改辅料"
     disabledFlag.value = false
     if (row) {
       detailList(row.id).then((response) => {
@@ -203,7 +203,7 @@ const openDialog = (type, row = null) => {
       })
     }
   } else if (type === "view") {
-    title.value = "查看汽玻物料"
+    title.value = "查看辅料"
     disabledFlag.value = true
     if (row) {
       detailList(row.id).then((response) => {

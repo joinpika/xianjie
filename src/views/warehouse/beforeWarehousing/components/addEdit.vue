@@ -1,23 +1,26 @@
 <template>
   <div>
-    <el-dialog 
-      :title="title" 
-      v-model="showDialog" 
-      width="1100px" 
-      @close="cancel" 
-      class="dialog-material"
-      v-loading="showLoading"
-    >
+    <el-dialog :title="title" v-model="showDialog" width="1100px" @close="cancel" class="dialog-material"
+      v-loading="showLoading">
       <el-form ref="formRef" :model="formData" label-width="130px" :rules="formRules" size="small">
         <el-row :gutter="10">
           <el-col :span="12">
-          
+
           </el-col>
         </el-row>
-        
+
         <el-row :gutter="10">
           <el-col :span="12">
-              <el-form-item label="物料分类" prop="materialType">
+            <el-form-item label="入库类型" prop="inboundType">
+              <el-select v-model="formData.inboundType" placeholder="请选择入库类型" clearable style="width: 100%"
+                :disabled="disabledFlag">
+                <el-option v-for="item in dict.type.sys_inbound_type" :key="item.value" :label="item.label"
+                  :value="item.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <!-- <el-form-item label="物料分类" prop="materialType">
               <el-select 
                 v-model="formData.materialType" 
                 placeholder="请选择物料分类" 
@@ -25,16 +28,14 @@
                 :disabled="disabledFlag"
                 @change="handleCategoryChange"
               >
-                <el-option label="成品" :value="0"></el-option>
-                <el-option label="半成品" :value="1"></el-option>
-                <el-option label="原料" :value="2"></el-option>
-                <el-option label="辅料" :value="3"></el-option>
+                <el-option v-for="item in dict.type.material_type" 
+                :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
-            </el-form-item>
+            </el-form-item> -->
             <!-- <el-form-item label="入库单据" prop="waitInboundNo"> -->
-              <!-- <el-input v-model="formData.waitInboundNo" placeholder="请输入入库单据" style="width: 100%" :disabled="disabledFlag" /> -->
-              <!-- <el-input v-model="formData.waitInboundNo" placeholder="请输入入库单据" style="width: 100%" disabled/> -->
-              <!-- <el-select 
+            <!-- <el-input v-model="formData.waitInboundNo" placeholder="请输入入库单据" style="width: 100%" :disabled="disabledFlag" /> -->
+            <!-- <el-input v-model="formData.waitInboundNo" placeholder="请输入入库单据" style="width: 100%" disabled/> -->
+            <!-- <el-select 
                 v-model="formData.waitInboundNo" 
                 placeholder="请选择入库单据" 
                 style="width: 100%"
@@ -50,15 +51,9 @@
               </el-select> -->
             <!-- </el-form-item> -->
           </el-col>
-          <el-col :span="12">
-           <el-form-item label="入库类型" prop="inboundType">
-          <el-select v-model="formData.inboundType" placeholder="请选择入库类型" clearable style="width: 100%" :disabled="disabledFlag">
-            <el-option v-for="item in dict.type.sys_inbound_type" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
-        </el-form-item>
-          </el-col>
+          
         </el-row>
-        
+
         <!-- <el-row>
           <el-col :span="24">
             <el-form-item label="备注" prop="remark">
@@ -72,112 +67,82 @@
             </el-form-item>
           </el-col>
         </el-row> -->
-        
+
         <!-- 入库明细表格 -->
         <div class="first-text">
-          <el-table 
-            :data="productList" 
-            style="width: 100%; margin-top:10px;"
-            :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-          >
-            <el-table-column prop="materialCode" label="物料编码" align="center" min-width="150">
+          <el-table :data="productList" style="width: 100%; margin-top:10px;"
+            :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+            <el-table-column prop="materialCode" label="物料分类" align="center" min-width="150">
               <template #default="scope">
-                <el-select 
-                  v-model="scope.row.materialCode" 
-                  placeholder="请选择" 
-                  clearable 
-                  filterable 
-                  @change="getSelectByCode(scope.row)" 
-                  :disabled="disabledFlag"
-                  style="width: 100%"
-                >
-                  <el-option 
-                    v-for="item in scope.row.productCodeOptions" 
-                    :key="item.productCode" 
-                    :label="item.productCode" 
-                    :value="item.productCode" 
-                  />
+                <el-select v-model="formData.materialType" placeholder="请选择物料分类" style="width: 100%"
+                  :disabled="disabledFlag" @change="(val) => handleCategoryChange(val, scope.row)">
+                  <el-option v-for="item in dict.type.material_type" :key="item.value" :label="item.label"
+                    :value="item.value" />
                 </el-select>
               </template>
             </el-table-column>
-            
+            <el-table-column prop="materialCode" label="物料编码" align="center" min-width="150">
+              <template #default="scope">
+                <el-select v-model="scope.row.materialCode" placeholder="请选择" clearable filterable
+                  @change="getSelectByCode(scope.row)" :disabled="disabledFlag" style="width: 100%">
+                  <el-option v-for="item in scope.row.productCodeOptions" :key="item.productCode"
+                    :label="item.productCode" :value="item.productCode" />
+                </el-select>
+              </template>
+            </el-table-column>
+
             <el-table-column prop="materialName" label="物料名称" align="center" min-width="150">
               <template #default="scope">
                 <el-input v-model="scope.row.materialName" disabled size="small" />
               </template>
             </el-table-column>
-            
+
             <el-table-column prop="materialSpec" label="规格型号" align="center" min-width="150">
               <template #default="scope">
                 <el-input v-model="scope.row.materialSpec" disabled size="small" />
               </template>
             </el-table-column>
-            
+
             <el-table-column prop="planQty" label="数量" align="center" min-width="120">
               <template #default="scope">
-                <el-input-number
-                  v-model="scope.row.planQty"
-                  :min="0"
-                  :precision="0"
-                  controls-position="right"
-                  size="small"
-                  :disabled="disabledFlag"
-                  style="width: 100%"
-                />
+                <el-input-number v-model="scope.row.planQty" :min="1" :precision="0" controls-position="right"
+                  size="small" :disabled="disabledFlag" style="width: 100%" />
               </template>
             </el-table-column>
-            
+
             <el-table-column prop="unit" label="单位" align="center" min-width="120">
               <template #default="scope">
                 <el-input v-model="scope.row.unit" disabled size="small" />
               </template>
             </el-table-column>
-            
+
             <el-table-column prop="remark" label="备注" align="center" min-width="120">
               <template #default="scope">
                 <el-input v-model="scope.row.remark" size="small" :disabled="disabledFlag" />
               </template>
             </el-table-column>
-            
+
             <el-table-column label="操作" width="100" fixed="right" align="center">
               <template #default="scope">
-                <el-button 
-                  type="danger" 
-                  link 
-                  size="small" 
-                  :disabled="disabledFlag" 
-                  @click="handleDeleteForm(scope.$index)"
-                >
+                <el-button type="danger" link size="small" :disabled="disabledFlag"
+                  @click="handleDeleteForm(scope.$index)">
                   删除
                 </el-button>
               </template>
             </el-table-column>
           </el-table>
-          
+
           <div class="first-text" style="margin-top: 10px;">
-            <el-button 
-              type="primary" 
-              size="small" 
-              :icon="Plus" 
-              :disabled="disabledFlag" 
-              plain 
-              @click="onAdd"
-            >
+            <el-button type="primary" size="small" :icon="Plus" :disabled="disabledFlag" plain @click="onAdd">
               新增一项
             </el-button>
           </div>
         </div>
       </el-form>
-      
+
       <template #footer>
         <div class="dialog-footer">
-          <el-button 
-            size="small" 
-            type="primary" 
-            v-if="!disabledFlag" 
-            @click="submitForm" 
-            :loading="loading"
-          >
+          <el-button size="small" type="primary" v-if="!disabledFlag" @click="submitForm" :loading="loading">
             保存
           </el-button>
           <el-button size="small" @click="cancel">
@@ -201,18 +166,20 @@ import { listBusWarehouseTreeFa } from '@/api/statistics/BusWarehouse'
 import { listBusWarehouse } from '@/api/statistics/BusWarehouse'
 import { addBusInboundMainadd } from '@/api/statistics/BusInboundMain'
 import { listBusInboundDetail } from '@/api/statistics/BusInboundDetail'
-import { listWmsWaitInbound, addWmsWaitInbound, updateWmsWaitInbound,delWmsWaitInbound } from '@/api/statistics/WmsWaitInbound'
+import { listWmsWaitInbound, addWmsWaitInbound, updateWmsWaitInbound, delWmsWaitInbound } from '@/api/statistics/WmsWaitInbound'
 // Emits
 const emit = defineEmits(['refresh'])
 
 
 // 字典数据
 const { proxy } = getCurrentInstance()
-const { sys_inbound_type } = proxy.useDict("sys_inbound_type")
+const { sys_inbound_type } = proxy.useDict("sys_inbound_type");
+const { material_type } = proxy.useDict("material_type");
 
 const dict = reactive({
   type: {
-    sys_inbound_type: sys_inbound_type
+    sys_inbound_type: sys_inbound_type,
+    material_type: material_type,
   }
 })
 // 响应式数据
@@ -310,15 +277,16 @@ const getWarehouseList = async () => {
 
 // 根据分类查询产品列表
 const getSelectByCategory = async (row) => {
-   if (formData.materialType === null || formData.materialType === undefined) {
-   return
+  if (formData.materialType === null || formData.materialType === undefined) {
+    return
   }
-  
+
   try {
     const res = await listSelectByCategory({ categoryId: formData.materialType })
     // const res = await listSelectByCategory()
     if (res.code === 200 && row) {
       console.log('物料编码 :>> ', res.data);
+      //表格当前行的物料编码选项赋值
       row.productCodeOptions = res.data || []
     }
   } catch (error) {
@@ -334,13 +302,13 @@ const getSelectByCode = async (row) => {
     row.unit = ''
     return
   }
-  
+
   try {
-    const res = await listSelectByCategory({ 
-      productCode: row.materialCode, 
-      categoryId: formData.materialType 
+    const res = await listSelectByCategory({
+      productCode: row.materialCode,
+      categoryId: formData.materialType
     })
-    
+
     if (res.code === 200 && res.data && res.data.length > 0) {
       row.productNameOptions = res.data
       row.materialName = res.data[0].productName
@@ -353,19 +321,23 @@ const getSelectByCode = async (row) => {
 }
 
 // 物料分类变化
-const handleCategoryChange = () => {
-  // 清空明细列表
-  productList.value = []
+const handleCategoryChange = async(val, row) => {
+  //查询所有物料编码数据
+  try {
+    const res = await listSelectByCategory({ categoryId: val })
+    if (res.code === 200 && row) {
+      //console.log('物料编码 :>> ', res.data);
+      row.productCodeOptions = res.data || []
+    }
+  } catch (error) {
+    ElMessage.error('获取物料数据失败')
+  }
 }
 
 // 新增一行
 const onAdd = () => {
-  if (formData.materialType === null || formData.materialType === undefined) {
-    ElMessage.warning('请先选择物料分类')
-    return
-  }
-  
   const newRow = reactive({
+    materialType:'',
     materialCode: '',
     materialName: '',
     planQty: 0,
@@ -375,9 +347,9 @@ const onAdd = () => {
     productCodeOptions: [],
     productNameOptions: []
   })
-  
+
   productList.value.push(newRow)
-  getSelectByCategory(newRow)
+  //getSelectByCategory(newRow)
 }
 
 // 删除行
@@ -395,20 +367,20 @@ const initProductList = (list, mode) => {
     productList.value = []
     return
   }
-  
+
   productList.value = list.map(item => {
     const row = reactive({
       ...item,
       productCodeOptions: [],
       productNameOptions: []
     })
-    
+
     // 异步加载联动数据
     getSelectByCategory(row)
     if (row.materialCode) {
       getSelectByCode(row)
     }
-    
+
     return row
   })
 }
@@ -428,9 +400,9 @@ const getDetailList = async (id, mode) => {
   }
 }
 
-  // const getSerialNo = () => {
-  //   formData.levelCode = 'RK' + generateRandomString3()
-  // }
+// const getSerialNo = () => {
+//   formData.levelCode = 'RK' + generateRandomString3()
+// }
 // 生成随机字符串（辅助函数）
 const generateRandomString3 = () => {
   return Math.random().toString(36).substring(2, 5).toUpperCase();
@@ -440,7 +412,7 @@ const generateRandomString3 = () => {
 const openDialog = (type, row = null) => {
   showDialog.value = true
   disabledFlag.value = type === 'view'
-  
+
   // 重置表单
   formData.materialType = null
   formData.waitInboundNo = 'RK' + generateRandomString3() //入库单据
@@ -449,7 +421,7 @@ const openDialog = (type, row = null) => {
   formData.inboundNo = ''
   formData.id = null
   productList.value = []
-  
+
   if (type === 'add') {
     title.value = '新增入库'
     // 添加默认一行
@@ -471,7 +443,7 @@ const openDialog = (type, row = null) => {
       getDetailList(row.id, type)
     }
   }
-  
+
   // 清除校验
   nextTick(() => {
     if (formRef.value && type !== 'view') {
@@ -493,29 +465,29 @@ const cancel = () => {
 // 提交表单
 const submitForm = () => {
   if (!formRef.value) return
-  
+
   formRef.value.validate(async (valid) => {
     if (valid) {
       // 校验明细数据
       if (!productList.value || productList.value.length === 0) {
         return ElMessage.warning('请至少新增一项入库明细')
       }
-      
+
       for (let item of productList.value) {
         if (!item.materialCode || !item.planQty) {
           return ElMessage.warning('请完善入库明细信息')
         }
         if (item.planQty <= 0) {
-        // if (item.quantity <= 0) {
+          // if (item.quantity <= 0) {
           return ElMessage.warning('数量必须大于0')
         }
       }
-      
+
       // 构建提交参数
       const params = {
         // 主表
         waitInbound: {
-          materialType: formData.materialType,//物料分类
+          //materialType: formData.materialType,//物料分类
           inboundType: formData.inboundType //入库类型
         },
         // 子表
@@ -529,14 +501,14 @@ const submitForm = () => {
           remark: item.remark
         }))
       }
-      
+
       // 如果有ID，添加ID
       if (formData.id) {
         params.busInboundMain.id = formData.id
       }
-      
+
       loading.value = true
-      
+
       try {
         const res = await addWmsWaitInbound(params)
         if (res.code === 200) {
@@ -561,11 +533,11 @@ const handleTree = (data, id) => {
   // 简单的树形结构处理
   const tree = []
   const map = {}
-  
+
   data.forEach(item => {
     map[item.id] = { ...item, children: [] }
   })
-  
+
   data.forEach(item => {
     const parent = map[item.parentId]
     if (parent) {
@@ -574,7 +546,7 @@ const handleTree = (data, id) => {
       tree.push(map[item.id])
     }
   })
-  
+
   return tree
 }
 

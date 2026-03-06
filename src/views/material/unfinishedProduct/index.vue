@@ -1,15 +1,15 @@
 <template>
   <div class="container">
     <div class="wrap-content">
-      <div class="header-tit">成品{{ type ? '(' + type + ')' : '' }}</div>
+      <div class="header-tit">半成品</div>
       <!-- 搜索区域 -->
       <div class="search-box">
         <el-form :inline="true" :model="searchForm">
-          <el-form-item label="成品名称">
-            <el-input v-model="searchForm.productName" placeholder="请输入成品名称" @keyup.enter="getList" />
+          <el-form-item label="半成品名称">
+            <el-input v-model="searchForm.productName" placeholder="请输入半成品名称" @keyup.enter="getList" />
           </el-form-item>
-          <el-form-item label="成品编码">
-            <el-input v-model="searchForm.productCode" placeholder="请输入成品编码" @keyup.enter="getList" />
+          <el-form-item label="半成品码">
+            <el-input v-model="searchForm.productCode" placeholder="请输入半成品编码" @keyup.enter="getList" />
           </el-form-item>
         </el-form>
         <div class="search-btns">
@@ -42,14 +42,11 @@
                 <el-table v-loading="loading" :data="tableData" style="width: 100%"
                   :header-cell-style="{ backgroundColor: '#f5f7fa' }">
                   <el-table-column type="index" align="center" label="序号" width="50" />
-                  <el-table-column prop="productCode" label="成品编码" align="center" :show-overflow-tooltip="true" />
-                  <el-table-column prop="productName" label="成品名称" align="center" />
-                  <el-table-column prop="model" label="车型" align="center" />
-                  <el-table-column prop="specArea" label="规格型号（平方米）" align="center" width="150" />
-                  <el-table-column prop="quantityPerSet" label="每车套片数" align="center" width="90" />
-                  <el-table-column prop="cuttingDrawingNo" label="切割图号" align="center" />
-                  <el-table-column prop="unit" label="计量单位" align="center" />
-                  <!-- <el-table-column prop="createBy" label="创建者" align="center" /> -->
+                  <el-table-column prop="productCode" label="半成品编码" min-width="120" :show-overflow-tooltip="true"/>
+                  <el-table-column prop="productName" label="半成品名称"min-width="120" :show-overflow-tooltip="true" />
+                  <el-table-column prop="model" label="型号" />
+                  <el-table-column prop="productSpec" label="规格" />
+                  <el-table-column prop="vendorName" label="厂商" />
                   <el-table-column prop="createTime" label="创建时间" align="center" width="160" />
                   <el-table-column label="操作" width="180" fixed="right" align="center">
                     <template #default="scope">
@@ -110,6 +107,7 @@ const searchForm = reactive({
   pageSize: 10,
   pageNum: 1,
   status: 1,
+  productType:"",
 })
 const addFlag = ref(true)
 const deptOptions = ref([])
@@ -157,6 +155,7 @@ const handleReset = () => {
     pageSize: 10,
     pageNum: 1,
     status: 1,
+    productType:"",
   });
   getList();
 }
@@ -187,10 +186,10 @@ const getFileTree = () => {
       id: 0,
       catalogName: "产品档案分类",
       children: [
-        { id: 1, catalogName: "边窗" },
-        { id: 2, catalogName: "前档" },
-        { id: 3, catalogName: "后档" },
-        { id: 4, catalogName: "天幕" },
+        { id: 1, catalogName: "半成品" },
+        // { id: 2, catalogName: "前档" },
+        // { id: 3, catalogName: "后档" },
+        // { id: 4, catalogName: "天幕" },
       ],
     },
   ];
@@ -206,9 +205,8 @@ const filterNode = (value, data) => {
 const handleNodeClick = (data) => {
   if (data.id !== 0) {
     addFlag.value = false;
-    // searchForm.fileCatalogId = data.id;
-    searchForm.productType = data.catalogName;
-    type.value = data.catalogName;
+    searchForm.productType = data.id;
+    type.value = data.id;
     getList();
   }
 }

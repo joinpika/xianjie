@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-dialog :title="title" v-model="showDialog" width="750px" @close="cancel" class="dialog-material" center>
+    <el-dialog :title="title" v-model="showDialog" width="750px" @close="cancel" class="dialog-material">
       <el-form ref="formRef" :model="formData" label-width="110px" :rules="formRules">
         <el-row :gutter="10">
           <el-col :xs="24" :sm="12">
@@ -31,7 +31,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row :gutter="10">
+        <!-- <el-row :gutter="10">
           <el-col :xs="24" :sm="12">
             <el-form-item label="入库状态" prop="stockStatus">
               <el-select v-model="formData.stockStatus" style="width: 100%" placeholder="请选择入库状态"
@@ -50,16 +50,16 @@
               </el-select>
             </el-form-item>
           </el-col>
-        </el-row>
+        </el-row> -->
         <el-row :gutter="10">
-          <el-col :xs="24" :sm="12">
+          <!-- <el-col :xs="24" :sm="12">
             <el-form-item label="使用产线" prop="productArchivesId">
               <el-select v-model="formData.productArchivesId" style="width: 100%" placeholder="请选择产线"
                 :disabled="disabledFlag">
                 <el-option v-for="item in lineList" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :xs="24" :sm="12">
             <el-form-item label="厂商" prop="factoryId">
               <el-select v-model="formData.factoryId" style="width: 100%" placeholder="请选择厂商" :disabled="disabledFlag">
@@ -67,20 +67,21 @@
               </el-select>
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row :gutter="10">
-          <el-col :xs="24" :sm="12">
+           <!-- <el-col :xs="24" :sm="12">
             <el-form-item label="最低库存" prop="safetyStock">
               <el-input v-model="formData.safetyStock" type="number" placeholder="请输入最低库存" style="width: 100%"
                 :disabled="disabledFlag" />
             </el-form-item>
-          </el-col>
-          <el-col :xs="24" :sm="12">
+          </el-col> -->
+        </el-row>
+        <el-row :gutter="10">
+         
+          <!-- <el-col :xs="24" :sm="12">
             <el-form-item label="启用时间" prop="enableTime">
               <el-date-picker v-model="formData.enableTime" placeholder="请输入启用时间" style="width: 100%"
                 format="YYYY-MM-DD" value-format="YYYY-MM-DD" type="date" :disabled="disabledFlag" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
         </el-row>
         <el-row :gutter="10">
           <el-col :xs="24" :sm="24">
@@ -131,14 +132,14 @@ const formData = reactive({
   materialName: "",
   specModel: "",
   unit: "",
-  isCoated: "",
-  productArchivesId: "",
+  //isCoated: "",
+  //productArchivesId: "",
   factoryId: "",
   safetyStock: "",
   createTime: null,
-  enableTime: null,
+  //enableTime: null,
   createBy: "",
-  stockStatus: "",
+  //stockStatus: "",
   remark: "",
   id: null
 })
@@ -157,21 +158,21 @@ const formRules = reactive({
   unit: [
     { required: true, message: "请选择单位", trigger: "change" },
   ],
-  stockStatus: [
-    { required: true, message: "请选择入库状态", trigger: "change" },
-  ],
-  isCoated: [
-    { required: true, message: "请选择是否镀膜", trigger: "change" },
-  ],
+  // stockStatus: [
+  //   { required: true, message: "请选择入库状态", trigger: "change" },
+  // ],
+  // isCoated: [
+  //   { required: true, message: "请选择是否镀膜", trigger: "change" },
+  // ],
   factoryId: [
-    { required: true, message: "请选择厂商", trigger: "change" },
+    { required: false, message: "请选择厂商", trigger: "change" },
   ],
   safetyStock: [
-    { required: true, message: "请输入最低库存", trigger: "blur" },
+    { required: false, message: "请输入最低库存", trigger: "blur" },
   ],
-  enableTime: [
-    { required: true, message: "请选择启用时间", trigger: "change" },
-  ],
+  // enableTime: [
+  //   { required: true, message: "请选择启用时间", trigger: "change" },
+  // ],
   createBy: [
     { required: true, message: "请输入创建人", trigger: "blur" },
   ],
@@ -187,14 +188,14 @@ const resetFormData = () => {
     materialName: "",
     specModel: "",
     unit: "",
-    isCoated: "",
-    productArchivesId: "",
+    //isCoated: "",
+    //productArchivesId: "",
     factoryId: "",
     safetyStock: "",
     createTime: null,
-    enableTime: null,
+    //enableTime: null,
     createBy: "",
-    stockStatus: "",
+    //stockStatus: "",
     remark: "",
     id: null
   })

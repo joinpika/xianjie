@@ -35,10 +35,17 @@ export function delPost(ids) {
   })
 }
 
-// 获取详细信息
+// 获取成品详细信息
 export function detailList(id) {
   return request({
     url: '/wms/busFinishedProduct/' + id,
+    method: 'get'
+  })
+}
+// 获取半成品详细信息
+export function unfinishedDetailList(id) {
+  return request({
+    url: '/wms/busFinishedProduct/selectById/' + id,
     method: 'get'
   })
 }
