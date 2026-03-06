@@ -72,9 +72,9 @@
         <div class="first-text">
           <el-table :data="productList" style="width: 100%; margin-top:10px;"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-            <el-table-column prop="materialCode" label="物料分类" align="center" min-width="150">
+            <el-table-column prop="materialType" label="物料分类" align="center" min-width="150">
               <template #default="scope">
-                <el-select v-model="formData.materialType" placeholder="请选择物料分类" style="width: 100%"
+                <el-select v-model="scope.row.materialType" placeholder="请选择物料分类" style="width: 100%"
                   :disabled="disabledFlag" @change="(val) => handleCategoryChange(val, scope.row)">
                   <el-option v-for="item in dict.type.material_type" :key="item.value" :label="item.label"
                     :value="item.value" />
@@ -322,6 +322,12 @@ const getSelectByCode = async (row) => {
 
 // 物料分类变化
 const handleCategoryChange = async (val, row) => {
+  row.productCodeOptions = []
+  row.materialCode = ''
+  row.materialName = ''
+  row.materialSpec = ''
+  row.planQty = 1
+  row.unit = ''
   //查询所有物料编码数据
   try {
     const res = await listSelectByCategory({ categoryId: val })
