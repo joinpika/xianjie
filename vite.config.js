@@ -4,7 +4,7 @@ import createVitePlugins from './vite/plugins'
 import commonjs from 'vite-plugin-commonjs'
 
 // const baseUrl = 'http://localhost:8080'
-const baseUrl = 'https://kaisheng.t.chinabeiruan.com:3443' // 后端接口
+const baseUrl = 'https://kaisheng17.t.chinabeiruan.com:3443' // 后端接口
 // const baseUrl = 'http://192.168.1.187:8091' // 后端接口
 
 // https://vitejs.dev/config/
@@ -31,12 +31,7 @@ export default defineConfig(({ mode, command }) => {
       // https://cn.vitejs.dev/config/#resolve-extensions
       extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue']
     },
-    // 添加 optimizeDeps 配置
-    optimizeDeps: {
-      include: [
-        '@/components/vform/VFormDesigner.umd.min.js'
-      ]
-    },
+
     // 打包配置
     build: {
       // https://vite.dev/config/build-options.html
@@ -72,30 +67,30 @@ export default defineConfig(({ mode, command }) => {
     //   }
     // },
     server: {
-  port: 80,
-  host: true,
-  open: true,
-  proxy: {
-    // 参考原vue.config.js中的/api代理配置
-    '/api': {
-      target: baseUrl,
-      changeOrigin: true,
-      rewrite: (p) => p.replace(/^\/api/, '/api'),  // 保持/api前缀，与参考代码的pathRewrite一致
-      secure: false,  // 允许HTTPS自签名证书
-      // configure: (proxy, options) => {
-      //   // Vite的代理配置方式，等效于onProxyReq
-      //   proxy.on('proxyReq', (proxyReq, req, res) => {
-      //     console.log(`[代理] ${req.method} ${req.url} -> ${proxyReq.path}`);
-      //   });
-      // }
+      port: 80,
+      host: true,
+      open: true,
+      proxy: {
+        // 参考原vue.config.js中的/api代理配置
+        '/api': {
+          target: baseUrl,
+          changeOrigin: true,
+          rewrite: (p) => p.replace(/^\/api/, '/api'),  // 保持/api前缀，与参考代码的pathRewrite一致
+          secure: false,  // 允许HTTPS自签名证书
+          // configure: (proxy, options) => {
+          //   // Vite的代理配置方式，等效于onProxyReq
+          //   proxy.on('proxyReq', (proxyReq, req, res) => {
+          //     console.log(`[代理] ${req.method} ${req.url} -> ${proxyReq.path}`);
+          //   });
+          // }
+        },
+        // 保留原有的springdoc代理
+        '^/v3/api-docs/(.*)': {
+          target: baseUrl,
+          changeOrigin: true,
+        }
+      }
     },
-    // 保留原有的springdoc代理
-    '^/v3/api-docs/(.*)': {
-      target: baseUrl,
-      changeOrigin: true,
-    }
-  }
-},
     css: {
       postcss: {
         plugins: [

@@ -102,6 +102,12 @@ export const constantRoutes = [
         meta: { title: '流转记录' }
       },
       {
+        path: 'task/myProcess/send/index',
+        component: () => import('@/views/flowable/task/myProcess/send/index'),
+        name: 'SendProcess',
+        meta: { title: '发起流程' }
+      },
+      {
         path: 'task/todo/detail/index',
         component: () => import('@/views/flowable/task/todo/detail/index'),
         name: 'TodoRecord',
