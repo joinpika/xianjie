@@ -6,26 +6,26 @@
           <el-button-group>
             <el-upload action="" :before-upload="openBpmn" style="margin-right: 10px; display:inline-block;">
               <el-tooltip effect="dark" content="加载xml" placement="bottom">
-                <el-button size="mini" icon="el-icon-folder-opened" />
+                <el-button size="mini" icon="FolderOpened" />
               </el-tooltip>
             </el-upload>
             <el-tooltip effect="dark" content="新建" placement="bottom">
-              <el-button size="mini" icon="el-icon-circle-plus" @click="newDiagram" />
+              <el-button size="mini" icon="CirclePlus" @click="newDiagram" />
             </el-tooltip>
             <el-tooltip effect="dark" content="自适应屏幕" placement="bottom">
-              <el-button size="mini" icon="el-icon-rank" @click="fitViewport" />
+              <el-button size="mini" icon="Rank" @click="fitViewport" />
             </el-tooltip>
             <el-tooltip effect="dark" content="放大" placement="bottom">
-              <el-button size="mini" icon="el-icon-zoom-in" @click="zoomViewport(true)" />
+              <el-button size="mini" icon="ZoomIn" @click="zoomViewport(true)" />
             </el-tooltip>
             <el-tooltip effect="dark" content="缩小" placement="bottom">
-              <el-button size="mini" icon="el-icon-zoom-out" @click="zoomViewport(false)" />
+              <el-button size="mini" icon="ZoomOut" @click="zoomViewport(false)" />
             </el-tooltip>
             <el-tooltip effect="dark" content="后退" placement="bottom">
-              <el-button size="mini" icon="el-icon-back" @click="modeler.get('commandStack').undo()" />
+              <el-button size="mini" icon="Back" @click="modeler.get('commandStack').undo()" />
             </el-tooltip>
             <el-tooltip effect="dark" content="前进" placement="bottom">
-              <el-button size="mini" icon="el-icon-right" @click="modeler.get('commandStack').redo()" />
+              <el-button size="mini" icon="Right" @click="modeler.get('commandStack').redo()" />
             </el-tooltip>
             <!--            <el-button size="mini" icon="el-icon-share" @click="processSimulation">-->
             <!--              {{ this.simulationStatus ? '退出模拟' : '开启模拟' }}-->
@@ -35,9 +35,9 @@
             <!--            </el-button>-->
           </el-button-group>
           <el-button-group>
-            <el-button size="mini" icon="el-icon-view" @click="showXML">查看xml</el-button>
-            <el-button size="mini" icon="el-icon-download" @click="saveXML(true)">下载xml</el-button>
-            <el-button size="mini" icon="el-icon-picture" @click="saveImg('svg', true)">下载svg</el-button>
+            <el-button size="mini" icon="View" @click="showXML">查看xml</el-button>
+            <el-button size="mini" icon="Download" @click="saveXML(true)">下载xml</el-button>
+            <el-button size="mini" icon="Picture" @click="saveImg('svg', true)">下载svg</el-button>
             <el-button size="mini" type="primary" @click="save">保存模型</el-button>
             <el-button size="mini" type="danger" @click="goBack">关闭</el-button>
           </el-button-group>
