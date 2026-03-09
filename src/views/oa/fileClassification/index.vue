@@ -24,7 +24,7 @@
     <div class="form-function">
       <div class="header">
         <span class="text-header">文件等级</span>
-        <el-button type="primary" class="form-btn form-right" size="small" plain icon="Plus" @click="handleAdd">新建</el-button>
+        <el-button type="primary" class="form-btn form-right"  plain icon="Plus" @click="handleAdd">新建</el-button>
       </div>
       <div class="header-after">
           <el-icon style="color: #409EFF; margin: 0 8px;"><Warning /></el-icon>

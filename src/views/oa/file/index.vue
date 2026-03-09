@@ -12,11 +12,11 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button v-hasPermi="['system:dept:add']" type="primary" plain :icon="Plus" size="small"
+        <el-button v-hasPermi="['system:dept:add']" type="primary" plain :icon="Plus" 
           @click="handleAdd">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="info" plain :icon="Sort" size="small" @click="toggleExpandAll">展开/折叠</el-button>
+        <el-button type="info" plain :icon="Sort"  @click="toggleExpandAll">展开/折叠</el-button>
       </el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getFileTree" />
     </el-row>

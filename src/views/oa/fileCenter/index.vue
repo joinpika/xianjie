@@ -49,8 +49,8 @@
             </el-form>
             <!-- 操作按钮区域 -->
             <div class="form-function">
-              <el-button type="primary" class="form-btn" size="small" plain :icon="Plus" @click="handleAdd">新建</el-button>
-              <el-button class="form-btn" type="primary" size="small" plain style="margin-right: 18px;" :icon="Download" @click="handleExport">下载</el-button>
+              <el-button type="primary" class="form-btn"  plain :icon="Plus" @click="handleAdd">新建</el-button>
+              <el-button class="form-btn" type="primary"  plain style="margin-right: 18px;" :icon="Download" @click="handleExport">下载</el-button>
             </div>
             <!-- 产品信息表格 -->
             <div class="form-table">

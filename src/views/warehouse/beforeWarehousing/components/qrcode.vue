@@ -234,7 +234,6 @@ defineExpose({
     display: flex;
   justify-content: center;
   align-items: center;
-
   padding: 10px 0 20px;
   margin-bottom: 20px;
    .print-btn {

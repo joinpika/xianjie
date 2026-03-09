@@ -2,16 +2,16 @@
   <div class="app-container">
     <el-card shadow="never" class="search-wrapper">
       <el-form :model="searchForm" ref="queryRef" :inline="true" v-show="showSearch">
-        <el-form-item label="质检单号" prop="inboundNo">
-          <el-input
-            v-model="searchForm.inboundNo"
-            placeholder="请输入质检单号"
-            clearable
-            style="width: 200px"
-            @keyup.enter="handleQuery"
-          />
-        </el-form-item>
-          <el-form-item label="批次号" prop="inboundNo">
+          <el-form-item label="质检单号" prop="inboundNo">
+            <el-input
+              v-model="searchForm.inboundNo"
+              placeholder="请输入质检单号"
+              clearable
+              style="width: 200px"
+              @keyup.enter="handleQuery"
+            />
+          </el-form-item>
+          <el-form-item label="批次号" prop="batchNo">
           <el-input
             v-model="searchForm.inboundNo"
             placeholder="请输入批次号"
@@ -20,14 +20,6 @@
             @keyup.enter="handleQuery"
           />
         </el-form-item>
-        <!-- <el-form-item label="入库类型" prop="inventoryType">
-          <el-select v-model="searchForm.inventoryType" placeholder="请选择入库类型" clearable style="width: 200px">
-            <el-option label="成品" :value="0" />
-            <el-option label="半成品" :value="1" />
-            <el-option label="原料" :value="2" />
-            <el-option label="辅料" :value="3" />
-          </el-select>
-        </el-form-item> -->
         <el-form-item label="质检时间" style="width: 308px">
           <el-date-picker
             v-model="dateRange"
@@ -54,31 +46,27 @@
       >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="序号" type="index" width="50" align="center" />
-        <el-table-column label="质检单号" align="center" prop="orderNo" />
-        <el-table-column label="批次号" align="center" prop="type">
-          <template #default="scope">
-            <el-tag :type="getInventoryTypeTag(scope.row.inventoryType)" effect="plain">{{ scope.row.type }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="质检总数" align="center" prop="totalQuantity" />
-        <el-table-column label="合格数量" align="center" prop="totalQuantity" />
+        <el-table-column label="质检单号" align="center" prop="orderNo" min-width="150" :show-overflow-tooltip="true"/>
+        <el-table-column label="批次号" align="center" prop="type"/>
         <el-table-column label="不合格数量" align="center" prop="totalQuantity" />
-        <el-table-column label="质检状态" align="center" prop="status">
-          <template #default="scope">
-             <el-tag v-if="scope.row.status === '质检通过'" type="success" effect="plain">质检通过</el-tag>
-             <span v-else style="color: #409EFF">{{ scope.row.status || '部分不合格' }}</span>
+        <el-table-column label="处理方式" align="center" prop="totalQuantity" />
+        <el-table-column label="处理状态" align="center" prop="totalQuantity">
+           <template #default="scope">
+             <span v-if="scope.row.status === '质检通过'" style="color: #009266" >已处理</span>
+             <span v-else style="color: #d30000">待处理</span>
           </template>
         </el-table-column>
-        <el-table-column label="创建人" align="center" prop="createBy" />
+        <el-table-column label="处理时间" align="center" prop="totalQuantity" />
+        <!-- <el-table-column label="创建人" align="center" prop="createBy" />
         <el-table-column label="创建时间" align="center" prop="createTime" width="180">
           <template #default="scope">
             <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
           </template>
-        </el-table-column>
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="280">
+        </el-table-column> -->
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="280" fixed="right">
           <template #default="scope">
-            <el-button link type="primary" @click="handleDialog('view', scope.row)">查看</el-button>
-            <el-button link type="primary" @click="handlePrintQR(scope.row)">处理不合格品</el-button>
+               <el-button link type="primary" @click="handleBatch(scope.row)">处理不合格产品</el-button>
+            <!-- <el-button link type="primary" @click="handleDialog('view', scope.row)">查看</el-button> -->
           </template>
         </el-table-column>
       </el-table>
@@ -132,10 +120,28 @@
     </el-dialog>
 
     <!-- 查看批次号 -->
-     <el-dialog title="查看批次号" v-model="batchDialogVisible" width="450px">
+     <!-- <el-dialog title="查看批次号" v-model="batchDialogVisible" width="450px">
       <div class="batch-info">
         批次号：{{ batchNumber }}
       </div>
+     </el-dialog> -->
+
+        <!-- 处理不合格品 -->
+     <el-dialog title="处理不合格品" v-model="batchDialogVisible" width="500px">
+    <el-form :model="batchForm" ref="batchFormRef">
+      <el-form-item label="处理方法" prop="radio">
+        <el-radio-group v-model="batchForm.radio" prop="radio">
+          <el-radio label="1">拒收</el-radio>
+          <el-radio label="2">报废</el-radio>
+        </el-radio-group> 
+      </el-form-item>
+    </el-form>
+     <template #footer>
+       <div class="dialog-footer" style="margin-top: 20px;">
+         <el-button type="primary" @click="handleBatch(batchForm.radio)" size="small">保存</el-button>
+         <el-button size="small" @click="batchDialogVisible = false" type="default">取消</el-button>
+       </div>
+     </template>
      </el-dialog>
   </div>
 </template>
@@ -164,7 +170,9 @@ const uploadRef = ref(null)
 const ids = ref([])
 const single = ref(true)
 const multiple = ref(true)
-
+const batchForm = reactive({
+  radio: ''
+})
 // 搜索表单
 const searchForm = reactive({
   inboundNo: '',
@@ -172,6 +180,11 @@ const searchForm = reactive({
   pageSize: 10,
   pageNum: 1
 })
+
+const handleBatch = (row) => {
+  batchDialogVisible.value = true
+  batchForm.radio = ''
+}
 
 // 导入参数
 const upload = reactive({

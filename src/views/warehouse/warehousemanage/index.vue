@@ -9,15 +9,15 @@
               end-placeholder="结束日期" value-format="YYYY-MM-DD" class="form-input" />
           </el-form-item>
           <el-form-item label="物料分类">
-             <el-select v-model="searchForm.inventoryType" placeholder="请选择">
-            <el-option v-for="dict in dict.type.material_type" :key="dict.value" :label="dict.label"
-              :value="dict.value"></el-option>
-          </el-select>
+            <el-select v-model="searchForm.inventoryType" placeholder="请选择">
+              <el-option v-for="dict in dict.type.material_type" :key="dict.value" :label="dict.label"
+                :value="dict.value"></el-option>
+            </el-select>
           </el-form-item>
         </el-form>
 
         <div class="search-btns">
-          <el-button type="primary" :icon="Search"  @click="getList">搜索</el-button>
+          <el-button type="primary" :icon="Search" @click="getList">搜索</el-button>
           <el-button :icon="Refresh" @click="handleReset">重置</el-button>
         </div>
       </div>
@@ -30,7 +30,7 @@
             <el-col>
               <div class="head-container">
                 <el-tree ref="treeRef" :data="deptOptions" :props="defaultProps" :expand-on-click-node="false"
-                  :filter-node-method="filterNode" node-key="id" default-expand-all highlight-current
+                  :filter-node-method="filterNode" node-key="uniqueKey" default-expand-all highlight-current
                   @node-click="handleNodeClick" />
               </div>
             </el-col>
@@ -46,7 +46,8 @@
                   <el-table-column prop="inventoryType" label="物料分类" min-width="100" align="center"
                     :show-overflow-tooltip="true">
                     <template #default="scope">
-                       <span>{{ dict.type.material_type.find(item => item.value == scope.row.inventoryType)?.label || scope.row.inventoryType }}</span>
+                      <span>{{dict.type.material_type.find(item => item.value == scope.row.inventoryType)?.label ||
+                        scope.row.inventoryType}}</span>
                     </template>
                   </el-table-column>
                   <el-table-column prop="itemCode" label="物料编码" align="center" min-width="100" />
@@ -75,7 +76,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, watch,getCurrentInstance } from 'vue'
+import { ref, reactive, onMounted, watch, getCurrentInstance } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh } from '@element-plus/icons-vue'
 import useAppStore from '@/store/modules/app'
@@ -151,6 +152,7 @@ const getDeptTree = async () => {
   try {
     const response = await listBusLocationTreeFa()
     deptOptions.value = response.data || []
+    console.log("response.data", response.data)
     searchForm.warehouseId = null
     getList()
   } catch (error) {

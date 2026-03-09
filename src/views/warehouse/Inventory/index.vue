@@ -2,25 +2,24 @@
   <div class="app-container">
     <el-card shadow="never" class="search-wrapper">
       <el-form :model="searchForm" ref="queryRef" :inline="true" v-show="showSearch">
-          <el-form-item label="质检单号" prop="inboundNo">
-            <el-input
-              v-model="searchForm.inboundNo"
-              placeholder="请输入质检单号"
-              clearable
-              style="width: 200px"
-              @keyup.enter="handleQuery"
-            />
-          </el-form-item>
-          <el-form-item label="批次号" prop="inboundNo">
+        <el-form-item label="入库单据" prop="waitInboundNo">
           <el-input
-            v-model="searchForm.inboundNo"
-            placeholder="请输入批次号"
+            v-model="searchForm.waitInboundNo"
+            placeholder="请输入入库单据"
             clearable
             style="width: 200px"
             @keyup.enter="handleQuery"
           />
         </el-form-item>
-        <el-form-item label="质检时间" style="width: 308px">
+        <el-form-item label="入库类型" prop="inboundType">
+          <el-select v-model="searchForm.inboundType" placeholder="请选择入库类型" clearable style="width: 200px">
+            <el-option label="采购入库" :value="1" />
+            <el-option label="生产入库" :value="2" />
+            <el-option label="调拨入库" :value="3" />
+            <el-option label="退货入库" :value="4" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="创建时间" style="width: 308px">
           <el-date-picker
             v-model="dateRange"
             value-format="YYYY-MM-DD"
@@ -31,13 +30,31 @@
           ></el-date-picker>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+          <el-button type="primary" icon="Search" @click="getList">搜索</el-button>
           <el-button icon="Refresh" @click="resetQuery">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
 
     <el-card shadow="never" class="table-wrapper">
+      <el-row :gutter="10" class="mb8">
+        <el-col :span="1.5">
+          <el-button type="primary" icon="Plus" @click="handleDialog('add')">新增</el-button>
+        </el-col>
+        <!-- <el-col :span="1.5">
+          <el-button plain icon="Upload" @click="handleImport"></el-button>
+        </el-col>
+        <el-col :span="1.5">
+          <el-button plain icon="Download" @click="handleExport"></el-button>
+        </el-col> -->
+        <!-- <el-col :span="1.5">
+          <el-button plain icon="Refresh" @click="handleConvert">转为入库单</el-button>
+        </el-col>
+        <el-col :span="1.5">
+          <el-button plain icon="Printer" @click="handlePrint">打印</el-button>
+        </el-col> -->
+      </el-row>
+
       <el-table 
         v-loading="loading" 
         :data="mainList" 
@@ -46,31 +63,51 @@
       >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="序号" type="index" width="50" align="center" />
-        <el-table-column label="质检单号" align="center" prop="orderNo" />
-        <el-table-column label="批次号" align="center" prop="type">
+        <el-table-column label="入库单据" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/>
+        <el-table-column label="入库类型" align="center" prop="inboundType" min-width="120">
           <template #default="scope">
-            <el-tag :type="getInventoryTypeTag(scope.row.inventoryType)" effect="plain">{{ scope.row.type }}</el-tag>
+            <span v-if="scope.row.inboundType === '1'" effect="plain">采购入库</span>
+            <span v-else-if="scope.row.inboundType === '2'" effect="plain">生产入库</span>
+            <span v-else-if="scope.row.inboundType === '3'" effect="plain">调拨入库</span>
+            <span v-else-if="scope.row.inboundType === '4'" effect="plain">退货入库</span>
           </template>
+          <!-- <template #default="scope">
+             <el-tag effect="plain">{{ scope.row.inboundType }}</el-tag>
+          </template> -->
         </el-table-column>
-        <el-table-column label="不合格数量" align="center" prop="totalQuantity" />
-        <el-table-column label="处理方式" align="center" prop="totalQuantity" />
-        <el-table-column label="处理状态" align="center" prop="totalQuantity">
-           <template #default="scope">
-             <el-tag v-if="scope.row.status === '已处理'" type="success" effect="plain">已处理</el-tag>
-             <span v-else style="color: #409EFF">{{ scope.row.status || '待处理' }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="处理时间" align="center" prop="totalQuantity" />
+        <!-- <el-table-column label="到货总数量" align="center" prop="totalQty" min-width="100"/> -->
         <el-table-column label="创建人" align="center" prop="createBy" />
-        <el-table-column label="创建时间" align="center" prop="createTime" width="180">
-          <template #default="scope">
+        <el-table-column label="创建时间" align="center" prop="createTime" min-width="180">
+          <!-- <template #default="scope">
             <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
+          </template> -->
+        </el-table-column>
+        <el-table-column label="状态" align="center" prop="warehousingStatus">
+          <template #default="scope">
+            <span v-show="scope.row.warehousingStatus === 0" style="color: #409EFF;">待入库</span>
+            <span v-show="scope.row.warehousingStatus === 1" style="color:#67C23A">已入库</span>
+            <span v-show="scope.row.warehousingStatus === 2" style="color: #E6A23C;">部分入库</span>
+         </template>
+        </el-table-column>
+             <el-table-column label="质检状态" align="center" prop="status" min-width="120">
+          <template #default="scope">
+             <span v-if="scope.row.warehousingStatus === 0" style="color: #009266" >质检通过</span>
+             <span v-else style="color: #d30000">部分不合格</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="280">
+        <!-- <el-table-column label="备注" align="center" prop="remark" /> -->
+        <el-table-column label="操作" align="center" class-name="small-padding" fixed="right" width="180">
           <template #default="scope">
-               <el-button link type="primary" @click="handlePrintQR(scope.row)">处理不合格</el-button>
-            <el-button link type="primary" @click="handleDialog('view', scope.row)">查看</el-button>
+            <el-button link type="primary" @click="handleDetail(scope.row)">查看</el-button>
+            <template v-if="scope.row.warehousingStatus === 0">
+               <!-- <el-button link type="primary" @click="handlePrintQR(scope.row)">打印二维码</el-button> -->
+               <!-- <el-button link type="primary" @click="handleViewBatch(scope.row)">查看批次号</el-button> -->
+               <el-button link type="primary" @click="handleQCResult(scope.row)">质检结果</el-button>
+            </template>
+            <template v-else>
+               <!-- <el-button link type="primary" @click="handleGenerateBatch(scope.row)">生成批次号</el-button> -->
+               <el-button link type="primary" @click="handleQC(scope.row)">去质检</el-button>
+            </template>
           </template>
         </el-table-column>
       </el-table>
@@ -86,7 +123,7 @@
 
     <!-- (新增/修改/查看)弹窗 -->
     <add-edit ref="rawDialogRef" @refresh="getList"></add-edit>
-
+    <Qrcode ref="qrcodeRef" />
     <!-- 导入对话框 -->
     <el-dialog :title="upload.title" v-model="upload.open" width="400px" append-to-body>
       <el-upload 
@@ -108,7 +145,7 @@
             <div class="el-upload__tip">
               <el-checkbox v-model="upload.updateSupport" />是否更新已经存在的数据
             </div>
-            <span>仅允许导入xls、xlsx格式文件。</span>
+            <span>仅允许导入 xls、xlsx 格式文件。</span>
             <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline" @click="importTemplate">
               下载模板
             </el-link>
@@ -122,25 +159,58 @@
         </div>
       </template>
     </el-dialog>
-
+    
     <!-- 查看批次号 -->
      <el-dialog title="查看批次号" v-model="batchDialogVisible" width="450px">
       <div class="batch-info">
         批次号：{{ batchNumber }}
       </div>
      </el-dialog>
+    
+     
+     <el-drawer 
+      title="查看详情" 
+      v-model="detailDialogVisible" 
+      size="80%" 
+      direction="rtl"
+      :before-close="handleCloseDetail"
+    >
+      <Detail v-if="detailDialogVisible" ref="detailRef" :detail-data="currentDetailData" @close="handleCloseDetail" />
+    </el-drawer>
+
+     <el-drawer 
+      title="质检结果" 
+      v-model="qualityDialogVisible" 
+      size="70%" 
+      direction="rtl"
+      :before-close="handleCloseDetail"
+    >
+      <Quality ref="qualityRef" :detail-data="currentDetailData" @close="handleCloseDetail" />
+    </el-drawer>
   </div>
 </template>
 
 <script setup>
+import Qrcode from '@/views/warehouse/beforeWarehousing/components/qrcode.vue'
+import Quality from '@/views/warehouse/beforeWarehousing/components/quality .vue'
+import Detail from '@/views/warehouse/beforeWarehousing/components/detail.vue'
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Upload, Download, Refresh, Printer, Search, View, Cpu, Checked, Document } from '@element-plus/icons-vue'
 import { getToken } from '@/utils/auth'
 import addEdit from './components/addEdit.vue'
-import { listBusInboundMain, getBusInboundMainExport, delBusInboundMain } from '@/api/statistics/BusInboundMain'
+import { listWmsWaitInbound, addWmsWaitInbound, updateWmsWaitInbound,delWmsWaitInbound } from '@/api/statistics/WmsWaitInbound'
 import { parseTime } from '@/utils/ruoyi'
 import { download } from '@/utils/request'
+import { useRouter } from 'vue-router'  // 1. 在顶部导入
+
+const router = useRouter() 
+
+const detailDialogVisible = ref(false)
+const qualityDialogVisible = ref(false)
+const currentDetailData = ref(null)
+const detailRef = ref(null)
+
 
 // 响应式数据
 const batchNumber = ref('')
@@ -152,6 +222,7 @@ const mainList = ref([])
 const dateRange = ref([])
 const rawDialogRef = ref(null)
 const mainTableRef = ref(null)
+const qrcodeRef = ref(null)
 const uploadRef = ref(null)
 const ids = ref([])
 const single = ref(true)
@@ -159,8 +230,8 @@ const multiple = ref(true)
 
 // 搜索表单
 const searchForm = reactive({
-  inboundNo: '',
-  inventoryType: '',
+  waitInboundNo: '',
+  inboundType: '',
   pageSize: 10,
   pageNum: 1
 })
@@ -174,6 +245,13 @@ const upload = reactive({
   headers: { Authorization: 'Bearer ' + getToken() },
   url: import.meta.env.VITE_APP_BASE_API + '/system/user/importData'
 })
+
+// 打开弹窗
+const handleDialog = (type, row = null) => {
+  if (rawDialogRef.value) {
+    rawDialogRef.value.openDialog(type, row)
+  }
+}
 
 // 行点击事件（展开/折叠）
 const handleRowClick = (row) => {
@@ -190,7 +268,7 @@ const handleConvert = () => {
     type: 'warning'
   })
     .then(() => {
-      ElMessage.info('功能开发中')
+      ElMessage.info('暂未开发')
     })
     .catch(() => {
       ElMessage.info('已取消')
@@ -213,40 +291,17 @@ const getList = async () => {
   try {
         const params = {
       ...searchForm,
-      beginInboundDate: dateRange.value?.[0] || '',
-      endInboundDate: dateRange.value?.[1] || ''
+      beginCreateTime: dateRange.value?.[0] || '',
+      endCreateTime: dateRange.value?.[1] || ''
     }
     
-    const res = await listBusInboundMain(params)
+    const res = await listWmsWaitInbound(params)
+    // const res = { code: 200, total: 123, rows: [] }
+    console.log('111res :>> ', res);
     if (res.code === 200) {
       // 模拟数据转换（实际开发中替换为真实数据）
       total.value = res.total || 0
-      mainList.value = (res.rows || []).map((item, index) => {
-        let typeStr = ''
-        if (item.inventoryType == 0) typeStr = '成品'
-        else if (item.inventoryType == 1) typeStr = '半成品'
-        else if (item.inventoryType == 2) typeStr = '原料'
-        else if (item.inventoryType == 3) typeStr = '辅料'
-
-        const details = item.busInboundDetailList || item.details || []
-        const totalQuantity = details.reduce((sum, d) => sum + (d.quantity || d.purchaseQty || 0), 0)
-        
-        return {
-          ...item,
-          orderNo: item.inboundNo,
-          type: typeStr,
-          totalQuantity: totalQuantity,
-          status: item.status || (index % 2 === 0 ? '待质检' : '质检通过'), // 模拟状态: 偶数行待质检，奇数行通过
-          items: details.map(d => ({
-            ...d,
-            code: d.itemCode || d.productCode || d.materialCode,
-            name: d.itemName || d.productName || d.materialName,
-            spec: d.spec || d.specification || d.specModel,
-            num: d.quantity || d.purchaseQty || 0,
-            unit: d.unit || d.unitName || ''
-          }))
-        }
-      })
+      mainList.value = res.rows || []
     }
   } catch (error) {
     ElMessage.error('获取列表失败')
@@ -266,8 +321,9 @@ const handleQuery = () => {
 // 重置
 const resetQuery = () => {
   dateRange.value = []
-  searchForm.inboundNo = ''
-  searchForm.inventoryType = ''
+  
+  searchForm.waitInboundNo = ''
+  searchForm.inboundType = ''
   searchForm.pageNum = 1
   searchForm.pageSize = 10
   getList()
@@ -297,12 +353,19 @@ const handleGenerateBatch = (row) => {
 
 // 去质检
 const handleQC = (row) => {
-  ElMessage.info('跳转到质检页面')
+   router.push({
+    path: '/Quality/Inspection',
+    // query: { id: row.id }
+  })
 }
+
 
 // 打印二维码
 const handlePrintQR = (row) => {
-  ElMessage.info('打印二维码')
+  //console.log('qrcodeRef :>> ', row);
+  if (qrcodeRef.value) {
+    qrcodeRef.value.openCode(row)
+  }
 }
 
 // 查看批次号
@@ -313,14 +376,23 @@ const handleViewBatch = (row) => {
 
 // 质检结果
 const handleQCResult = (row) => {
-  ElMessage.info('查看质检结果')
+   console.log('打开详情，行数据:', row)
+  currentDetailData.value = row
+  qualityDialogVisible.value = true
 }
 
-// 打开弹窗
-const handleDialog = (type, row = null) => {
-  if (rawDialogRef.value) {
-    rawDialogRef.value.openDialog(type, row)
-  }
+// 查看详情
+const handleDetail = (row) => {
+  console.log('打开详情，行数据:', row)
+  currentDetailData.value = row
+  detailDialogVisible.value = true
+}
+
+// 关闭详情抽屉
+const handleCloseDetail = () => {
+  detailDialogVisible.value = false
+  qualityDialogVisible.value = false
+  currentDetailData.value = null
 }
 
 // 删除
@@ -348,13 +420,15 @@ const handleDelete = (row) => {
 
 // 导入
 const handleImport = () => {
-  upload.title = '入库导入'
-  upload.open = true
+  ElMessage.info('功能开发中')
+  // upload.title = '入库导入'
+  // upload.open = true
 }
 
 // 下载模板
 const importTemplate = () => {
-  download('system/user/importTemplate', {}, `user_template_${new Date().getTime()}.xlsx`)
+  ElMessage.info('功能开发中')
+  // download('system/user/importTemplate', {}, `user_template_${new Date().getTime()}.xlsx`)
 }
 
 // 文件上传中处理
@@ -386,18 +460,19 @@ const submitFileForm = () => {
 
 // 导出
 const handleExport = async () => {
-  try {
-     const params = {
-      ...searchForm,
-      beginInboundDate: dateRange.value?.[0] || '',
-      endInboundDate: dateRange.value?.[1] || ''
-    }
-    const res = await getBusInboundMainExport(params)
-    downloadFile(res)
-  } catch (e) {
-    console.error(e)
-    ElMessage.error('导出失败')
-  }
+  ElMessage.info('功能开发中')
+  // try {
+  //    const params = {
+  //     ...searchForm,
+  //     beginInboundDate: dateRange.value?.[0] || '',
+  //     endInboundDate: dateRange.value?.[1] || ''
+  //   }
+  //   const res = await getBusInboundMainExport(params)
+  //   downloadFile(res)
+  // } catch (e) {
+  //   console.error(e)
+  //   ElMessage.error('导出失败')
+  // }
 }
 
 // 下载文件
