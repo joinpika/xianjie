@@ -501,7 +501,7 @@ const submitForm = () => {
           materialCode: item.materialCode,
           materialName: item.materialName,
           materialSpec: item.materialSpec,
-          materialType: formData.materialType,
+          materialType: item.materialType,
           unit: item.unit,
           planQty: item.planQty,
           remark: item.remark
