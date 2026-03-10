@@ -2,7 +2,7 @@
   <div>
     <el-dialog :title="title" v-model="showDialog" width="1100px" @close="cancel" class="dialog-material"
       v-loading="showLoading">
-      <el-form ref="formRef" :model="formData" label-width="130px" :rules="formRules" size="small">
+      <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
         <el-row :gutter="10">
           <el-col :span="12">
 
@@ -51,7 +51,7 @@
               </el-select> -->
             <!-- </el-form-item> -->
           </el-col>
-          
+
         </el-row>
 
         <!-- <el-row>
@@ -72,9 +72,9 @@
         <div class="first-text">
           <el-table :data="productList" style="width: 100%; margin-top:10px;"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-            <el-table-column prop="materialCode" label="物料分类" align="center" min-width="150">
+            <el-table-column prop="materialType" label="物料分类" align="center" min-width="150">
               <template #default="scope">
-                <el-select v-model="formData.materialType" placeholder="请选择物料分类" style="width: 100%"
+                <el-select v-model="scope.row.materialType" placeholder="请选择物料分类" style="width: 100%"
                   :disabled="disabledFlag" @change="(val) => handleCategoryChange(val, scope.row)">
                   <el-option v-for="item in dict.type.material_type" :key="item.value" :label="item.label"
                     :value="item.value" />
@@ -277,12 +277,12 @@ const getWarehouseList = async () => {
 
 // 根据分类查询产品列表
 const getSelectByCategory = async (row) => {
-  if (formData.materialType === null || formData.materialType === undefined) {
+  if (row.materialType === null || row.materialType === undefined) {
     return
   }
 
   try {
-    const res = await listSelectByCategory({ categoryId: formData.materialType })
+    const res = await listSelectByCategory({ categoryId: row.materialType })
     // const res = await listSelectByCategory()
     if (res.code === 200 && row) {
       console.log('物料编码 :>> ', res.data);
@@ -306,7 +306,7 @@ const getSelectByCode = async (row) => {
   try {
     const res = await listSelectByCategory({
       productCode: row.materialCode,
-      categoryId: formData.materialType
+      categoryId: row.materialType
     })
 
     if (res.code === 200 && res.data && res.data.length > 0) {
@@ -321,12 +321,18 @@ const getSelectByCode = async (row) => {
 }
 
 // 物料分类变化
-const handleCategoryChange = async(val, row) => {
+const handleCategoryChange = async (val, row) => {
+  row.productCodeOptions = []
+  row.materialCode = ''
+  row.materialName = ''
+  row.materialSpec = ''
+  row.planQty = 1
+  row.unit = ''
   //查询所有物料编码数据
   try {
     const res = await listSelectByCategory({ categoryId: val })
     if (res.code === 200 && row) {
-      //console.log('物料编码 :>> ', res.data);
+      console.log('物料编码1111 :>> ', res.data);
       row.productCodeOptions = res.data || []
     }
   } catch (error) {
@@ -337,7 +343,7 @@ const handleCategoryChange = async(val, row) => {
 // 新增一行
 const onAdd = () => {
   const newRow = reactive({
-    materialType:'',
+    materialType: '',
     materialCode: '',
     materialName: '',
     planQty: 0,
@@ -495,7 +501,7 @@ const submitForm = () => {
           materialCode: item.materialCode,
           materialName: item.materialName,
           materialSpec: item.materialSpec,
-          materialType: formData.materialType,
+          materialType: item.materialType,
           unit: item.unit,
           planQty: item.planQty,
           remark: item.remark

@@ -86,7 +86,11 @@ const useUserStore = defineStore(
             removeToken()
             resolve()
           }).catch(error => {
-            reject(error)
+              this.token = ''
+            this.roles = []
+            this.permissions = []
+            removeToken()
+            resolve() // 即使登出接口报错也放行，为了能清空本地跳槽
           })
         })
       }

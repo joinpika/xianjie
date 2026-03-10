@@ -1,7 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 import path from 'path'
 import createVitePlugins from './vite/plugins'
-import commonjs from 'vite-plugin-commonjs'
 
 // const baseUrl = 'http://localhost:8080'
 const baseUrl = 'https://kaisheng.t.chinabeiruan.com:3443' // 后端接口
@@ -17,8 +16,7 @@ export default defineConfig(({ mode, command }) => {
     // 例如 https://www.ruoyi.vip/。如果应用被部署在一个子路径上，你就需要用这个选项指定这个子路径。例如，如果你的应用被部署在 https://www.ruoyi.vip/admin/，则设置 baseUrl 为 /admin/。
     base: VITE_APP_ENV === 'production' ? '/' : '/',
     plugins: [
-      ...createVitePlugins(env, command === 'build'),
-      commonjs()  // 添加这行
+      ...createVitePlugins(env, command === 'build')
     ],
     resolve: {
       // https://cn.vitejs.dev/config/#resolve-alias
@@ -31,12 +29,7 @@ export default defineConfig(({ mode, command }) => {
       // https://cn.vitejs.dev/config/#resolve-extensions
       extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue']
     },
-    // 添加 optimizeDeps 配置
-    optimizeDeps: {
-      include: [
-        '@/components/vform/VFormDesigner.umd.min.js'
-      ]
-    },
+
     // 打包配置
     build: {
       // https://vite.dev/config/build-options.html
@@ -72,30 +65,28 @@ export default defineConfig(({ mode, command }) => {
     //   }
     // },
     server: {
-  port: 80,
-  host: true,
-  open: true,
-  proxy: {
-    // 参考原vue.config.js中的/api代理配置
-    '/api': {
-      target: baseUrl,
-      changeOrigin: true,
-      rewrite: (p) => p.replace(/^\/api/, '/api'),  // 保持/api前缀，与参考代码的pathRewrite一致
-      secure: false,  // 允许HTTPS自签名证书
-      // configure: (proxy, options) => {
-      //   // Vite的代理配置方式，等效于onProxyReq
-      //   proxy.on('proxyReq', (proxyReq, req, res) => {
-      //     console.log(`[代理] ${req.method} ${req.url} -> ${proxyReq.path}`);
-      //   });
-      // }
+      port: 80,
+      host: true,
+      open: true,
+      hmr: {
+        overlay: false,  // 禁用报错遮罩层
+        timeout: 3000,   // 缩短重连超时
+      },
+      proxy: {
+        // 参考原vue.config.js中的/api代理配置
+        '/api': {
+          target: baseUrl,
+          changeOrigin: true,
+          rewrite: (p) => p.replace(/^\/api/, '/api'),  // 保持/api前缀，与参考代码的pathRewrite一致
+          secure: false,  // 允许HTTPS自签名证书
+        },
+        // 保留原有的springdoc代理
+        '^/v3/api-docs/(.*)': {
+          target: baseUrl,
+          changeOrigin: true,
+        }
+      },
     },
-    // 保留原有的springdoc代理
-    '^/v3/api-docs/(.*)': {
-      target: baseUrl,
-      changeOrigin: true,
-    }
-  }
-},
     css: {
       postcss: {
         plugins: [

@@ -78,7 +78,8 @@ onMounted(() => {
 });
 
 function handleClick(tab, event) {
-  if (tab.name === '2') {
+  let targetName = tab.paneName || tab.props?.name || activeName.value;
+  if (targetName === '2') {
     flowXmlAndNode({ deployId: deployId.value }).then(res => {
       flowData.value = res.data;
     });
