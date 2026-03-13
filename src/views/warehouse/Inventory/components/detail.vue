@@ -7,24 +7,29 @@
         :header-cell-style="{ backgroundColor: '#f5f7fa', color: '#606266' }"
       >
         <el-table-column label="序号" type="index" width="50" align="center" />
-        <el-table-column label="物料分类" align="center" prop="materialType">
+        <el-table-column label="批次号" align="center" prop="batchNo" :show-overflow-tooltip="true" width="230"/>
+        <!-- <el-table-column label="物料分类" align="center" prop="materialType">
           <template #default="scope">
             <span>{{ dict.type.material_type.find(item => item.value == scope.row.materialType)?.label || scope.row.materialType }}</span>
           </template>
+        </el-table-column> -->
+        <el-table-column label="物料编码" align="center" prop="itemCode" />
+        <el-table-column label="物料名称" align="center" prop="itemName" />
+        <el-table-column label="仓库" align="center" prop="warehouseName" />
+        <el-table-column label="库位" align="center" prop="locationName" />
+        <el-table-column label="库存数量" width="120" align="center" prop="systemQty" />
+        <el-table-column label="实际数量" width="120"  align="center" prop="actualQty">
+          <template #default="scope">
+            <span v-if="scope.row.status === 0">未盘点</span>
+            <span v-if="scope.row.status === 1">已盘点</span>
+          </template>
         </el-table-column>
-        <el-table-column label="物料编码" align="center" prop="materialCode" />
-        <el-table-column label="物料名称" align="center" prop="materialName" />
-        <el-table-column label="规格" align="center" prop="materialSpec" />
-        <el-table-column label="数量" align="center" prop="planQty" />
-        <el-table-column label="待入库数量" width="120" align="center" prop="waitInboundQuantity" />
-        <el-table-column label="已入库数量" width="120"  align="center" prop="inStockQuantity" />
-        <el-table-column label="单位" align="center" prop="unit" />
-        <el-table-column label="批次号" align="left" prop="batchNo" :show-overflow-tooltip="true" width="230"/>
-        <el-table-column fixed="right" label="操作" align="center" class-name="small-padding fixed-width" width="100">
+        <el-table-column label="差异" align="center" prop="diffQty" />
+        <!-- <el-table-column fixed="right" label="操作" align="center" class-name="small-padding fixed-width" width="100">
           <template #default="scope">
                <el-button link type="primary" @click="handlePrintQR(scope.row)">打印二维码</el-button>
           </template>
-        </el-table-column>
+        </el-table-column> -->
       </el-table>
 
       <Qrcode ref="qrcodeRef" />

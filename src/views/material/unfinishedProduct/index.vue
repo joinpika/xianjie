@@ -45,7 +45,7 @@
                   <el-table-column prop="materialCode" label="半成品编码" min-width="120" :show-overflow-tooltip="true" />
                   <el-table-column prop="materialName" label="半成品名称" min-width="120" :show-overflow-tooltip="true" />
                   <el-table-column prop="model" label="型号" />
-                  <el-table-column prop="productSpec" label="规格" />
+                  <el-table-column prop="specArea" label="规格" />
                   <el-table-column prop="factoryName" label="厂商" />
                   <el-table-column prop="createTime" label="创建时间" align="center" width="160" />
                   <el-table-column label="操作" width="180" fixed="right" align="center">
@@ -136,7 +136,11 @@ const formOpen = ref(null)
 // 搜索
 const getList = () => {
   loading.value = true;
-  finishedProductList(searchForm).then((res) => {
+  const param ={
+    ...searchForm,
+    materialType: 4,
+  }
+  finishedProductList(param).then((res) => {
     if (res.code === 200) {
       tableData.value = res.rows;
       total.value = res.total;

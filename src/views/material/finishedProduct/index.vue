@@ -46,7 +46,7 @@
                   <el-table-column prop="materialCode" label="成品编码" min-width="120" :show-overflow-tooltip="true" />
                   <el-table-column prop="materialName" label="成品名称" min-width="120" :show-overflow-tooltip="true" />
                   <el-table-column prop="model" label="型号" />
-                  <el-table-column prop="specModel" label="规格" />
+                  <el-table-column prop="specArea" label="规格" />
                   <el-table-column prop="factoryName" label="厂商" />
                   <!-- <el-table-column prop="quantityPerSet" label="每车套片数" align="center" width="90" /> -->
                   <!-- <el-table-column prop="cuttingDrawingNo" label="切割图号" align="center" />
@@ -143,7 +143,7 @@ const getList = () => {
     ...searchForm,
     materialType: 3,
   }
-  finishedProductList(searchForm).then((res) => {
+  finishedProductList(param).then((res) => {
     if (res.code === 200) {
       tableData.value = res.rows;
       total.value = res.total;

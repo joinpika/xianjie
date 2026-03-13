@@ -2,24 +2,64 @@
   <div>
     <el-dialog :title="title" v-model="showDialog" width="1100px" @close="cancel" class="dialog-material"
       v-loading="showLoading">
-      <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
+      <el-form ref="formTopRef" :model="formTopData" label-width="120px" :rules="formRules">
         <el-row :gutter="10">
-          <el-col :span="12">
-
+          <el-col :span="8">
+             <el-form-item label="盘点计划名称" prop="planName">
+                <el-input v-model="formTopData.planName" placeholder="请输入盘点计划名称" style="width: 100%;"></el-input>
+             </el-form-item>
+          </el-col>
+          <el-col :span="8">
+             <el-form-item label="盘点计划时间" prop="planTime">
+                 <el-date-picker
+                    v-model="dateRange"
+                    value-format="YYYY-MM-DD"
+                    type="daterange"
+                    range-separator="-"
+                    start-placeholder="开始日期"
+                    end-placeholder="结束日期"
+          ></el-date-picker>
+             </el-form-item>
+          </el-col>
+          <el-col :span="8">
+             <el-form-item label="负责人" prop="responsibleUserName">
+                <el-input v-model="formTopData.responsibleUserName" placeholder="请输入负责人" style="width: 100%;"></el-input>
+             </el-form-item>
           </el-col>
         </el-row>
-
+      </el-form>
+      <div class="topHeader">物料明细</div>
+      <el-form ref="formRef" :model="formData" label-width="110px" :rules="formRules">
         <el-row :gutter="10">
-          <el-col :span="12">
-            <el-form-item label="入库类型" prop="inboundType">
-              <el-select v-model="formData.inboundType" placeholder="请选择入库类型" clearable style="width: 100%"
-                :disabled="disabledFlag">
-                <el-option v-for="item in dict.type.sys_inbound_type" :key="item.value" :label="item.label"
+         
+          <el-col :span="6">
+            <el-form-item label="仓库：" prop="warehouseId">
+              <el-tree-select v-model="formData.warehouseId" :data="warehouseOptions"
+                :props="{ label: 'warehouseName', value: 'id', children: 'children' }" placeholder="请选择仓库"
+                :disabled="mode || disabledFlag" style="width: 100%;"
+                @node-click="(data) => handleWarehouseSelect(data)" :filterable="true" :clearable="true"
+                :default-expand-all="true" node-key="id" value-key="id" :check-strictly="true"/>
+            </el-form-item>
+            </el-col>
+           <el-col :span="6">
+            <el-form-item label="库位：" prop="locationId">
+               <el-select v-model="formData.locationId" placeholder="请选择库位" style="width: 100%"
+                  :disabled="disabledFlag">
+                  <el-option v-for="item in locationOptions" :key="item.id" :label="item.locationName"
+                    :value="item.id" />
+                </el-select>
+            </el-form-item>
+            </el-col>
+             <el-col :span="6">
+            <el-form-item label="物料名称" prop="id">
+              <el-select v-model="formData.id" placeholder="请选择物料名称" filterable clearable style="width: 100%"
+                :disabled="disabledFlag" @change="handleInboundTypeChange">
+                <el-option v-for="item in inboundOptions" :key="item.value" :label="item.label"
                   :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+            <!-- <el-col :span="12"> -->
             <!-- <el-form-item label="物料分类" prop="materialType">
               <el-select 
                 v-model="formData.materialType" 
@@ -50,7 +90,7 @@
                 />
               </el-select> -->
             <!-- </el-form-item> -->
-          </el-col>
+          <!-- </el-col> -->
 
         </el-row>
 
@@ -71,72 +111,120 @@
         <!-- 入库明细表格 -->
         <div class="first-text">
           <el-table :data="productList" style="width: 100%; margin-top:10px;"
-            :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-            <el-table-column prop="materialType" label="物料分类" align="center" min-width="150">
+            :header-cell-style="{ backgroundColor: '#f5f7fa' }" @selection-change="handleSelectionChange">
+              <!-- <el-table-column prop="warehouseId" label="仓库信息" align="center" min-width="180">
               <template #default="scope">
-                <el-select v-model="scope.row.materialType" placeholder="请选择物料分类" style="width: 100%"
+                <el-tree-select v-model="scope.row.warehouseId" :data="warehouseOptions"
+                  :props="{ label: 'warehouseName', value: 'id', children: 'children' }" placeholder="请选择仓库名称"
+                  :disabled="mode || disabledFlag" style="width: 100%;"
+                  @node-click="(data) => handleWarehouseSelect(data, scope.row)" :filterable="true" :clearable="true"
+                  :default-expand-all="true" node-key="id" value-key="id" :check-strictly="true"/>
+              </template>
+           </el-table-column>
+           
+            <el-table-column prop="locationId" label="库位" align="center" min-width="150">
+              <template #default="scope">
+                <el-select v-model="scope.row.locationId" placeholder="请选择库位" style="width: 100%"
+                  :disabled="disabledFlag">
+                  <el-option v-for="item in scope.row.locationOptions" :key="item.id" :label="item.locationName"
+                    :value="item.id" />
+                </el-select>
+              </template>
+            </el-table-column> -->
+            <!-- <el-table-column type="selection" width="55" align="center"></el-table-column> -->
+            <!-- <el-table-column prop="materialType" label="物料分类" align="center" min-width="150"> -->
+              <!-- <template #default="scope"> -->
+                <!-- <el-select v-model="scope.row.materialType" placeholder="请选择物料分类" style="width: 100%"
                   :disabled="disabledFlag" @change="(val) => handleCategoryChange(val, scope.row)">
                   <el-option v-for="item in dict.type.material_type" :key="item.value" :label="item.label"
                     :value="item.value" />
-                </el-select>
+                </el-select> -->
+                   <!-- <span v-if="scope.row.materialType === 0">成品</span>
+                   <span v-else-if="scope.row.materialType === 1">半成品</span>
+                   <span v-else-if="scope.row.materialType === 2">原材料</span>
+                   <span v-else-if="scope.row.materialType === 3">辅料</span>
+              </template>
+            </el-table-column> -->
+            <el-table-column prop="batchNo" label="批次号" align="center" min-width="140" :show-overflow-tooltip="true">
+              <template #default="scope">
+                {{ scope.row.batchNo }}
               </template>
             </el-table-column>
             <el-table-column prop="materialCode" label="物料编码" align="center" min-width="150">
               <template #default="scope">
-                <el-select v-model="scope.row.materialCode" placeholder="请选择" clearable filterable
-                  @change="getSelectByCode(scope.row)" :disabled="disabledFlag" style="width: 100%">
+                <span>{{ scope.row.materialCode }}</span>
+                <!-- <el-select v-model="scope.row.materialCode" placeholder="请选择" clearable disabled filterable
+                  @change="getSelectByCode(scope.row)" style="width: 100%">
                   <el-option v-for="item in scope.row.productCodeOptions" :key="item.productCode"
                     :label="item.productCode" :value="item.productCode" />
-                </el-select>
+                </el-select> -->
               </template>
             </el-table-column>
-
+          
             <el-table-column prop="materialName" label="物料名称" align="center" min-width="150">
               <template #default="scope">
-                <el-input v-model="scope.row.materialName" disabled size="small" />
+                {{ scope.row.materialName }}
+                <!-- <el-input v-model="scope.row.materialName" disabled size="small" /> -->
               </template>
             </el-table-column>
 
             <el-table-column prop="materialSpec" label="规格型号" align="center" min-width="150">
               <template #default="scope">
-                <el-input v-model="scope.row.materialSpec" disabled size="small" />
+                {{ scope.row.materialSpec }}
+                <!-- <el-input v-model="scope.row.materialSpec" disabled size="small" /> -->
               </template>
             </el-table-column>
-
-            <el-table-column prop="planQty" label="数量" align="center" min-width="120">
+<el-table-column prop="planQty" label="库存数量" align="center" min-width="120">
               <template #default="scope">
-                <el-input-number v-model="scope.row.planQty" :min="1" :precision="0" controls-position="right"
+                {{ scope.row.planQty }}
+              </template>
+            </el-table-column>
+            <!-- <el-table-column prop="planQty" label="入库数量" align="center" min-width="120">
+              <template #default="scope">
+                <el-input-number v-model="scope.row.num" :min="1" :precision="0" :max="scope.row.planQty" controls-position="right"
                   size="small" :disabled="disabledFlag" style="width: 100%" />
               </template>
-            </el-table-column>
+            </el-table-column> -->
 
             <el-table-column prop="unit" label="单位" align="center" min-width="120">
               <template #default="scope">
-                <el-input v-model="scope.row.unit" disabled size="small" />
+                {{ scope.row.unit }}
+                <!-- <el-input v-model="scope.row.unit" disabled size="small" /> -->
               </template>
             </el-table-column>
 
-            <el-table-column prop="remark" label="备注" align="center" min-width="120">
+            
+             <el-table-column prop="batchNo" label="仓库" align="center" min-width="140" :show-overflow-tooltip="true">
+              <template #default="scope">
+                {{ scope.row.batchNo }}
+              </template>
+            </el-table-column>
+             <el-table-column prop="batchNo" label="库位" align="center" min-width="140" :show-overflow-tooltip="true">
+              <template #default="scope">
+                {{ scope.row.batchNo }}
+              </template>
+            </el-table-column>
+            <!-- <el-table-column prop="remark" label="备注" align="center" min-width="120">
               <template #default="scope">
                 <el-input v-model="scope.row.remark" size="small" :disabled="disabledFlag" />
               </template>
-            </el-table-column>
+            </el-table-column> -->
 
-            <el-table-column label="操作" width="100" fixed="right" align="center">
+            <!-- <el-table-column label="操作" width="100" fixed="right" align="center">
               <template #default="scope">
                 <el-button type="danger" link size="small" :disabled="disabledFlag"
                   @click="handleDeleteForm(scope.$index)">
                   删除
                 </el-button>
               </template>
-            </el-table-column>
+            </el-table-column> -->
           </el-table>
 
-          <div class="first-text" style="margin-top: 10px;">
+          <!-- <div class="first-text" style="margin-top: 10px;">
             <el-button type="primary" size="small" :icon="Plus" :disabled="disabledFlag" plain @click="onAdd">
               新增一项
             </el-button>
-          </div>
+          </div> -->
         </div>
       </el-form>
 
@@ -158,15 +246,15 @@
 import { ref, reactive, onMounted, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
-import { Treeselect } from 'vue3-treeselect'
-import 'vue3-treeselect/dist/vue3-treeselect.css'
 import { listBusWarehouseLocation } from '@/api/statistics/BusWarehouseLocation'
 import { listSelectByCategory } from '@/api/statistics/busFinishedProduct'
 import { listBusWarehouseTreeFa } from '@/api/statistics/BusWarehouse'
 import { listBusWarehouse } from '@/api/statistics/BusWarehouse'
 import { addBusInboundMainadd } from '@/api/statistics/BusInboundMain'
 import { listBusInboundDetail } from '@/api/statistics/BusInboundDetail'
-import { listWmsWaitInbound, addWmsWaitInbound, updateWmsWaitInbound, delWmsWaitInbound } from '@/api/statistics/WmsWaitInbound'
+import { listWmsWaitInbound, addWmsWaitInbound, updateWmsWaitInbound, delWmsWaitInbound,getWmsWaitInbound } from '@/api/statistics/WmsWaitInbound'
+import { listWmsWaitInboundItem } from '@/api/statistics/WmsWaitInboundItem'
+import { addBusInboundMain } from '@/api/statistics/BusInboundMain'
 // Emits
 const emit = defineEmits(['refresh'])
 
@@ -186,33 +274,132 @@ const dict = reactive({
 const loading = ref(false)
 const showLoading = ref(false)
 const showDialog = ref(false)
-const title = ref('新增待入库')
+const title = ref('新建盘点计划')
 const disabledFlag = ref(false)
 const disabledTable = ref(false)
+const selectTable = ref([])
 const formRef = ref(null)
+const formTopRef = ref(null)
 
+const formRules  = ref({
+  id: [
+    { required: true, message: '请选择待入库单号', trigger: 'change' }
+  ],
+  warehouseId: [
+    { required: true, message: '请选择仓库', trigger: 'change' }
+  ],
+  locationId: [
+    { required: true, message: '请选择库位', trigger: 'change' }
+  ],
+planName: [
+    { required: true, message: '请输入盘点计划名称', trigger: 'input' }
+  ],
+  planTime: [
+    { required: true, message: '请选择盘点时间', trigger: 'change' }
+  ],
+  responsibleUserName: [
+    { required: true, message: '请输入负责人', trigger: 'input' }
+  ],
+})
+const daterange = ref([])
+const inboundOptions = ref([])
+const locationOptions = ref([])
 
 // 表单数据
+const formTopData = reactive({
+  planName: null,
+  responsibleUserName: null,
+  planTime: null,
+})
+// 仓库选择处理
+// const handleWarehouseSelect = (selectedNode, row) => {
+//   row.warehouseId = selectedNode.id
+//   getLocationByProduct(row)
+// }
+
+const handleSelectionChange = (selection) => {
+  console.log('selection :>> ', selection);
+  selectTable.value = selection
+}
+const handleInboundTypeChange = (val) => {
+  console.log('入库单号 :>> ', val);
+  if(!val){
+    formData.inboundType = ''
+    productList.value = []
+    return
+  }
+
+  getCodeData(val)
+}
+
+//根据库位查询物料名称
+const getMaterialList = async (id)=>{
+  try{
+    console.log(7777)
+  }catch(error){
+    ElMessage.error('获取物料信息失败')
+  }
+}
+//根据入库单号查询物料信息
+const getCodeData = async (id) => {
+  console.log('物料编码 :>> ', id);
+  try{
+    //查询入库类型
+    const resInboundType = await getWmsWaitInbound(id)
+    console.log('入库类型 :>> ', resInboundType);
+    if(resInboundType.code === 200){
+      formData.inboundType = resInboundType.data.inboundType
+    }
+
+    //查询子表数据
+    const res = await listWmsWaitInboundItem({ waitInboundId: id })
+    console.log('物料信息 :>> ', res);
+    if(res.code === 200 && res.rows.length > 0){
+      const tableData = res.rows.map(item=>({
+        ...item,
+        num: null,
+        remark: ''
+      }))
+      productList.value = tableData
+    }
+  }catch(error){
+    ElMessage.error('获取物料信息失败')
+  }
+}
+
+const handleWarehouseSelect = (data) => {
+  console.log('仓库id :>> ', data);
+  // row.warehouseId = selectedNode.id
+  getLocationByProduct(data.id)
+}
+
+// 根据仓库获取库位列表
+const getLocationByProduct = async (id) => {
+  if(!id) return
+  // if (!row.warehouseId) {
+  //   row.locationId = ''
+  //   row.locationOptions = []
+  //   return
+  // }
+
+  try {
+    const res = await listBusWarehouseLocation({ warehouseId: id })
+    console.log("res",res)
+    if (res.code === 200) {
+      locationOptions.value = res.rows || []
+    }
+  } catch (error) {
+    ElMessage.error('获取库位列表失败')
+  }
+}
+// 表单数据
 const formData = reactive({
-  materialType: null,
-  waitInboundNo: '',
-  inboundType: '',
-  remark: '',
-  id: null
+  id: null,
+  warehouseId: null,
+  locationId: null,
+  inboundType: null,
 })
 
-// 表单验证规则
-const formRules = reactive({
-  waitInboundNo: [
-    { required: true, message: '请选择入库单据', trigger: 'change' }
-  ],
-  inboundType: [
-    { required: true, message: '请选择入库类型', trigger: 'change' }
-  ],
-  materialType: [
-    { required: true, message: '请选择物料分类', trigger: 'change' }
-  ]
-})
 
 // 选项数据
 const inboundTypeOptions = ref([
@@ -250,12 +437,30 @@ const handleInboundTypeClick = async (event) => {
   // disabledTable.value = true
 
 }
+//获取入库单号
+const getInboundNo = async () => {
+  try {
+    const param = {
+      pageSize: 99999,
+      pageNum: 1
+    }
+    const res = await listWmsWaitInbound(param)
+    console.log(' 入库单号res',res)
+    if (res.code === 200 && res.rows.length > 0) {
+      inboundOptions.value = res.rows.map(item => ({ value: item.id, label: item.waitInboundNo }))
+      console.log(' inboundOptions.value :>> ',  inboundOptions.value);
+    }
+  } catch (error) {
+    ElMessage.error('获取入库单号失败')
+  }
+}
 // 获取仓库列表（树形结构）
 const getWarehouseTree = async () => {
   try {
     const response = await listBusWarehouseTreeFa()
     if (response.code === 200) {
       warehouseOptions.value = handleTree(response.data, 'id')
+      console.log('object :>> ', warehouseOptions.value);
     }
   } catch (error) {
     ElMessage.error('获取仓库列表失败')
@@ -420,32 +625,40 @@ const openDialog = (type, row = null) => {
   disabledFlag.value = type === 'view'
 
   // 重置表单
-  formData.materialType = null
-  formData.waitInboundNo = 'RK' + generateRandomString3() //入库单据
-  formData.inboundType = ''
-  formData.remark = ''
-  formData.inboundNo = ''
+  // formData.materialType = null
+  // formData.waitInboundNo = 'RK' + generateRandomString3() //入库单据
+  // formData.inboundType = ''
+  formData.warehouseId = null
+  formData.locationId = null
   formData.id = null
+  formData.inboundType = null
+
+  formTopData.planName= null,
+  formTopData.responsibleUserName= null,
+  formTopData.planTime= null,
+
   productList.value = []
 
   if (type === 'add') {
-    title.value = '新增入库'
+    title.value = '新建盘点计划'
     // 添加默认一行
     // onAdd()
   } else if (type === 'edit') {
     title.value = '修改入库'
     if (row) {
       formData.id = row.id
-      formData.inboundNo = row.inboundNo
-      formData.materialType = row.materialType
+      formData.warehouseId = row.warehouseId
+      formData.locationId = row.locationId
+      formData.inboundType = row.inboundType
       getDetailList(row.id, type)
     }
   } else if (type === 'view') {
     title.value = '查看入库'
     if (row) {
       formData.id = row.id
-      formData.inboundNo = row.inboundNo
-      formData.materialType = row.materialType
+      formData.warehouseId = row.warehouseId
+      formData.inboundType = row.inboundType
+      formData.locationId = row.locationId
       getDetailList(row.id, type)
     }
   }
@@ -466,57 +679,47 @@ const cancel = () => {
   if (formRef.value) {
     formRef.value.resetFields()
   }
+  if (formTopRef.value) {
+    formTopRef.value.resetFields()
+  }
 }
 
 // 提交表单
-const submitForm = () => {
-  if (!formRef.value) return
+const submitForm = async () => {
+  if (!formRef.value || !formTopRef.value) return
 
-  formRef.value.validate(async (valid) => {
-    if (valid) {
-      // 校验明细数据
+  try{
+// 1. 同时验证两个表单
+    await formTopRef.value.validate()
+    await formRef.value.validate()
+
+     // 校验明细数据
       if (!productList.value || productList.value.length === 0) {
-        return ElMessage.warning('请至少新增一项入库明细')
+        return ElMessage.warning('请选择要盘点的物料')
       }
-
-      for (let item of productList.value) {
-        if (!item.materialCode || !item.planQty) {
-          return ElMessage.warning('请完善入库明细信息')
-        }
-        if (item.planQty <= 0) {
-          // if (item.quantity <= 0) {
-          return ElMessage.warning('数量必须大于0')
-        }
-      }
-
-      // 构建提交参数
       const params = {
         // 主表
-        waitInbound: {
-          //materialType: formData.materialType,//物料分类
-          inboundType: formData.inboundType //入库类型
+        busInboundMain: {
+          inboundType: formData.inboundType,//入库类型
         },
         // 子表
-        waitInboundItemList: productList.value.map(item => ({
-          materialCode: item.materialCode,
-          materialName: item.materialName,
-          materialSpec: item.materialSpec,
-          materialType: formData.materialType,
+        busInboundDetailList: productList.value.map(item => ({
+          quantity: item.num,
+          itemCode: item.materialCode,
+          itemName: item.materialName,
+          spec: item.materialSpec,
+          inventoryType: item.materialType,
+          warehouseId: formData.warehouseId,
+          locationId: formData.locationId,
           unit: item.unit,
-          planQty: item.planQty,
+          batchNo: item.batchNo,
+          // planQty: item.planQty,
           remark: item.remark
         }))
       }
-
-      // 如果有ID，添加ID
-      if (formData.id) {
-        params.busInboundMain.id = formData.id
-      }
-
       loading.value = true
 
-      try {
-        const res = await addWmsWaitInbound(params)
+       const res = await addBusInboundMainadd(params)
         if (res.code === 200) {
           ElMessage.success('保存成功')
           cancel()
@@ -524,32 +727,53 @@ const submitForm = () => {
         } else {
           ElMessage.error(res.msg || '保存失败')
         }
-      } catch (error) {
-        console.error('保存失败:', error)
-        ElMessage.error('保存失败')
-      } finally {
-        loading.value = false
-      }
-    }
-  })
+        }catch(error){
+          console.log('表单验证失败:', error)
+          ElMessage.warning('请完善表单信息')
+        }finally {
+          loading.value = false
+        }
 }
 
-// 树形数据处理函数（如果全局没有，需要实现）
-const handleTree = (data, id) => {
-  // 简单的树形结构处理
+
+// 处理树形结构，支持原始扁平结构及自动移除空节点
+const handleTree = (data, idField = 'id', parentIdField = 'parentId', childrenField = 'children') => {
+  if (!Array.isArray(data)) return []
+
+  const isAlreadyTree = data.some(item => item[childrenField] && item[childrenField].length > 0)
+  const cleanEmptyChildren = (list) => {
+    return list.map(item => {
+      const newItem = { ...item }
+      if (newItem[childrenField] && newItem[childrenField].length === 0) {
+        delete newItem[childrenField]
+      } else if (newItem[childrenField] && newItem[childrenField].length > 0) {
+        newItem[childrenField] = cleanEmptyChildren(newItem[childrenField])
+      }
+      return newItem
+    })
+  }
+
+  if (isAlreadyTree) {
+    return cleanEmptyChildren(data)
+  }
+
   const tree = []
   const map = {}
 
   data.forEach(item => {
-    map[item.id] = { ...item, children: [] }
+    map[item[idField]] = { ...item }
+    if (map[item[idField]][childrenField] && map[item[idField]][childrenField].length === 0) {
+      delete map[item[idField]][childrenField]
+    }
   })
 
   data.forEach(item => {
-    const parent = map[item.parentId]
+    const parent = map[item[parentIdField]]
     if (parent) {
-      parent.children.push(map[item.id])
+      if (!parent[childrenField]) parent[childrenField] = []
+      parent[childrenField].push(map[item[idField]])
     } else {
-      tree.push(map[item.id])
+      tree.push(map[item[idField]])
     }
   })
 
@@ -558,7 +782,9 @@ const handleTree = (data, id) => {
 
 // 初始化
 onMounted(() => {
-  getWarehouseList()
+  // getWarehouseList()
+  getWarehouseTree()
+  getInboundNo()
 })
 
 // 暴露方法给父组件
@@ -584,5 +810,10 @@ defineExpose({
 
 :deep(.el-input-number .el-input__inner) {
   text-align: center;
+}
+.topHeader{
+  padding:5px 0px 20px 25px;
+  font-size: 16px;
+  font-weight: 600;
 }
 </style>

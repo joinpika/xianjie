@@ -42,7 +42,7 @@
         :header-cell-style="{ backgroundColor: '#f5f7fa' }" height="550px">
         <el-table-column type="selection" width="50" align="center" />
         <el-table-column label="序号" type="index" width="50" align="center" />
-        <el-table-column label="入库单号" align="center" prop="inboundNo" :show-overflow-tooltip="true" />
+        <el-table-column label="入库单号" align="center" prop="inboundNo" :show-overflow-tooltip="true" min-width="120px"/>
         <!-- <el-table-column label="批次号" align="center" prop="batchNo" :show-overflow-tooltip="true" /> -->
         <el-table-column label="仓库" align="center" prop="warehouseName"/>
         <el-table-column label="库位" align="center" prop="locationName"/>
@@ -63,7 +63,7 @@
         </el-table-column>
         <el-table-column label="规格" align="center" prop="createTime" :show-overflow-tooltip="true" />
         <el-table-column label="入库数量" align="center" prop="createTime" :show-overflow-tooltip="true" /> -->
-        <el-table-column label="入库日期" align="center" prop="createTime"/>
+        <el-table-column label="入库日期" align="center" prop="inboundDate" min-width="120"/>
         <!-- <el-table-column label="入库类型" align="center" prop="inboundType">
           <template #default="scope">
             <span>{{ dict.type.sys_inbound_type.find(item => item.value == scope.row.inboundType)?.label || scope.row.inboundType }}</span>

@@ -47,11 +47,15 @@
             {{ getOutboundTypeLabel(scope.row.outboundType) }}
           </template>
         </el-table-column> -->
-        <el-table-column label="批次号" align="center" prop="createBy" />
-        <el-table-column label="仓库" align="center" prop="createTime" />
-        <el-table-column label="库位" align="center" prop="createTime" />
-        <el-table-column label="出库类型" align="center" prop="createTime" />
-        <el-table-column label="出库日期" align="center" prop="createTime" />
+        <!-- <el-table-column label="批次号" align="center" prop="createBy" /> -->
+        <el-table-column label="仓库" align="center" prop="warehouseName" />
+        <el-table-column label="库位" align="center" prop="locationName" />
+        <el-table-column label="出库类型" align="center" prop="outboundType">
+          <template #default="scope">
+            <span>{{ dict.type.sys_outbound_type.find(item => item.value == scope.row.outboundType)?.label || scope.row.outboundType }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="出库日期" align="center" prop="outboundDate" />
         <el-table-column label="操作" width="180" fixed="right" align="center">
           <template #default="scope">
             <el-button size="small" type="primary" link @click="handleDetail(scope.row)">查看</el-button>
@@ -122,8 +126,8 @@ import { Search, Refresh, Plus, Download, UploadFilled } from '@element-plus/ico
 import { getToken } from '@/utils/auth'
 import addEdit from './components/addEdit.vue'
 import Detail from './components/detail.vue'
-import { getBusOutboundList, delBusOutbound } from '@/api/statistics/busInventory.js'
-
+import { getBusOutboundList, delBusOutbound,exportBusOutbound } from '@/api/statistics/busInventory.js'
+import { listBusOutboundMain, addBusOutboundMain } from '@/api/statistics/BusOutboundMain.js'
 // 字典数据
 const { proxy } = getCurrentInstance()
 const { sys_outbound_type } = proxy.useDict("sys_outbound_type")
@@ -154,6 +158,7 @@ const searchForm = reactive({
   pageSize: 10,
   pageNum: 1
 })
+const orderList = ref([])
 
 // 导入参数（暂时保留以备后用）
 const upload = reactive({
@@ -170,6 +175,7 @@ const getOutboundTypeLabel = (value) => {
   const item = dict.type.sys_outbound_type.find(item => item.value == value)
   return item ? item.label : value
 }
+
 
 // 重置搜索
 const handleReset = () => {
@@ -214,12 +220,14 @@ const getList = async () => {
   }
 
   try {
-    const res = await getBusOutboundList(searchForm)
+    const res = await listBusOutboundMain(searchForm)
     if (res.code === 200) {
       tableData.value = res.rows || []
+      orderList.value = res.rows.map(item=>({label: item.outboundNo, value: item.id}))
       total.value = res.total || 0
     } else {
       tableData.value = []
+       orderList.value = []
       total.value = 0
       ElMessage.error(res.msg || '获取列表失败')
     }
@@ -300,9 +308,38 @@ const submitFileForm = () => {
   }
 }
 
-// 导出功能（暂时保留以备后用）
-const handleExport = () => {
-  download('system/user/export', { ...searchForm }, `user_${new Date().getTime()}.xlsx`)
+const handleExport = async () => {
+  const params = {
+    ...searchForm,
+    beginInboundDate: inboundDate.value[0],
+    endInboundDate: inboundDate.value[1]
+  }
+  try {
+    const res = await exportBusOutbound(params)
+    downloadFile(res)
+  } catch (e) {
+    console.error(e)
+    ElMessage.error('导出失败')
+  }
+}
+
+const downloadFile = (axiosRes) => {
+  const blob = axiosRes.data || axiosRes
+  const fileName = `出库明细_${new Date().getTime()}.xlsx`
+  if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+    window.navigator.msSaveOrOpenBlob(blob, fileName)
+  } else {
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.style.display = 'none'
+    link.href = url
+    link.download = fileName
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
+  }
+  ElMessage.success('导出成功')
 }
 
 // 通用下载方法

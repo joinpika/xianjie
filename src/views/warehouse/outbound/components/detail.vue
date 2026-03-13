@@ -16,7 +16,7 @@
           </template>
         </el-table-column>
         <el-table-column label="规格" align="center" prop="spec" />
-        <el-table-column label="出库数量" align="center" prop="quantity" />
+        <el-table-column label="出库数量" align="center" prop="outQuantity" />
         <el-table-column label="单位" align="center" prop="unit" />
         <!-- <el-table-column label="待入库数量" width="120" align="center" prop="waitInboundQuantity" />
         <el-table-column label="已入库数量" width="120"  align="center" prop="inStockQuantity" />
@@ -42,7 +42,10 @@ import { listBusWarehouseTreeFa } from '@/api/statistics/BusWarehouse'
 import { listBusWarehouse } from '@/api/statistics/BusWarehouse'
 import { addBusInboundMainadd } from '@/api/statistics/BusInboundMain'
 import { listBusInboundDetail } from '@/api/statistics/BusInboundDetail'
+import { getBusOutboundList, delBusOutbound,exportBusOutbound,getBusOutboundDetail } from '@/api/statistics/busInventory.js'
 import { listWmsWaitInboundItem, addWmsWaitInboundItem, updateWmsWaitInboundItem,delWmsWaitInboundItem } from "@/api/statistics/WmsWaitInboundItem"
+
+
 // Emits
 const emit = defineEmits(['refresh', 'close'])
 
@@ -188,7 +191,7 @@ const getDetailList = async () => {
     if(!props.detailData.id) return
     const id = props.detailData.id
     showLoading.value = true
-    const res = await listBusInboundDetail({ boundId: id })
+    const res = await listBusInboundDetail({ outboundId: id })
     if (res.code === 200) {
       console.log('详情 :>> ', res.rows);
       // initProductList(res.rows || [], mode)

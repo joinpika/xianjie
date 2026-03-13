@@ -2,7 +2,7 @@
   <div class="app-container">
     <el-card shadow="never" class="search-wrapper">
       <el-form :model="searchForm" ref="queryRef" :inline="true" v-show="showSearch">
-        <el-form-item label="盘点单号" prop="waitInboundNo">
+        <!-- <el-form-item label="盘点单号" prop="waitInboundNo">
           <el-input
             v-model="searchForm.waitInboundNo"
             placeholder="请输入盘点单号"
@@ -10,14 +10,21 @@
             style="width: 200px"
             @keyup.enter="handleQuery"
           />
+        </el-form-item> -->
+        <el-form-item label="盘点单号" prop="waitInboundNo">
+          <el-select v-model="searchForm.waitInboundNo" placeholder="请选择盘点单号" style="width: 200px" filterable>
+            <!-- <el-option v-for="dict in dict.type.sys_inbound_type" :key="dict.value" :label="dict.label"
+              :value="dict.value"></el-option> -->
+              <el-option v-for="item in orderList" :key="item.value" :label="item.label" :value="item.value"></el-option>
+          </el-select>
         </el-form-item>
-        <el-form-item label="批次号" prop="waitInboundNo">
+        <el-form-item label="批次号" prop="batchNo">
           <el-input
-            v-model="searchForm.waitInboundNo"
+            v-model="searchForm.batchNo"
             placeholder="请输入批次号"
             clearable
             style="width: 200px"
-            @keyup.enter="handleQuery"
+            @keyup.enter="getList"
           />
         </el-form-item>
         <!-- <el-form-item label="入库类型" prop="inboundType">
@@ -28,7 +35,8 @@
             <el-option label="退货入库" :value="4" />
           </el-select>
         </el-form-item> -->
-        <el-form-item label="质检时间" style="width: 308px">
+        <!-- <el-form-item label="盘点时间" style="width: 308px"> -->
+        <el-form-item label="盘点时间">
           <el-date-picker
             v-model="dateRange"
             value-format="YYYY-MM-DD"
@@ -36,6 +44,7 @@
             range-separator="-"
             start-placeholder="开始日期"
             end-placeholder="结束日期"
+            class="form-input"
           ></el-date-picker>
         </el-form-item>
         <el-form-item>
@@ -72,13 +81,13 @@
       >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="序号" type="index" width="50" align="center" />
-        <el-table-column label="盘点计划编号" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/>
-        <el-table-column label="盘点计划名称" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/>
-        <el-table-column label="批次号" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/>
-        <el-table-column label="物料编码" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/>
-        <el-table-column label="物料名称" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/>
-        <el-table-column label="仓库" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/>
-        <el-table-column label="库位" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/>
+        <el-table-column label="盘点计划编号" align="center" prop="planNo" min-width="180" :show-overflow-tooltip="true"/>
+        <el-table-column label="盘点计划名称" align="center" prop="planName" min-width="180" :show-overflow-tooltip="true"/>
+        <!-- <el-table-column label="批次号" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/> -->
+        <!-- <el-table-column label="物料编码" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/> -->
+        <!-- <el-table-column label="物料名称" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/> -->
+        <!-- <el-table-column label="仓库" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/> -->
+        <!-- <el-table-column label="库位" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/> -->
         <!-- <el-table-column label="入库类型" align="center" prop="inboundType" min-width="120">
           <template #default="scope">
             <span v-if="scope.row.inboundType === '1'" effect="plain">采购入库</span>
@@ -88,18 +97,19 @@
           </template>
         </el-table-column> -->
         <!-- <el-table-column label="到货总数量" align="center" prop="totalQty" min-width="100"/> -->
-        <el-table-column label="创建人" align="center" prop="createBy" />
-        <el-table-column label="创建时间" align="center" prop="createTime" min-width="180"/>
+        <el-table-column label="负责人" align="center" prop="responsibleUserName" />
+        <el-table-column label="盘点时间" align="center" prop="createTime" min-width="180"/>
           <!-- <template #default="scope">
             <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
           </template> -->
-        <!-- <el-table-column label="状态" align="center" prop="warehousingStatus">
+        <el-table-column label="状态" align="center" prop="status">
           <template #default="scope">
-            <span v-show="scope.row.warehousingStatus === 0" style="color: #409EFF;">待入库</span>
-            <span v-show="scope.row.warehousingStatus === 1" style="color:#67C23A">已入库</span>
-            <span v-show="scope.row.warehousingStatus === 2" style="color: #E6A23C;">部分入库</span>
+            <span v-show="scope.row.status === 0" style="color: #409EFF;">待盘点</span>
+            <span v-show="scope.row.status === 1" style="color:#67C23A">盘点中</span>
+            <span v-show="scope.row.status === 2" style="color: #E6A23C;">已完成</span>
+            <span v-show="scope.row.status === 3" style="color: #E6A23C;">已作废</span>
          </template>
-        </el-table-column> -->
+        </el-table-column>
              <!-- <el-table-column label="质检状态" align="center" prop="status" min-width="120">
           <template #default="scope">
              <span v-if="scope.row.warehousingStatus === 0" style="color: #009266" >质检通过</span>
@@ -109,9 +119,9 @@
         <!-- <el-table-column label="备注" align="center" prop="remark" /> -->
         <el-table-column label="操作" align="center" class-name="small-padding" fixed="right" width="180">
           <template #default="scope">
-            <el-button link type="primary" @click="handleDetail(scope.row)">编辑</el-button>
+            <!-- <el-button link type="primary" @click="handleDetail(scope.row)">编辑</el-button> -->
             <el-button link type="primary" @click="handleDetail(scope.row)">查看</el-button>
-            <el-button link type="primary" @click="handleDetail(scope.row)">删除</el-button>
+            <!-- <el-button link type="primary" @click="handleDetail(scope.row)">删除</el-button> -->
           </template>
         </el-table-column>
       </el-table>
@@ -197,7 +207,7 @@
 <script setup>
 import Qrcode from '@/views/warehouse/beforeWarehousing/components/qrcode.vue'
 import Quality from '@/views/warehouse/beforeWarehousing/components/quality .vue'
-import Detail from '@/views/warehouse/beforeWarehousing/components/detail.vue'
+import Detail from '@/views/warehouse/Inventory/components/detail.vue'
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Upload, Download, Refresh, Printer, Search, View, Cpu, Checked, Document } from '@element-plus/icons-vue'
@@ -214,7 +224,7 @@ const detailDialogVisible = ref(false)
 const qualityDialogVisible = ref(false)
 const currentDetailData = ref(null)
 const detailRef = ref(null)
-
+const orderList = ref([])
 
 // 响应式数据
 const batchNumber = ref('')
@@ -235,7 +245,7 @@ const multiple = ref(true)
 // 搜索表单
 const searchForm = reactive({
   waitInboundNo: '',
-  inboundType: '',
+  batchNo: '',
   pageSize: 10,
   pageNum: 1
 })
@@ -326,8 +336,8 @@ const handleQuery = () => {
 const resetQuery = () => {
   dateRange.value = []
   
+  searchForm.batchNo = ''
   searchForm.waitInboundNo = ''
-  searchForm.inboundType = ''
   searchForm.pageNum = 1
   searchForm.pageSize = 10
   getList()

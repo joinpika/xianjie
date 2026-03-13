@@ -121,3 +121,12 @@ export function getBusOutboundDetailList(query) {
     params: query
   })
 }
+
+//库存管理新增
+export function addFifo(data) {
+  return request({
+    url: '/wms/fifo/save',
+    method: 'post',
+    data: data
+  })
+}
