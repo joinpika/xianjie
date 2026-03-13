@@ -4,13 +4,13 @@
       <el-form ref="formRef" :model="formData" label-width="110px" :rules="formRules">
         <el-row :gutter="10">
           <el-col :xs="24" :sm="12">
-            <el-form-item label="辅料名称" prop="auxName">
-              <el-input v-model="formData.auxName" placeholder="请输入辅料名称" style="width: 100%" :disabled="disabledFlag" />
+            <el-form-item label="辅料名称" prop="materialName">
+              <el-input v-model="formData.materialName" placeholder="请输入辅料名称" style="width: 100%" :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="12">
-            <el-form-item label="辅料编码" prop="auxCode">
-              <el-input v-model="formData.auxCode" placeholder="请输入辅料编码" style="width: 100%" :disabled="disabledFlag" />
+            <el-form-item label="辅料编码" prop="materialCode">
+              <el-input v-model="formData.materialCode" placeholder="请输入辅料编码" style="width: 100%" :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -39,8 +39,8 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :xs="24" :sm="12">
-            <el-form-item label="厂商" prop="vendorId">
-              <el-select v-model="formData.vendorId" style="width: 100%" placeholder="请选择厂商" :disabled="disabledFlag">
+            <el-form-item label="厂商" prop="factoryId">
+              <el-select v-model="formData.factoryId" style="width: 100%" placeholder="请选择厂商" :disabled="disabledFlag">
                 <el-option v-for="item in factoryList" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
@@ -106,13 +106,14 @@ const formRef = ref(null)
 
 // 表单数据
 const formData = reactive({
-  auxCode: "",
-  auxName: "",
+  materialCode: "",
+  materialName: "",
   specModel: "",
   unit: "",
   isCoated: "",
   productionLineId: "",
-  vendorId: "",
+  materialType: 2, //入库类型
+  factoryId: "",
   safetyStock: "",
   purchaseQuantity: "",
   purchasePrice: "",
@@ -124,16 +125,16 @@ const formData = reactive({
 
 // 表单验证规则
 const formRules = reactive({
-  auxCode: [
+  materialCode: [
     { required: true, message: "请输入辅料编码", trigger: "blur" },
   ],
-  auxName: [
+  materialName: [
     { required: true, message: "请输入辅料名称", trigger: "blur" },
   ],
   productionLineId: [
     { required: true, message: "请选择使用产线", trigger: "change" },
   ],
-  vendorId: [
+  factoryId: [
     { required: false, message: "请选择厂商", trigger: "change" },
   ],
   specModel: [
@@ -169,13 +170,14 @@ const formRules = reactive({
 // 重置表单数据
 const resetFormData = () => {
   Object.assign(formData, {
-    auxCode: "",
-    auxName: "",
+    materialCode: "",
+    materialName: "",
     specModel: "",
     unit: "",
     isCoated: "",
     productionLineId: "",
-    vendorId: "",
+    materialType: 2, //入库类型
+    factoryId: "",
     safetyStock: "",
     purchaseQuantity: "",
     purchasePrice: "",

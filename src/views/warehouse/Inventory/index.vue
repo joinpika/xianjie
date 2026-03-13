@@ -2,24 +2,33 @@
   <div class="app-container">
     <el-card shadow="never" class="search-wrapper">
       <el-form :model="searchForm" ref="queryRef" :inline="true" v-show="showSearch">
-        <el-form-item label="入库单据" prop="waitInboundNo">
+        <el-form-item label="盘点单号" prop="waitInboundNo">
           <el-input
             v-model="searchForm.waitInboundNo"
-            placeholder="请输入入库单据"
+            placeholder="请输入盘点单号"
             clearable
             style="width: 200px"
             @keyup.enter="handleQuery"
           />
         </el-form-item>
-        <el-form-item label="入库类型" prop="inboundType">
+        <el-form-item label="批次号" prop="waitInboundNo">
+          <el-input
+            v-model="searchForm.waitInboundNo"
+            placeholder="请输入批次号"
+            clearable
+            style="width: 200px"
+            @keyup.enter="handleQuery"
+          />
+        </el-form-item>
+        <!-- <el-form-item label="入库类型" prop="inboundType">
           <el-select v-model="searchForm.inboundType" placeholder="请选择入库类型" clearable style="width: 200px">
             <el-option label="采购入库" :value="1" />
             <el-option label="生产入库" :value="2" />
             <el-option label="调拨入库" :value="3" />
             <el-option label="退货入库" :value="4" />
           </el-select>
-        </el-form-item>
-        <el-form-item label="创建时间" style="width: 308px">
+        </el-form-item> -->
+        <el-form-item label="质检时间" style="width: 308px">
           <el-date-picker
             v-model="dateRange"
             value-format="YYYY-MM-DD"
@@ -63,51 +72,46 @@
       >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="序号" type="index" width="50" align="center" />
-        <el-table-column label="入库单据" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/>
-        <el-table-column label="入库类型" align="center" prop="inboundType" min-width="120">
+        <el-table-column label="盘点计划编号" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/>
+        <el-table-column label="盘点计划名称" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/>
+        <el-table-column label="批次号" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/>
+        <el-table-column label="物料编码" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/>
+        <el-table-column label="物料名称" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/>
+        <el-table-column label="仓库" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/>
+        <el-table-column label="库位" align="center" prop="waitInboundNo" min-width="180" :show-overflow-tooltip="true"/>
+        <!-- <el-table-column label="入库类型" align="center" prop="inboundType" min-width="120">
           <template #default="scope">
             <span v-if="scope.row.inboundType === '1'" effect="plain">采购入库</span>
             <span v-else-if="scope.row.inboundType === '2'" effect="plain">生产入库</span>
             <span v-else-if="scope.row.inboundType === '3'" effect="plain">调拨入库</span>
             <span v-else-if="scope.row.inboundType === '4'" effect="plain">退货入库</span>
           </template>
-          <!-- <template #default="scope">
-             <el-tag effect="plain">{{ scope.row.inboundType }}</el-tag>
-          </template> -->
-        </el-table-column>
+        </el-table-column> -->
         <!-- <el-table-column label="到货总数量" align="center" prop="totalQty" min-width="100"/> -->
         <el-table-column label="创建人" align="center" prop="createBy" />
-        <el-table-column label="创建时间" align="center" prop="createTime" min-width="180">
+        <el-table-column label="创建时间" align="center" prop="createTime" min-width="180"/>
           <!-- <template #default="scope">
             <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
           </template> -->
-        </el-table-column>
-        <el-table-column label="状态" align="center" prop="warehousingStatus">
+        <!-- <el-table-column label="状态" align="center" prop="warehousingStatus">
           <template #default="scope">
             <span v-show="scope.row.warehousingStatus === 0" style="color: #409EFF;">待入库</span>
             <span v-show="scope.row.warehousingStatus === 1" style="color:#67C23A">已入库</span>
             <span v-show="scope.row.warehousingStatus === 2" style="color: #E6A23C;">部分入库</span>
          </template>
-        </el-table-column>
-             <el-table-column label="质检状态" align="center" prop="status" min-width="120">
+        </el-table-column> -->
+             <!-- <el-table-column label="质检状态" align="center" prop="status" min-width="120">
           <template #default="scope">
              <span v-if="scope.row.warehousingStatus === 0" style="color: #009266" >质检通过</span>
              <span v-else style="color: #d30000">部分不合格</span>
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <!-- <el-table-column label="备注" align="center" prop="remark" /> -->
         <el-table-column label="操作" align="center" class-name="small-padding" fixed="right" width="180">
           <template #default="scope">
+            <el-button link type="primary" @click="handleDetail(scope.row)">编辑</el-button>
             <el-button link type="primary" @click="handleDetail(scope.row)">查看</el-button>
-            <template v-if="scope.row.warehousingStatus === 0">
-               <!-- <el-button link type="primary" @click="handlePrintQR(scope.row)">打印二维码</el-button> -->
-               <!-- <el-button link type="primary" @click="handleViewBatch(scope.row)">查看批次号</el-button> -->
-               <el-button link type="primary" @click="handleQCResult(scope.row)">质检结果</el-button>
-            </template>
-            <template v-else>
-               <!-- <el-button link type="primary" @click="handleGenerateBatch(scope.row)">生成批次号</el-button> -->
-               <el-button link type="primary" @click="handleQC(scope.row)">去质检</el-button>
-            </template>
+            <el-button link type="primary" @click="handleDetail(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>

@@ -7,10 +7,10 @@
       <div class="search-box">
         <el-form :inline="true" :model="searchForm">
           <el-form-item label="成品名称">
-            <el-input v-model="searchForm.productName" placeholder="请输入成品名称" @keyup.enter.native="getList" />
+            <el-input v-model="searchForm.materialName" placeholder="请输入成品名称" @keyup.enter.native="getList" />
           </el-form-item>
           <el-form-item label="成品编码">
-            <el-input v-model="searchForm.productCode" placeholder="请输入成品编码" @keyup.enter.native="getList" />
+            <el-input v-model="searchForm.materialCode" placeholder="请输入成品编码" @keyup.enter.native="getList" />
           </el-form-item>
         </el-form>
         <div class="search-btns">
@@ -43,11 +43,11 @@
                 <el-table v-loading="loading" :data="tableData" style="width: 100%"
                   :header-cell-style="{ backgroundColor: '#f5f7fa' }">
                   <el-table-column type="index" align="center" label="序号" width="50" />
-                  <el-table-column prop="productCode" label="成品编码" min-width="120" :show-overflow-tooltip="true" />
-                  <el-table-column prop="productName" label="成品名称" min-width="120" :show-overflow-tooltip="true" />
+                  <el-table-column prop="materialCode" label="成品编码" min-width="120" :show-overflow-tooltip="true" />
+                  <el-table-column prop="materialName" label="成品名称" min-width="120" :show-overflow-tooltip="true" />
                   <el-table-column prop="model" label="型号" />
-                  <el-table-column prop="productSpec" label="规格" />
-                  <el-table-column prop="vendorName" label="厂商" />
+                  <el-table-column prop="specModel" label="规格" />
+                  <el-table-column prop="factoryName" label="厂商" />
                   <!-- <el-table-column prop="quantityPerSet" label="每车套片数" align="center" width="90" /> -->
                   <!-- <el-table-column prop="cuttingDrawingNo" label="切割图号" align="center" />
                   <el-table-column prop="unit" label="计量单位" align="center" /> -->
@@ -106,8 +106,8 @@ const appStore = useAppStore()
 const loading = ref(true)
 const type = ref("")
 const searchForm = reactive({
-  productName: "",
-  productCode: "",
+  materialName: "",
+  materialCode: "",
   pageSize: 10,
   pageNum: 1,
   status: 0,
@@ -139,6 +139,10 @@ const formOpen = ref(null)
 // 搜索
 const getList = () => {
   loading.value = true;
+  const param ={
+    ...searchForm,
+    materialType: 3,
+  }
   finishedProductList(searchForm).then((res) => {
     if (res.code === 200) {
       tableData.value = res.rows;
@@ -152,8 +156,8 @@ const getList = () => {
 // 重置
 const handleReset = () => {
   Object.assign(searchForm, {
-    productName: "",
-    productCode: "",
+    materialName: "",
+    materialCode: "",
     pageSize: 10,
     pageNum: 1,
     status: 0,
@@ -246,7 +250,7 @@ const handleDelete = (row) => {
   ElMessageBox.confirm(
     "您确认要下架" +
     "“" +
-    row.productName +
+    row.materialName +
     "”" +
     "产品吗？ 下架后该产品将不再在前端展示，但历史订单和数据会被保留",
     "提示",

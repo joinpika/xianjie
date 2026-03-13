@@ -131,6 +131,7 @@ const formData = reactive({
   materialCode: "",
   materialName: "",
   specModel: "",
+  materialType: 1, // 入库类型
   unit: "",
   //isCoated: "",
   //productArchivesId: "",
@@ -188,6 +189,7 @@ const resetFormData = () => {
     materialName: "",
     specModel: "",
     unit: "",
+    materialType: 1, //入库类型
     //isCoated: "",
     //productArchivesId: "",
     factoryId: "",

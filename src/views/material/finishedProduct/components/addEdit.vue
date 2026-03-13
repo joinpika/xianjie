@@ -5,21 +5,21 @@
         <!-- 公共字段 -->
         <el-row :gutter="10">
           <el-col :xs="24" :sm="12">
-            <el-form-item :label="types ? types + '编码' : '成品编码'" prop="productCode">
-              <el-input v-model="formData.productCode" placeholder="请输入编码" style="width: 100%"
+            <el-form-item :label="types ? types + '编码' : '成品编码'" prop="materialCode">
+              <el-input v-model="formData.materialCode" placeholder="请输入编码" style="width: 100%"
                 :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="12">
-            <el-form-item :label="types ? types + '名称' : '成品名称'" prop="productName">
-              <el-input v-model="formData.productName" placeholder="请输入名称" style="width: 100%"
+            <el-form-item :label="types ? types + '名称' : '成品名称'" prop="materialName">
+              <el-input v-model="formData.materialName" placeholder="请输入名称" style="width: 100%"
                 :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
         </el-row>
 
         <!-- 边窗特有字段 -->
-        <div v-if="types === 1">
+        <div v-if="types === '边窗'">
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
               <el-form-item label="型号" prop="model">
@@ -27,8 +27,8 @@
               </el-form-item>
             </el-col>
             <el-col :xs="24" :sm="12">
-              <el-form-item label="规格" prop="productSpec">
-                <el-input v-model="formData.productSpec" placeholder="请输入规格" style="width: 100%"
+              <el-form-item label="规格" prop="specModel">
+                <el-input v-model="formData.specModel" placeholder="请输入规格" style="width: 100%"
                   :disabled="disabledFlag" />
               </el-form-item>
             </el-col>
@@ -106,13 +106,13 @@
               </el-form-item>
             </el-col>
             <el-col :xs="24" :sm="12">
-              <el-form-item label="产品规格" prop="productSpec">
-                <!-- <el-select v-model="formData.productSpec" style="width: 100%" placeholder="请选择产品规格"
+              <el-form-item label="产品规格" prop="specModel">
+                <!-- <el-select v-model="formData.specModel" style="width: 100%" placeholder="请选择产品规格"
                   :disabled="disabledFlag">
                   <el-option v-for="item in specificationsOptions" :key="item.value" :label="item.label"
                     :value="item.value" />
                 </el-select> -->
-                <el-input v-model="formData.productSpec" placeholder="请输入产品规格" style="width: 100%"
+                <el-input v-model="formData.specModel" placeholder="请输入产品规格" style="width: 100%"
                   :disabled="disabledFlag" />
               </el-form-item>
             </el-col>
@@ -166,7 +166,7 @@
         </div>
 
         <!-- 单片工艺部分（后档/天幕/边窗共有） -->
-        <div v-if="types !== 2">
+        <div v-if="types !== '前挡'">
           <div class="add-title"><span>单片工艺</span></div>
           <el-row :gutter="10">
             <el-col :xs="24" :sm="24">
@@ -212,7 +212,7 @@
           </el-row>
         </div>
         <!-- 前档特有的选项卡 -->
-        <div v-if="types === 2">
+        <div v-if="types === '前挡'">
           <el-tabs v-model="activeName">
             <el-tab-pane label="内片" name="inner">
               <el-row :gutter="10">
@@ -406,10 +406,11 @@ const disabledFlag = ref(false)
 const activeName = ref("inner")
 
 const formData = reactive({
-  productCode: "",
-  productName: "",
+  materialType: 3, // 入库类型
+  materialCode: "",
+  materialName: "",
   model: "", // 型号
-  productSpec: "",
+  specModel: "",
   specArea: "", // 规格面积
   quantityPerSet: "", // 每车套片数
   vendorId: "", // 产商id
@@ -456,14 +457,14 @@ const unitList = ref([
   { value: "立方米", label: "立方米" },
 ])
 const formRules = reactive({
-  productCode: [
+  materialCode: [
     { required: true, message: "请输入编码", trigger: "blur" },
   ],
-  productName: [
+  materialName: [
     { required: true, message: "请输入名称", trigger: "blur" },
   ],
   model: [{ required: true, message: "请输入型号", trigger: "blur" }],
-  productSpec: [
+  specModel: [
     { required: true, message: "请输入规格", trigger: "blur" },
   ],
   specArea: [{ required: true, message: "请输入规格面积", trigger: "blur" }],
@@ -568,23 +569,29 @@ const venterDrawer = reactive({
   visible: false,
   title: "请选择产商",
 })
-
+const typeData = [
+        { id: 1, catalogName: "边窗" },
+        { id: 2, catalogName: "前档" },
+        { id: 3, catalogName: "后档" },
+        { id: 4, catalogName: "天幕" },
+      ]
 const formRef = ref(null)
 
 // 方法定义
 const openDialog = (type, row = null, typeParam) => {
   showDialog.value = true;
-  types.value = typeParam;
+  const typeDa = typeData.find((item) => item.id === typeParam)?.catalogName || '';
+  types.value = typeDa
+  console.log("types", types.value);
   Object.keys(formData).forEach(key => {
     formData[key] = "";
   });
-  console.log("typeParam", typeParam);
   formData.productType = typeParam;
   if (type === "add") {
-    title.value = typeParam ? `新增${typeParam}` : "新增成品";
+    title.value = typeParam ? `新增${typeDa}` : "新增成品";
     disabledFlag.value = false;
   } else if (type === "edit") {
-    title.value = typeParam ? `修改${typeParam}` : "修改成品";
+    title.value = typeParam ? `修改${typeDa}` : "修改成品";
     disabledFlag.value = false;
     if (row) {
       detailList(row.id).then((response) => {
@@ -592,7 +599,7 @@ const openDialog = (type, row = null, typeParam) => {
       });
     }
   } else if (type === "view") {
-    title.value = typeParam ? `查看${typeParam}` : "查看成品";
+    title.value = typeParam ? `查看${typeDa}` : "查看成品";
     disabledFlag.value = true;
     if (row) {
       detailList(row.id).then((response) => {
@@ -632,10 +639,15 @@ const factoryOptions = () => {
 const submitForm = () => {
   formRef.value?.validate((valid) => {
     if (valid) {
+      const param = {
+          ...formData,
+          materialType: 3,
+        }
       if (formData.id) {
         loadingFlag.value = true;
+        
         // 编辑
-        updatePost(formData).then(() => {
+        updatePost(param).then(() => {
           cancel();
           ElMessage({
             message: "修改成功",
@@ -650,7 +662,7 @@ const submitForm = () => {
         console.log("132234")
         loadingFlag.value = true;
         // 新增
-        addPost(formData).then(() => {
+        addPost(param).then(() => {
           cancel();
           ElMessage({
             message: "添加成功",

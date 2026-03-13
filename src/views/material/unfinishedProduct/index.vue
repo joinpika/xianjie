@@ -6,10 +6,10 @@
       <div class="search-box">
         <el-form :inline="true" :model="searchForm">
           <el-form-item label="半成品名称">
-            <el-input v-model="searchForm.productName" placeholder="请输入半成品名称" @keyup.enter="getList" />
+            <el-input v-model="searchForm.materialName" placeholder="请输入半成品名称" @keyup.enter="getList" />
           </el-form-item>
           <el-form-item label="半成品码">
-            <el-input v-model="searchForm.productCode" placeholder="请输入半成品编码" @keyup.enter="getList" />
+            <el-input v-model="searchForm.materialCode" placeholder="请输入半成品编码" @keyup.enter="getList" />
           </el-form-item>
         </el-form>
         <div class="search-btns">
@@ -42,11 +42,11 @@
                 <el-table v-loading="loading" :data="tableData" style="width: 100%"
                   :header-cell-style="{ backgroundColor: '#f5f7fa' }">
                   <el-table-column type="index" align="center" label="序号" width="50" />
-                  <el-table-column prop="productCode" label="半成品编码" min-width="120" :show-overflow-tooltip="true" />
-                  <el-table-column prop="productName" label="半成品名称" min-width="120" :show-overflow-tooltip="true" />
+                  <el-table-column prop="materialCode" label="半成品编码" min-width="120" :show-overflow-tooltip="true" />
+                  <el-table-column prop="materialName" label="半成品名称" min-width="120" :show-overflow-tooltip="true" />
                   <el-table-column prop="model" label="型号" />
                   <el-table-column prop="productSpec" label="规格" />
-                  <el-table-column prop="vendorName" label="厂商" />
+                  <el-table-column prop="factoryName" label="厂商" />
                   <el-table-column prop="createTime" label="创建时间" align="center" width="160" />
                   <el-table-column label="操作" width="180" fixed="right" align="center">
                     <template #default="scope">
@@ -102,8 +102,8 @@ const appStore = useAppStore()
 const loading = ref(true)
 const type = ref("")
 const searchForm = reactive({
-  productName: "",
-  productCode: "",
+  materialName: "",
+  materialCode: "",
   pageSize: 10,
   pageNum: 1,
   status: 1,
@@ -150,8 +150,8 @@ const getList = () => {
 // 重置
 const handleReset = () => {
   Object.assign(searchForm, {
-    productName: "",
-    productCode: "",
+    materialName: "",
+    materialCode: "",
     pageSize: 10,
     pageNum: 1,
     status: 1,
@@ -216,7 +216,7 @@ const handleDelete = (row) => {
   ElMessageBox.confirm(
     "您确认要下架" +
     "“" +
-    row.productName +
+    row.materialName +
     "”" +
     "产品吗？ 下架后该产品将不再在前端展示，但历史订单和数据会被保留",
     "提示",

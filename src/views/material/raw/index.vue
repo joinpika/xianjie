@@ -134,7 +134,11 @@ const statusText = (status) => {
 // 搜索
 const getList = () => {
   loading.value = true;
-  rawList(searchForm).then((res) => {
+  const param = {
+    ...searchForm,
+    materialType: 1, //入库类型
+  }
+  rawList(param).then((res) => {
     if (res.code === 200) {
       tableData.value = res.rows;
       total.value = res.total;

@@ -11,10 +11,11 @@
             <el-option label="辅料" :value="3"></el-option>
           </el-select>
         </el-form-item> -->
-        <el-form-item label="入库类型" prop="inboundType">
-          <el-select v-model="searchForm.inboundType" placeholder="请选择入库类型" style="width: 200px">
-            <el-option v-for="dict in dict.type.sys_inbound_type" :key="dict.value" :label="dict.label"
-              :value="dict.value"></el-option>
+        <el-form-item label="入库单号" prop="inboundType">
+          <el-select v-model="searchForm.inboundType" placeholder="请选择入库单号" style="width: 200px" filterable>
+            <!-- <el-option v-for="dict in dict.type.sys_inbound_type" :key="dict.value" :label="dict.label"
+              :value="dict.value"></el-option> -->
+              <el-option v-for="item in orderList" :key="item.value" :label="item.label" :value="item.value"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="入库日期" prop="inboundDate">
@@ -29,38 +30,50 @@
     </div>
     <!-- 列表相关 -->
     <div class="box-table">
-      <!-- <el-row :gutter="10">
+      <el-row :gutter="10">
         <el-col :span="1.5">
-          <el-button type="primary" :icon="Plus" @click="handleDialog('add')" size="small">新增入库单</el-button>
+          <el-button type="primary" :icon="Plus" @click="handleDialog('add')" >新增入库单</el-button>
         </el-col>
         <el-col :span="1.5">
-          <el-button type="warning" plain :icon="Download" @click="handleExport" size="small">导出</el-button>
+          <el-button type="warning" plain :icon="Download" @click="handleExport" >导出</el-button>
         </el-col>
-      </el-row> -->
+      </el-row>
       <el-table :data="tableData" v-loading="loading" style="width: 100%;margin-top: 16px;"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }" height="550px">
         <el-table-column type="selection" width="50" align="center" />
         <el-table-column label="序号" type="index" width="50" align="center" />
         <el-table-column label="入库单号" align="center" prop="inboundNo" :show-overflow-tooltip="true" />
         <!-- <el-table-column label="批次号" align="center" prop="batchNo" :show-overflow-tooltip="true" /> -->
-        <el-table-column label="入库日期" align="center" prop="createTime" :show-overflow-tooltip="true" />
-        <!-- <el-table-column label="物料分类" align="center" prop="inventoryType">
+        <el-table-column label="仓库" align="center" prop="warehouseName"/>
+        <el-table-column label="库位" align="center" prop="locationName"/>
+        <el-table-column label="入库类型" align="center" prop="inboundType">
+          <template #default="scope">
+            <span>{{ dict.type.sys_inbound_type.find(item => item.value == scope.row.inboundType)?.label || scope.row.inboundType }}</span>
+          </template>
+        </el-table-column>
+        <!-- <el-table-column label="物料编码" align="center" prop="createTime" :show-overflow-tooltip="true" />
+        <el-table-column label="物料名称" align="center" prop="createTime" :show-overflow-tooltip="true" />
+        <el-table-column label="物料分类" align="center" prop="inventoryType">
           <template #default="scope">
             <span v-if="scope.row.inventoryType == 0">成品</span>
             <span v-else-if="scope.row.inventoryType == 1">半成品</span>
             <span v-else-if="scope.row.inventoryType == 2">原料</span>
             <span v-else-if="scope.row.inventoryType == 3">辅料</span>
           </template>
-        </el-table-column> -->
-        <el-table-column label="入库类型" align="center" prop="inboundType">
+        </el-table-column>
+        <el-table-column label="规格" align="center" prop="createTime" :show-overflow-tooltip="true" />
+        <el-table-column label="入库数量" align="center" prop="createTime" :show-overflow-tooltip="true" /> -->
+        <el-table-column label="入库日期" align="center" prop="createTime"/>
+        <!-- <el-table-column label="入库类型" align="center" prop="inboundType">
           <template #default="scope">
             <span>{{ dict.type.sys_inbound_type.find(item => item.value == scope.row.inboundType)?.label || scope.row.inboundType }}</span>
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <!-- <el-table-column label="入库总数量" align="center" prop="totalQuantity" :show-overflow-tooltip="true" /> -->
         <el-table-column label="操作" width="180" fixed="right" align="center">
           <template #default="scope">
-            <el-button size="small" type="text" @click="handleDialog('view', scope.row)">查看</el-button>
+            <!-- <el-button size="small" type="text" @click="handleDialog('edit', scope.row)">修改</el-button> -->
+            <el-button size="small" type="text" @click="handleDetail(scope.row)">查看</el-button>
             <!-- <el-button size="small" type="text" @click="handleDelete(scope.row)" class="button-del">删除</el-button> -->
           </template>
         </el-table-column>
@@ -71,6 +84,16 @@
 
     <!-- (新增/修改/查看)弹窗 -->
     <add-edit ref="rawDialogRef" @refresh="getList"></add-edit>
+
+     <el-drawer 
+      title="查看详情" 
+      v-model="detailDialogVisible" 
+      size="80%" 
+      direction="rtl"
+      :before-close="handleCloseDetail"
+    >
+      <Detail v-if="detailDialogVisible" ref="detailRef" :detail-data="currentDetailData" @close="handleCloseDetail" />
+    </el-drawer>
 
     <!-- 导入对话框 -->
     <el-dialog :title="upload.title" v-model="upload.open" width="400px" append-to-body>
@@ -101,6 +124,7 @@
 </template>
 
 <script setup>
+import Detail from '@/views/warehouse/warehousing/components/detail.vue'
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox, ElNotification } from 'element-plus'
 import { Search, Refresh, Plus, Download, UploadFilled } from '@element-plus/icons-vue'
@@ -123,6 +147,10 @@ const inboundDate = ref([])
 const warehousingFormRef = ref()
 const uploadRef = ref()
 const rawDialogRef = ref()
+const detailDialogVisible = ref(false)
+const currentDetailData = ref(null)
+const detailRef = ref(null)
+const orderList = ref([])
 
 const searchForm = reactive({
   inventoryType: "",
@@ -150,6 +178,13 @@ const tableData = ref([
 
 const total = ref(0)
 
+// 查看详情
+const handleDetail = (row) => {
+  console.log('打开详情，行数据:', row)
+  currentDetailData.value = row
+  detailDialogVisible.value = true
+}
+
 const upload = reactive({
   open: false,
   title: "",
@@ -162,6 +197,13 @@ const upload = reactive({
 onMounted(() => {
   getList()
 })
+
+// 关闭详情抽屉
+const handleCloseDetail = () => {
+  detailDialogVisible.value = false
+  currentDetailData.value = null
+}
+
 
 const handleReset = () => {
   inboundDate.value = []
@@ -183,6 +225,7 @@ const getList = () => {
   listBusInboundMain(params).then((res) => {
     if (res.code === 200) {
       tableData.value = res.rows
+      orderList.value = res.rows.map(item=>({label: item.inboundNo, value: item.id}))
       total.value = res.total
       setTimeout(() => {
         loading.value = false

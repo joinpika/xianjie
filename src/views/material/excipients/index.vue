@@ -6,7 +6,7 @@
       <div class="search-box">
         <el-form :inline="true" :model="searchForm">
           <el-form-item label="辅料名称">
-            <el-input v-model="searchForm.auxName" placeholder="请输入辅料名称" style="width: 100%" @keyup.enter="getList" />
+            <el-input v-model="searchForm.materialName" placeholder="请输入辅料名称" style="width: 100%" @keyup.enter="getList" />
           </el-form-item>
           <el-form-item label="规格型号">
             <el-input v-model="searchForm.specModel" placeholder="请输入规格型号" style="width: 100%" @keyup.enter="getList" />
@@ -27,8 +27,8 @@
         <el-table v-loading="loading" :data="tableData" style="width: 100%"
           :header-cell-style="{ backgroundColor: '#f5f7fa' }">
           <el-table-column type="index" align="center" label="序号" width="50" />
-          <el-table-column prop="auxCode" label="辅料编码" align="center" min-width="100" :show-overflow-tooltip="true" />
-          <el-table-column prop="auxName" label="辅料名称" align="center" min-width="150" :show-overflow-tooltip="true" />
+          <el-table-column prop="materialCode" label="辅料编码" align="center" min-width="100" :show-overflow-tooltip="true" />
+          <el-table-column prop="materialName" label="辅料名称" align="center" min-width="150" :show-overflow-tooltip="true" />
           <el-table-column prop="specModel" label="规格型号" align="center" min-width="150"
             :show-overflow-tooltip="true" />
           <el-table-column prop="unit" label="单位" align="center" width="100"/>
@@ -38,7 +38,7 @@
             </template>
           </el-table-column> -->
           <!-- <el-table-column prop="productionLineName" label="使用产线" align="center" :show-overflow-tooltip="true" /> -->
-          <el-table-column prop="vendorName" label="厂商" align="center" min-width="150" :show-overflow-tooltip="true" />
+          <el-table-column prop="factoryName" label="厂商" align="center" min-width="150" :show-overflow-tooltip="true" />
           <!-- <el-table-column prop="stockQuantity" label="库存数量" align="center" />
           <el-table-column prop="safetyStock" label="最低库存" align="center" /> -->
           
@@ -79,7 +79,7 @@ const rawDialog = ref(null)
 
 // 搜索表单
 const searchForm = reactive({
-  auxName: "",
+  materialName: "",
   specModel: "",
   pageSize: 10,
   pageNum: 1,
@@ -102,7 +102,11 @@ const unitList = ref([
 const getList = async () => {
   loading.value = true
   try {
-    const res = await auxiliaryList(searchForm)
+    const param = {
+      ...searchForm,
+      materialType: 2, // 入库类型
+    }
+    const res = await auxiliaryList(param)
     if (res.code === 200) {
       tableData.value = res.rows
       total.value = res.total
@@ -116,7 +120,7 @@ const getList = async () => {
 
 // 重置搜索
 const handleReset = () => {
-  searchForm.auxName = ""
+  searchForm.materialName = ""
   searchForm.specModel = ""
   searchForm.pageNum = 1
   searchForm.pageSize = 10
