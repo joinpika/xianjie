@@ -175,31 +175,37 @@
             </el-table-column>
 
             <el-table-column
-              prop="quantity"
+              prop="totalQuantity"
               label="库存总数量"
               align="center"
               min-width="150"
             >
               <template #default="scope">
-                <el-input v-model="scope.row.quantity" disabled size="small" />
+                <el-input
+                  v-model="scope.row.totalQuantity"
+                  disabled
+                  size="small"
+                />
               </template>
             </el-table-column>
 
             <el-table-column
-              prop="totalQuantity"
+              prop="quantity"
               label="出库数量"
               align="center"
               min-width="120"
             >
               <template #default="scope">
                 <el-input-number
-                  v-model="scope.row.totalQuantity"
-                  :min="1"
+                  v-model="scope.row.quantity"
+                  :min="scope.row.totalQuantity > 0 ? 1 : 0"
                   :precision="0"
                   controls-position="right"
-                  :max="scope.row.quantity"
+                  :max="
+                    scope.row.totalQuantity > 0 ? scope.row.totalQuantity : 0
+                  "
                   size="small"
-                  :disabled="disabledFlag"
+                  :disabled="disabledFlag || !(scope.row.totalQuantity > 0)"
                   style="width: 100%"
                 />
               </template>
@@ -309,8 +315,13 @@ import { listBusWarehouse } from "@/api/statistics/BusWarehouse";
 import { addBusInboundMainadd } from "@/api/statistics/BusInboundMain";
 import { listBusInboundDetail } from "@/api/statistics/BusInboundDetail";
 import { listStockTotal } from "@/api/bus/stock.js";
-import { addFifo} from '@/api/statistics/busInventory'
-import { getBusOutboundList, delBusOutbound,exportBusOutbound,getBusOutboundDetail } from '@/api/statistics/busInventory.js'
+import { addFifo } from "@/api/statistics/busInventory";
+import {
+  getBusOutboundList,
+  delBusOutbound,
+  exportBusOutbound,
+  getBusOutboundDetail,
+} from "@/api/statistics/busInventory.js";
 import {
   listBusOutboundMain,
   addBusOutboundMain,
@@ -349,7 +360,7 @@ const formData = reactive({
   materialType: null,
   waitInboundNo: "",
   billNo: "",
-  outboundType:null,
+  outboundType: null,
   inboundType: 1,
   remark: "",
   id: null,
@@ -361,7 +372,7 @@ const formRules = reactive({
   //   { required: true, message: "请选择入库单据", trigger: "change" },
   // ],
   outboundType: [
-    { required: true, message: '请选择出库类型', trigger: 'change' }
+    { required: true, message: "请选择出库类型", trigger: "change" },
   ],
   // materialType: [
   //   { required: true, message: "请选择物料分类", trigger: "change" },
@@ -406,7 +417,7 @@ const handleInboundTypeClick = async (event) => {
 
 //根据根据物料编码查询所有批次可出库总和
 const getStockTotal = async (row) => {
-  if(!row.materialCode) return
+  if (!row.materialCode) return;
 
   const res = await listStockTotal({
     itemCode: row.materialCode,
@@ -414,7 +425,7 @@ const getStockTotal = async (row) => {
   if (res.code === 200) {
     console.log(res, "res");
     // row.quantity = res.data
-    return res.data || 0
+    return res.data || 0;
   }
 };
 // 获取仓库列表（树形结构）
@@ -467,7 +478,7 @@ const getSelectByCode = async (row) => {
     row.materialName = "";
     row.materialSpec = "";
     row.unit = "";
-    row.quantity = "";
+    row.totalQuantity = "";
     return;
   }
 
@@ -478,7 +489,8 @@ const getSelectByCode = async (row) => {
     });
     if (res.code === 200 && res.data && res.data.length > 0) {
       const quality = await getStockTotal(row);
-      row.quantity = quality;
+      console.log("库存数量 :>> ", quality);
+      row.totalQuantity = quality;
       row.productNameOptions = res.data;
       row.materialName = res.data[0].productName;
       row.materialSpec = res.data[0].specification;
@@ -497,7 +509,7 @@ const handleCategoryChange = async (val, row) => {
   row.materialSpec = "";
   row.totalQuantity = 1;
   row.unit = "";
-  row.quantity = null
+  row.quantity = null;
   //查询所有物料编码数据
   try {
     const res = await listSelectByCategory({ categoryId: val });
@@ -671,9 +683,9 @@ const submitForm = () => {
       const params = {
         // 主表
         // busOutboundMain: {
-          //materialType: formData.materialType,//物料分类
-          outboundType: formData.outboundType, //出库类型
-          // inboundType: 1 //入库类型
+        //materialType: formData.materialType,//物料分类
+        outboundType: formData.outboundType, //出库类型
+        // inboundType: 1 //入库类型
         // },
         // 子表
         detailList: productList.value.map((item) => ({

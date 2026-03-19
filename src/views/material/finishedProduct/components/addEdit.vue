@@ -1,19 +1,44 @@
 <template>
   <div>
-    <el-dialog :title="title" v-model="showDialog" width="750px" @close="cancel" class="dialog-material">
-      <el-form ref="formRef" :model="formData" label-width="110px" :rules="formRules">
+    <el-dialog
+      :title="title"
+      v-model="showDialog"
+      width="750px"
+      @close="cancel"
+      class="dialog-material"
+    >
+      <el-form
+        ref="formRef"
+        :model="formData"
+        label-width="110px"
+        :rules="formRules"
+      >
         <!-- 公共字段 -->
         <el-row :gutter="10">
           <el-col :xs="24" :sm="12">
-            <el-form-item :label="types ? types + '编码' : '成品编码'" prop="materialCode">
-              <el-input v-model="formData.materialCode" placeholder="请输入编码" style="width: 100%"
-                :disabled="disabledFlag" />
+            <el-form-item
+              :label="types ? types + '编码' : '成品编码'"
+              prop="materialCode"
+            >
+              <el-input
+                v-model="formData.materialCode"
+                placeholder="请输入编码"
+                style="width: 100%"
+                :disabled="disabledFlag"
+              />
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="12">
-            <el-form-item :label="types ? types + '名称' : '成品名称'" prop="materialName">
-              <el-input v-model="formData.materialName" placeholder="请输入名称" style="width: 100%"
-                :disabled="disabledFlag" />
+            <el-form-item
+              :label="types ? types + '名称' : '成品名称'"
+              prop="materialName"
+            >
+              <el-input
+                v-model="formData.materialName"
+                placeholder="请输入名称"
+                style="width: 100%"
+                :disabled="disabledFlag"
+              />
             </el-form-item>
           </el-col>
         </el-row>
@@ -23,64 +48,113 @@
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
               <el-form-item label="型号" prop="model">
-                <el-input v-model="formData.model" placeholder="请输入型号" style="width: 100%" :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.model"
+                  placeholder="请输入型号"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
               </el-form-item>
             </el-col>
             <el-col :xs="24" :sm="12">
               <el-form-item label="规格" prop="productSpec">
-                <el-input v-model="formData.productSpec" placeholder="请输入规格" style="width: 100%"
-                  :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.productSpec"
+                  placeholder="请输入规格"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
               <el-form-item label="规格面积" prop="specArea">
-                <el-input v-model="formData.specArea" placeholder="请输入规格面积" style="width: 100%"
-                  :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.specArea"
+                  placeholder="请输入规格面积"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
               </el-form-item>
             </el-col>
             <el-col :xs="24" :sm="12">
               <el-form-item label="每车套片数" prop="quantityPerSet">
-                <el-input v-model="formData.quantityPerSet" type="number" placeholder="请输入每车套片数" style="width: 100%"
-                  :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.quantityPerSet"
+                  type="number"
+                  placeholder="请输入每车套片数"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
               <el-form-item label="产商" prop="factoryId">
-                <el-select v-model="formData.factoryId" style="width: 100%" placeholder="请选择厂商" :disabled="disabledFlag">
-                  <el-option v-for="item in factoryList" :key="item.value" :label="item.label" :value="item.value" />
+                <el-select
+                  v-model="formData.factoryId"
+                  style="width: 100%"
+                  placeholder="请选择厂商"
+                  :disabled="disabledFlag"
+                >
+                  <el-option
+                    v-for="item in factoryList"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  />
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :xs="24" :sm="12">
               <el-form-item label="采购数量" prop="purchaseQuantity">
-                <el-input v-model="formData.purchaseQuantity" type="number" placeholder="请输入采购数量" style="width: 100%"
-                  :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.purchaseQuantity"
+                  type="number"
+                  placeholder="请输入采购数量"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
               <el-form-item label="最低库存" prop="safetyStock">
-                <el-input v-model="formData.safetyStock" type="number" placeholder="请输入最低库存" style="width: 100%"
-                  :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.safetyStock"
+                  type="number"
+                  placeholder="请输入最低库存"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
               </el-form-item>
             </el-col>
             <el-col :xs="24" :sm="12">
               <el-form-item label="采购单价" prop="purchasePrice">
-                <el-input v-model="formData.purchasePrice" placeholder="请输入采购单价" style="width: 100%"
-                  :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.purchasePrice"
+                  placeholder="请输入采购单价"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
               <el-form-item label="启用时间" prop="enableTime">
-                <el-date-picker v-model="formData.enableTime" placeholder="请输入启用时间" style="width: 100%"
-                  format="YYYY-MM-DD" value-format="YYYY-MM-DD" type="date" :disabled="disabledFlag" />
+                <el-date-picker
+                  v-model="formData.enableTime"
+                  placeholder="请输入启用时间"
+                  style="width: 100%"
+                  format="YYYY-MM-DD"
+                  value-format="YYYY-MM-DD"
+                  type="date"
+                  :disabled="disabledFlag"
+                />
               </el-form-item>
             </el-col>
             <!--<el-col :xs="24" :sm="12">
@@ -102,7 +176,12 @@
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
               <el-form-item label="车型" prop="model">
-                <el-input v-model="formData.model" placeholder="请输入车型" style="width: 100%" :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.model"
+                  placeholder="请输入车型"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
               </el-form-item>
             </el-col>
             <el-col :xs="24" :sm="12">
@@ -112,30 +191,47 @@
                   <el-option v-for="item in specificationsOptions" :key="item.value" :label="item.label"
                     :value="item.value" />
                 </el-select> -->
-                <el-input v-model="formData.specModel" placeholder="请输入产品规格" style="width: 100%"
-                  :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.specModel"
+                  placeholder="请输入产品规格"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
               <el-form-item label="规格面积" prop="specArea">
-                <el-input v-model="formData.specArea" placeholder="请输入规格面积" style="width: 100%"
-                  :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.specArea"
+                  placeholder="请输入规格面积"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
               </el-form-item>
             </el-col>
             <el-col :xs="24" :sm="12">
               <el-form-item label="每车套片数" prop="quantityPerSet">
-                <el-input v-model="formData.quantityPerSet" type="number" placeholder="请输入每车套片数" style="width: 100%"
-                  :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.quantityPerSet"
+                  type="number"
+                  placeholder="请输入每车套片数"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
               <el-form-item label="切割图号" prop="cuttingDrawingNo">
-                <el-input v-model="formData.cuttingDrawingNo" placeholder="请输入切割图号" style="width: 100%"
-                  :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.cuttingDrawingNo"
+                  placeholder="请输入切割图号"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
                 <!-- <el-select v-model="formData.cuttingDrawingNo" style="width: 100%" placeholder="请选择切割图号"
                   :disabled="disabledFlag">
                   <el-option v-for="item in cutOptions" :key="item.value" :label="item.label" :value="item.value" />
@@ -144,8 +240,18 @@
             </el-col>
             <el-col :xs="24" :sm="12">
               <el-form-item label="单位" prop="unit">
-                <el-select v-model="formData.unit" style="width: 100%" placeholder="请选择单位" :disabled="disabledFlag">
-                  <el-option v-for="item in unitList" :key="item.value" :label="item.label" :value="item.value" />
+                <el-select
+                  v-model="formData.unit"
+                  style="width: 100%"
+                  placeholder="请选择单位"
+                  :disabled="disabledFlag"
+                >
+                  <el-option
+                    v-for="item in unitList"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  />
                 </el-select>
               </el-form-item>
             </el-col>
@@ -153,8 +259,13 @@
           <el-row :gutter="10">
             <el-col :xs="24" :sm="24">
               <el-form-item label="玻璃数量" prop="glassQuantity">
-                <el-input v-model="formData.glassQuantity" type="number" placeholder="请输入玻璃数量" style="width: 100%"
-                  :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.glassQuantity"
+                  type="number"
+                  placeholder="请输入玻璃数量"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
                 <!-- <el-select v-model="formData.glassQuantity" style="width: 100%" placeholder="请选择"
                   :disabled="disabledFlag">
                   <el-option :value="1" label="1片" />
@@ -171,42 +282,66 @@
           <el-row :gutter="10">
             <el-col :xs="24" :sm="24">
               <el-form-item label="工艺路线" prop="innerProcessRoute">
-                <el-input v-model="formData.innerProcessRoute" placeholder="请输入工艺路线" style="width: 100%"
-                  :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.innerProcessRoute"
+                  placeholder="请输入工艺路线"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="10">
             <el-col :xs="24" :sm="8">
               <el-form-item label="长度" prop="innerLength">
-                <el-input v-model="formData.innerLength" placeholder="请输入长度" style="width: 100%"
-                  :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.innerLength"
+                  placeholder="请输入长度"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
               </el-form-item>
             </el-col>
             <el-col :xs="24" :sm="8">
               <el-form-item label="宽度" prop="innerWidth">
-                <el-input v-model="formData.innerWidth" placeholder="请输入宽度" style="width: 100%"
-                  :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.innerWidth"
+                  placeholder="请输入宽度"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
               </el-form-item>
             </el-col>
             <el-col :xs="24" :sm="8">
               <el-form-item label="厚度" prop="innerThickness">
-                <el-input v-model="formData.innerThickness" placeholder="请输入厚度" style="width: 100%"
-                  :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.innerThickness"
+                  placeholder="请输入厚度"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
               <el-form-item label="玻璃颜色" prop="innerGlassColor">
-                <el-input v-model="formData.innerGlassColor" placeholder="请输入玻璃颜色" style="width: 100%"
-                  :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.innerGlassColor"
+                  placeholder="请输入玻璃颜色"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
               </el-form-item>
             </el-col>
             <el-col :xs="24" :sm="12">
               <el-form-item label="精细处理" prop="innerFineProcessing">
-                <el-input v-model="formData.innerFineProcessing" placeholder="请输入精细处理" style="width: 100%"
-                  :disabled="disabledFlag" />
+                <el-input
+                  v-model="formData.innerFineProcessing"
+                  placeholder="请输入精细处理"
+                  style="width: 100%"
+                  :disabled="disabledFlag"
+                />
               </el-form-item>
             </el-col>
           </el-row>
@@ -218,36 +353,56 @@
               <el-row :gutter="10">
                 <el-col :xs="24" :sm="24">
                   <el-form-item label="工艺路线" prop="innerProcessRoute">
-                    <el-input v-model="formData.innerProcessRoute" placeholder="请输入工艺路线" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.innerProcessRoute"
+                      placeholder="请输入工艺路线"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row :gutter="10">
                 <el-col :xs="24" :sm="8">
                   <el-form-item label="长度" prop="innerLength">
-                    <el-input v-model="formData.innerLength" placeholder="请输入长度" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.innerLength"
+                      placeholder="请输入长度"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                   </el-form-item>
                 </el-col>
                 <el-col :xs="24" :sm="8">
                   <el-form-item label="宽度" prop="innerWidth">
-                    <el-input v-model="formData.innerWidth" placeholder="请输入宽度" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.innerWidth"
+                      placeholder="请输入宽度"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                   </el-form-item>
                 </el-col>
                 <el-col :xs="24" :sm="8">
                   <el-form-item label="厚度" prop="innerThickness">
-                    <el-input v-model="formData.innerThickness" placeholder="请输入厚度" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.innerThickness"
+                      placeholder="请输入厚度"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row :gutter="10">
                 <el-col :xs="24" :sm="12">
                   <el-form-item label="玻璃颜色" prop="innerGlassColor">
-                    <el-input v-model="formData.innerGlassColor" placeholder="请输入玻璃颜色" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.innerGlassColor"
+                      placeholder="请输入玻璃颜色"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                     <!-- <el-select v-model="formData.glassColor" placeholder="请选择玻璃颜色" style="width: 100%"
                       :disabled="disabledFlag">
                       <el-option v-for="item in glassColorOptions" :key="item.value" :label="item.label"
@@ -257,8 +412,12 @@
                 </el-col>
                 <el-col :xs="24" :sm="12">
                   <el-form-item label="精细处理" prop="innerFineProcessing">
-                    <el-input v-model="formData.innerFineProcessing" placeholder="请输入精细处理" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.innerFineProcessing"
+                      placeholder="请输入精细处理"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                   </el-form-item>
                 </el-col>
               </el-row>
@@ -271,50 +430,78 @@
                       <el-option :value="1" label="1片" />
                       <el-option :value="2" label="2片" />
                     </el-select> -->
-                    <el-input v-model="formData.colloidType" placeholder="请输入胶体种类" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.colloidType"
+                      placeholder="请输入胶体种类"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                   </el-form-item>
                 </el-col>
                 <el-col :xs="24" :sm="12">
                   <el-form-item label="胶体规格" prop="colloidSpec">
-                    <el-input v-model="formData.colloidSpec" placeholder="请输入胶体规格" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.colloidSpec"
+                      placeholder="请输入胶体规格"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row :gutter="10">
                 <el-col :xs="24" :sm="12">
                   <el-form-item label="胶体颜色" prop="colloidColor">
-                    <el-input v-model="formData.colloidColor" placeholder="请输入胶体颜色" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.colloidColor"
+                      placeholder="请输入胶体颜色"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                   </el-form-item>
                 </el-col>
                 <el-col :xs="24" :sm="12">
                   <el-form-item label="胶体含水率" prop="colloidWaterContent">
-                    <el-input v-model="formData.colloidWaterContent" placeholder="请输入胶体含水率" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.colloidWaterContent"
+                      placeholder="请输入胶体含水率"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row :gutter="10">
                 <el-col :xs="24" :sm="12">
                   <el-form-item label="胶体厂家" prop="colloidVendor">
-                    <el-input v-model="formData.colloidVendor" placeholder="请输入胶体厂家" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.colloidVendor"
+                      placeholder="请输入胶体厂家"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                   </el-form-item>
                 </el-col>
                 <el-col :xs="24" :sm="12">
                   <el-form-item label="夹胶厚度" prop="laminatedThickness">
-                    <el-input v-model="formData.laminatedThickness" placeholder="请输入夹胶厚度" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.laminatedThickness"
+                      placeholder="请输入夹胶厚度"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row :gutter="10">
                 <el-col :xs="24" :sm="24">
                   <el-form-item label="留边量" prop="edgeReserve">
-                    <el-input v-model="formData.edgeReserve" placeholder="请输入留边量" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.edgeReserve"
+                      placeholder="请输入留边量"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                   </el-form-item>
                 </el-col>
               </el-row>
@@ -323,42 +510,66 @@
               <el-row :gutter="10">
                 <el-col :xs="24" :sm="24">
                   <el-form-item label="工艺路线" prop="outerProcessRoute">
-                    <el-input v-model="formData.outerProcessRoute" placeholder="请输入工艺路线" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.outerProcessRoute"
+                      placeholder="请输入工艺路线"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row :gutter="10">
                 <el-col :xs="24" :sm="8">
                   <el-form-item label="长度" prop="outerLength">
-                    <el-input v-model="formData.outerLength" placeholder="请输入长度" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.outerLength"
+                      placeholder="请输入长度"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                   </el-form-item>
                 </el-col>
                 <el-col :xs="24" :sm="8">
                   <el-form-item label="宽度" prop="outerWidth">
-                    <el-input v-model="formData.outerWidth" placeholder="请输入宽度" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.outerWidth"
+                      placeholder="请输入宽度"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                   </el-form-item>
                 </el-col>
                 <el-col :xs="24" :sm="8">
                   <el-form-item label="厚度" prop="outerThickness">
-                    <el-input v-model="formData.outerThickness" placeholder="请输入厚度" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.outerThickness"
+                      placeholder="请输入厚度"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row :gutter="10">
                 <el-col :xs="24" :sm="12">
                   <el-form-item label="玻璃颜色" prop="outerGlassColor">
-                    <el-input v-model="formData.outerGlassColor" placeholder="请输入玻璃颜色" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.outerGlassColor"
+                      placeholder="请输入玻璃颜色"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                   </el-form-item>
                 </el-col>
                 <el-col :xs="24" :sm="12">
                   <el-form-item label="精细处理" prop="outerFineProcessing">
-                    <el-input v-model="formData.outerFineProcessing" placeholder="请输入精细处理" style="width: 100%"
-                      :disabled="disabledFlag" />
+                    <el-input
+                      v-model="formData.outerFineProcessing"
+                      placeholder="请输入精细处理"
+                      style="width: 100%"
+                      :disabled="disabledFlag"
+                    />
                   </el-form-item>
                 </el-col>
               </el-row>
@@ -368,9 +579,17 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button size="small" type="primary" v-if="!disabledFlag" @click="submitForm"
-            :loading="loadingFlag">保存</el-button>
-          <el-button size="small" @click="cancel">{{ disabledFlag ? '关闭' : '取消' }}</el-button>
+          <el-button
+            size="small"
+            type="primary"
+            v-if="!disabledFlag"
+            @click="submitForm"
+            :loading="loadingFlag"
+            >保存</el-button
+          >
+          <el-button size="small" @click="cancel">{{
+            disabledFlag ? "关闭" : "取消"
+          }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -390,23 +609,27 @@
 </template>
 
 <script setup>
-import { ref, reactive, nextTick } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ref, reactive, nextTick } from "vue";
+import { ElMessage } from "element-plus";
 // import venter from "@/views/basic/venter/index.vue";
 import { listPost } from "@/api/material/raw";
-import { addPost, updatePost, detailList } from "@/api/material/finishedProduct";
+import {
+  addPost,
+  updatePost,
+  detailList,
+} from "@/api/material/finishedProduct";
 
-const emit = defineEmits(['getList'])
+const emit = defineEmits(["getList"]);
 
-const loadingFlag = ref(false)
-const types = ref("")
-const showDialog = ref(false)
-const title = ref("新增成品")
-const disabledFlag = ref(false)
-const activeName = ref("inner")
+const loadingFlag = ref(false);
+const types = ref("");
+const showDialog = ref(false);
+const title = ref("新增成品");
+const disabledFlag = ref(false);
+const activeName = ref("inner");
 
 const formData = reactive({
-  materialType: 3, // 入库类型
+  materialType: 0, // 入库类型
   materialCode: "",
   materialName: "",
   model: "", // 型号
@@ -434,7 +657,7 @@ const formData = reactive({
   colloidColor: "", // 胶体颜色
   colloidWaterContent: "", // 胶体含水率
   colloidVendor: "", // 胶体厂家
-  laminatedThickness: "", // 夹胶厚度  
+  laminatedThickness: "", // 夹胶厚度
   edgeReserve: "", // 留边量
   outerProcessRoute: "", // 外片工艺路线
   outerLength: "", // 外片长度
@@ -443,8 +666,8 @@ const formData = reactive({
   outerGlassColor: "", // 外片玻璃颜色
   outerFineProcessing: "", // 外片精细处理
   status: 0, // 状态
-})
-const factoryList = ref([])
+});
+const factoryList = ref([]);
 const unitList = ref([
   { value: "件", label: "件" },
   { value: "套", label: "套" },
@@ -455,25 +678,17 @@ const unitList = ref([
   { value: "米", label: "米" },
   { value: "平方米", label: "平方米" },
   { value: "立方米", label: "立方米" },
-])
+]);
 const formRules = reactive({
-  materialCode: [
-    { required: true, message: "请输入编码", trigger: "blur" },
-  ],
-  materialName: [
-    { required: true, message: "请输入名称", trigger: "blur" },
-  ],
+  materialCode: [{ required: true, message: "请输入编码", trigger: "blur" }],
+  materialName: [{ required: true, message: "请输入名称", trigger: "blur" }],
   model: [{ required: true, message: "请输入型号", trigger: "blur" }],
-  specModel: [
-    { required: true, message: "请输入规格", trigger: "blur" },
-  ],
+  specModel: [{ required: true, message: "请输入规格", trigger: "blur" }],
   specArea: [{ required: true, message: "请输入规格面积", trigger: "blur" }],
   quantityPerSet: [
     { required: true, message: "请输入每车套片数", trigger: "blur" },
   ],
-  factoryId: [
-    { required: true, message: "请选择产商", trigger: "change" },
-  ],
+  factoryId: [{ required: true, message: "请选择产商", trigger: "change" }],
   purchaseQuantity: [
     { required: true, message: "请输入采购数量", trigger: "blur" },
     {
@@ -511,7 +726,7 @@ const formRules = reactive({
   glassQuantity: [
     { required: true, message: "请输入玻璃数量", trigger: "blur" },
   ],
-  // 前档特有的验证规则 
+  // 前档特有的验证规则
   innerProcessRoute: [
     { required: true, message: "请输入工艺路线", trigger: "blur" },
   ],
@@ -526,64 +741,69 @@ const formRules = reactive({
   ],
   colloidType: [{ required: true, message: "请输入胶体种类", trigger: "blur" }],
   colloidSpec: [{ required: true, message: "请输入胶体规格", trigger: "blur" }],
-  colloidColor: [{ required: true, message: "请输入胶体颜色", trigger: "blur" }],
+  colloidColor: [
+    { required: true, message: "请输入胶体颜色", trigger: "blur" },
+  ],
   colloidWaterContent: [
     { required: true, message: "请输入胶体含水率", trigger: "blur" },
   ],
-  colloidVendor: [{ required: true, message: "请输入胶体厂家", trigger: "blur" }],
+  colloidVendor: [
+    { required: true, message: "请输入胶体厂家", trigger: "blur" },
+  ],
   laminatedThickness: [
     { required: true, message: "请输入夹胶厚度", trigger: "blur" },
   ],
-  edgeReserve: [
-    { required: true, message: "请输入留边量", trigger: "blur" },
-  ],
+  edgeReserve: [{ required: true, message: "请输入留边量", trigger: "blur" }],
   outerProcessRoute: [
     { required: true, message: "请输入外片工艺路线", trigger: "blur" },
   ],
   outerLength: [{ required: true, message: "请输入外片长度", trigger: "blur" }],
   outerWidth: [{ required: true, message: "请输入外片宽度", trigger: "blur" }],
-  outerThickness: [{ required: true, message: "请输入外片厚度", trigger: "blur" }],
+  outerThickness: [
+    { required: true, message: "请输入外片厚度", trigger: "blur" },
+  ],
   outerGlassColor: [
     { required: true, message: "请输入外片玻璃颜色", trigger: "blur" },
   ],
   outerFineProcessing: [
     { required: true, message: "请输入外片精细处理", trigger: "blur" },
   ],
-})
+});
 const glassColorOptions = ref([
   { value: 1, label: "玻璃颜色1" },
   { value: 2, label: "玻璃颜色2" },
-])
+]);
 
 const cutOptions = ref([
   { value: 1, label: "切割1" },
   { value: 2, label: "切割2" },
-])
+]);
 
 const specificationsOptions = ref([
   { value: 1, label: "规格1" },
   { value: 2, label: "规格2" },
-])
+]);
 
 const venterDrawer = reactive({
   visible: false,
   title: "请选择产商",
-})
+});
 const typeData = [
-        { id: 1, catalogName: "边窗" },
-        { id: 2, catalogName: "前档" },
-        { id: 3, catalogName: "后档" },
-        { id: 4, catalogName: "天幕" },
-      ]
-const formRef = ref(null)
+  { id: 1, catalogName: "边窗" },
+  { id: 2, catalogName: "前档" },
+  { id: 3, catalogName: "后档" },
+  { id: 4, catalogName: "天幕" },
+];
+const formRef = ref(null);
 
 // 方法定义
 const openDialog = (type, row = null, typeParam) => {
   showDialog.value = true;
-  const typeDa = typeData.find((item) => item.id === typeParam)?.catalogName || '';
-  types.value = typeDa
+  const typeDa =
+    typeData.find((item) => item.id === typeParam)?.catalogName || "";
+  types.value = typeDa;
   console.log("types", types.value);
-  Object.keys(formData).forEach(key => {
+  Object.keys(formData).forEach((key) => {
     formData[key] = "";
   });
   formData.productType = typeParam;
@@ -613,19 +833,19 @@ const openDialog = (type, row = null, typeParam) => {
       formRef.value.clearValidate();
     }
   });
-}
+};
 const cancel = () => {
   showDialog.value = false;
-  Object.keys(formData).forEach(key => {
+  Object.keys(formData).forEach((key) => {
     formData[key] = "";
   });
   formData.status = 0;
   title.value = "新增成品";
   formRef.value?.resetFields();
   nextTick(() => {
-    emit('getList');
+    emit("getList");
   });
-}
+};
 const factoryOptions = () => {
   listPost().then((res) => {
     if (res.code === 200) {
@@ -635,53 +855,57 @@ const factoryOptions = () => {
       }));
     }
   });
-}
+};
 const submitForm = () => {
   formRef.value?.validate((valid) => {
     if (valid) {
       const param = {
-          ...formData,
-          materialType: 3,
-        }
+        ...formData,
+        materialType: 0,
+      };
       if (formData.id) {
         loadingFlag.value = true;
-        
+
         // 编辑
-        updatePost(param).then(() => {
-          cancel();
-          ElMessage({
-            message: "修改成功",
-            type: "success",
+        updatePost(param)
+          .then(() => {
+            cancel();
+            ElMessage({
+              message: "修改成功",
+              type: "success",
+            });
+            loadingFlag.value = false;
+          })
+          .catch((error) => {
+            loadingFlag.value = false;
+            ElMessage.error("保存失败");
           });
-          loadingFlag.value = false;
-        }).catch((error) => {
-          loadingFlag.value = false;
-          ElMessage.error("保存失败");
-        });
       } else {
-        console.log("132234")
+        console.log("132234");
         loadingFlag.value = true;
         // 新增
-        addPost(param).then(() => {
-          cancel();
-          ElMessage({
-            message: "添加成功",
-            type: "success",
+        addPost(param)
+          .then(() => {
+            cancel();
+            ElMessage({
+              message: "添加成功",
+              type: "success",
+            });
+            loadingFlag.value = false;
+          })
+          .catch((error) => {
+            loadingFlag.value = false;
+            ElMessage.error("保存失败");
           });
-          loadingFlag.value = false;
-        }).catch((error) => {
-          loadingFlag.value = false;
-          ElMessage.error("保存失败");
-        });
       }
     } else {
       return false;
     }
   });
-}
+};
 defineExpose({
-  openDialog
-})
+  openDialog,
+});
 
 // 组件挂载时获取厂商选项
 factoryOptions();

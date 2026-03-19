@@ -51,7 +51,7 @@
       </el-row>
     </div>
     <!-- (新增/修改/查看)弹窗 -->
-    <add-edit ref="rawDialogRef" />
+    <add-edit ref="rawDialogRef" @refresh="getList" />
   </div>
 </template>
 
