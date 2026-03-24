@@ -1,6 +1,6 @@
 .wrap-content {
   padding: 16px;
-  background-color: #fff;
+  background-color: var(--el-bg-color);
   .header-tit{
     font-size: 18px;
   }
@@ -14,7 +14,7 @@
   .box-line{
     height: 1px;
     width: 100%;
-    background-color: #E7E7E7;
+    background-color: var(--el-border-color);
     margin-top: 1px;
   }
   .operation-btns{

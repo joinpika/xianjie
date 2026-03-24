@@ -237,6 +237,6 @@ onMounted(() => {
 <style scoped>
 .first-text {
   margin: 5px 5px;
-  background-color: #fff;
+  background-color: var(--el-bg-color);
 }
 </style>

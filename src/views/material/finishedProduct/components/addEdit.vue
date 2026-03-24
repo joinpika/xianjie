@@ -44,7 +44,7 @@
         </el-row>
 
         <!-- 边窗特有字段 -->
-        <div v-if="types === '边窗'">
+        <div v-if="types === '边窗'|| productData === '边窗'">
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
               <el-form-item label="型号" prop="model">
@@ -277,7 +277,7 @@
         </div>
 
         <!-- 单片工艺部分（后档/天幕/边窗共有） -->
-        <div v-if="types !== '前挡'">
+        <div v-if="types !== '前挡'|| productData !== '前挡'">
           <div class="add-title"><span>单片工艺</span></div>
           <el-row :gutter="10">
             <el-col :xs="24" :sm="24">
@@ -347,7 +347,7 @@
           </el-row>
         </div>
         <!-- 前档特有的选项卡 -->
-        <div v-if="types === '前挡'">
+        <div v-if="types === '前挡'|| productData === '前挡'">
           <el-tabs v-model="activeName">
             <el-tab-pane label="内片" name="inner">
               <el-row :gutter="10">
@@ -623,6 +623,7 @@ const emit = defineEmits(["getList"]);
 
 const loadingFlag = ref(false);
 const types = ref("");
+const productData = ref("");
 const showDialog = ref(false);
 const title = ref("新增成品");
 const disabledFlag = ref(false);
@@ -801,7 +802,11 @@ const openDialog = (type, row = null, typeParam) => {
   showDialog.value = true;
   const typeDa =
     typeData.find((item) => item.id === typeParam)?.catalogName || "";
+     const productTypes = row?.productType || "";
+    const products = typeData.find((item) => item.id === Number(productTypes))?.catalogName || "";
+    console.log("products", products);
   types.value = typeDa;
+  productData.value = products;
   console.log("types", types.value);
   Object.keys(formData).forEach((key) => {
     formData[key] = "";
@@ -811,7 +816,7 @@ const openDialog = (type, row = null, typeParam) => {
     title.value = typeParam ? `新增${typeDa}` : "新增成品";
     disabledFlag.value = false;
   } else if (type === "edit") {
-    title.value = typeParam ? `修改${typeDa}` : "修改成品";
+    title.value = typeParam ? `修改${products}` : "修改成品";
     disabledFlag.value = false;
     if (row) {
       detailList(row.id).then((response) => {
@@ -819,7 +824,7 @@ const openDialog = (type, row = null, typeParam) => {
       });
     }
   } else if (type === "view") {
-    title.value = typeParam ? `查看${typeDa}` : "查看成品";
+    title.value = typeParam ? `查看${products}` : "查看成品";
     disabledFlag.value = true;
     if (row) {
       detailList(row.id).then((response) => {

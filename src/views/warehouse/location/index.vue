@@ -31,7 +31,7 @@
         <el-col>
           <div>
             <el-table v-loading="loading" :data="tableData" style="width: 100%"
-              :header-cell-style="{ backgroundColor: '#f5f7fa' }" height="550px">
+              :header-cell-style="{ backgroundColor: 'var(--app-fill-light)' }" height="550px">
               <el-table-column type="index" align="center" label="序号" width="50" />
               <!-- <el-table-column prop="qrCode" label="二维码" min-width="140" align="center">
                 <template #default="scope">
@@ -145,6 +145,8 @@ const getList = () => {
     if (res.code === 200) {
       tableData.value = res.rows
       total.value = res.total
+      getLocationList()
+      // getWarehouseList()
       setTimeout(() => {
         loading.value = false
       }, 200)

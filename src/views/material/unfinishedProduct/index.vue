@@ -12,7 +12,7 @@
               @keyup.enter="getList"
             />
           </el-form-item>
-          <el-form-item label="半成品码">
+          <el-form-item label="半成品编码">
             <el-input
               v-model="searchForm.materialCode"
               placeholder="请输入半成品编码"
@@ -234,6 +234,13 @@ const handleReset = () => {
     status: 1,
     productType: "",
   });
+  addFlag.value = true;
+  type.value = "";
+  // 清空目录树选中
+  if (tree.value) {
+    // 清除当前高亮节点
+    tree.value.setCurrentKey(null);
+  }
   getList();
 };
 

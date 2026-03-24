@@ -236,6 +236,13 @@ const handleReset = () => {
     status: 0,
     productType: "",
   });
+  addFlag.value = true;
+  type.value = "";
+  // 清空目录树选中
+  if (tree.value) {
+    // 清除当前高亮节点
+    tree.value.setCurrentKey(null);
+  }
   getList();
 };
 //新增/修改/查看

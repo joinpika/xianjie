@@ -510,15 +510,15 @@ onMounted(() => {
 <style lang="scss" scoped>
 .app-container {
   padding: 20px;
-  background-color: #f5f7fa;
+  background-color: var(--el-fill-color-light);
   min-height: 100vh;
 }
 .search-wrapper {
   margin-bottom: 20px;
-  background-color: #fff;
+  background-color: var(--el-bg-color);
 }
 .table-wrapper {
-  background-color: #fff;
+  background-color: var(--el-bg-color);
   padding: 20px;
 }
 .mb8 {

@@ -66,7 +66,7 @@
         style="width: 100%; margin-top: 16px"
         height="550px"
         v-loading="loading"
-        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        :header-cell-style="{ backgroundColor: 'var(--el-fill-color-light)' }"
       >
         <el-table-column label="序号" align="center" type="index" width="50" />
         <el-table-column label="出库单号" align="center" prop="outboundNo" />
@@ -212,8 +212,8 @@ const detailRef = ref(null);
 
 // 搜索表单
 const searchForm = reactive({
-  beginInboundDate: "",
-  endInboundDate: "",
+  beginOutboundDate: "",
+  endOutboundDate: "",
   inventoryType: "",
   pageSize: 10,
   pageNum: 1,
@@ -239,8 +239,8 @@ const getOutboundTypeLabel = (value) => {
 // 重置搜索
 const handleReset = () => {
   dateRange.value = [];
-  searchForm.beginInboundDate = "";
-  searchForm.endInboundDate = "";
+  searchForm.beginOutboundDate = "";
+  searchForm.endOutboundDate = "";
   searchForm.inventoryType = "";
   searchForm.pageNum = 1;
 
@@ -271,11 +271,11 @@ const getList = async () => {
 
   // 设置日期范围
   if (dateRange.value && dateRange.value.length === 2) {
-    searchForm.beginInboundDate = dateRange.value[0];
-    searchForm.endInboundDate = dateRange.value[1];
+    searchForm.beginOutboundDate = dateRange.value[0];
+    searchForm.endOutboundDate = dateRange.value[1];
   } else {
-    searchForm.beginInboundDate = "";
-    searchForm.endInboundDate = "";
+    searchForm.beginOutboundDate = "";
+    searchForm.endOutboundDate = "";
   }
 
   try {
@@ -284,7 +284,7 @@ const getList = async () => {
       tableData.value = res.rows || [];
       orderList.value = res.rows.map((item) => ({
         label: item.outboundNo,
-        value: item.id,
+        value: item.outboundNo,
       }));
       total.value = res.total || 0;
     } else {
@@ -377,8 +377,8 @@ const submitFileForm = () => {
 const handleExport = async () => {
   const params = {
     ...searchForm,
-    beginInboundDate: inboundDate.value[0],
-    endInboundDate: inboundDate.value[1],
+    beginOutboundDate: inboundDate.value[0],
+    endOutboundDate: inboundDate.value[1],
   };
   try {
     const res = await exportBusOutbound(params);

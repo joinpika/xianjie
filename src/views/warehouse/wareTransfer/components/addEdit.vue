@@ -14,38 +14,38 @@
                 label: 'warehouseName',
                 value: 'id',
                 children: 'children',
-              }" placeholder="请选择" style="width: 100%" @node-click="(data) => handleWarehouseSelect(data)"
+              }" placeholder="请选择" style="width: 100%" @change ="handleWarehouseSelectOld"
                 :filterable="true" :clearable="true" :default-expand-all="true" node-key="id" value-key="id"
                 :check-strictly="true" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <!-- <el-col :span="6">
             <el-form-item label="源库位：" prop="sourceLocationId">
               <el-select v-model="formData.sourceLocationId" placeholder="请选择" style="width: 100%"
                 :disabled="disabledFlag" @change="getMaterialList">
                 <el-option v-for="item in locationOptions" :key="item.id" :label="item.locationName" :value="item.id" />
               </el-select>
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="6">
             <el-form-item label="目标仓：" prop="targetWarehouseId">
               <el-tree-select v-model="formData.targetWarehouseId" :data="warehouseOptions" :props="{
                 label: 'warehouseName',
                 value: 'id',
                 children: 'children',
-              }" placeholder="请选择" style="width: 100%" @node-click="(data) => handleWarehouseSelect(data)"
+              }" placeholder="请选择" style="width: 100%" @change="handleWarehouseSelectNew"
                 :filterable="true" :clearable="true" :default-expand-all="true" node-key="id" value-key="id"
                 :check-strictly="true" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <!-- <el-col :span="6">
             <el-form-item label="目标库：" prop="targetLocationId">
               <el-select v-model="formData.targetLocationId" placeholder="请选择" style="width: 100%"
                 :disabled="disabledFlag">
                 <el-option v-for="item in locationOptions" :key="item.id" :label="item.locationName" :value="item.id" />
               </el-select>
             </el-form-item>
-          </el-col>
+          </el-col> -->
         </el-row>
 
         <!-- 入库明细表格 -->
@@ -61,6 +61,24 @@
                 </el-select>
               </template>
             </el-table-column> -->
+            <el-table-column prop="sourceLocationId" label="源库位" align="center" min-width="150">
+              <template #default="scope">
+                <el-select v-model="scope.row.sourceLocationId" placeholder="请选择源库位" style="width: 100%"
+                  :disabled="disabledFlag" @change="getMaterialList(scope.row)">
+                  <el-option v-for="item in locationOptionsOld" :key="item.id" :label="item.locationName"
+                    :value="item.id" />
+                </el-select>
+              </template>
+            </el-table-column>
+            <el-table-column prop="targetLocationId" label="目标库" align="center" min-width="150">
+              <template #default="scope">
+                <el-select v-model="scope.row.targetLocationId" placeholder="请选择目标库" style="width: 100%"
+                  :disabled="disabledFlag">
+                  <el-option v-for="item in locationOptionsNew" :key="item.id" :label="item.locationName"
+                    :value="item.id" />
+                </el-select>
+              </template>
+            </el-table-column>
             <el-table-column prop="materialCode" label="物料编码" align="center" min-width="150">
               <template #default="scope">
                 <el-select v-model="scope.row.materialCode" placeholder="请选择" clearable filterable
@@ -257,6 +275,8 @@ const inboundTypeOptions = ref([
 
 const warehouseOptions = ref([]);
 const locationOptions = ref([]);
+const locationOptionsOld = ref([]);
+const locationOptionsNew = ref([]);
 const productList = ref([]);
 
 const isMaterialCodeDisabled = (materialCode, currentRow) => {
@@ -277,12 +297,26 @@ const normalizer = (node) => {
     children: node.children,
   };
 };
-const handleWarehouseSelect = (data) => {
-  console.log("仓库id :>> ", data);
-  // row.warehouseId = selectedNode.id
-  getLocationByProduct(data.id);
+const handleWarehouseSelectOld = async (node) => {
+  console.log("仓库id :>> ", node);
+  locationOptionsOld.value  = []
+  productList.value = []
+  if (!node) return
+  const locations = await getLocationByProduct(node);
+  locationOptionsOld.value = locations || [];
 };
+const handleWarehouseSelectNew = async (node) => {
+  locationOptionsNew.value  = []
+  productList.value = (productList.value || []).map((row) => ({
+    ...row,
+    targetLocationId: null,
 
+  }))
+  if (!node) return
+  console.log("仓库id :>> ", node);
+  const locations = await getLocationByProduct(node);
+  locationOptionsNew.value = locations || [];
+};
 // 根据仓库获取库位列表
 const getLocationByProduct = async (id) => {
   if (!id) return;
@@ -291,7 +325,8 @@ const getLocationByProduct = async (id) => {
     const res = await listBusWarehouseLocation({ warehouseId: id });
     console.log("res", res);
     if (res.code === 200) {
-      locationOptions.value = res.rows || [];
+      return res.rows || [];
+      // locationOptions.value = res.rows || [];
     }
   } catch (error) {
     ElMessage.error("获取库位列表失败");
@@ -310,13 +345,14 @@ const handleInboundTypeClick = async (event) => {
   // disabledTable.value = true
 };
 //根据库位查询物料名称
-const getMaterialList = async (id) => {
+const getMaterialList = async (row) => {
+  console.log("row", row)
   // 清空物料名称选项
   productCodeOptions.value = [];
-  productList.value = [];
-  if (!id) return;
+  // productList.value = [];
+  if (!row.sourceLocationId) return;
   try {
-    const res = await getMaterialSelect({ locationId: id });
+    const res = await getMaterialSelect({ locationId: row.sourceLocationId });
     console.log("物料res", res);
     if (res.code === 200) {
       productCodeOptions.value = res.data || [];
@@ -333,7 +369,7 @@ const getStockTotal = async (row) => {
   const res = await listWmsAvailableStock({
     itemCode: row.materialCode,
     warehouseId:formData.sourceWarehouseId,
-    locationId:formData.sourceLocationId,
+    locationId:row.sourceLocationId,
   });
   if (res.code === 200) {
     console.log(res, "res");
@@ -450,8 +486,8 @@ const handleCategoryChange = async (val, row) => {
 
 // 新增一行
 const onAdd = () => {
-  if(!formData.sourceLocationId){
-    ElMessage.error("请先选择源库位");
+  if(!formData.sourceWarehouseId){
+    ElMessage.error("请先选择源仓库");
     return;
   }
   const newRow = reactive({
@@ -616,9 +652,9 @@ const submitForm = () => {
         // busOutboundMain: {
         //materialType: formData.materialType,//物料分类
         sourceWarehouseId: formData.sourceWarehouseId,
-        sourceLocationId: formData.sourceLocationId,
+        // sourceLocationId: formData.sourceLocationId,
         targetWarehouseId: formData.targetWarehouseId,
-        targetLocationId: formData.targetLocationId,
+        // targetLocationId: formData.targetLocationId,
         // outboundType: formData.outboundType, //出库类型
         // inboundType: 1 //入库类型
         // },
@@ -628,9 +664,9 @@ const submitForm = () => {
           materialName: item.materialName,
           specification: item.materialSpec,
           sourceWarehouseId: formData.sourceWarehouseId,
-          sourceLocationId: formData.sourceLocationId,
+          sourceLocationId: item.sourceLocationId,
           targetWarehouseId: formData.targetWarehouseId,
-          targetLocationId: formData.targetLocationId,
+          targetLocationId: item.targetLocationId,
           unit: item.unit,
           transferQuantity: item.transferQuantity,
           transferableQuantity: item.transferableQuantity,

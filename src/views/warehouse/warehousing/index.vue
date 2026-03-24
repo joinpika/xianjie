@@ -11,8 +11,8 @@
             <el-option label="辅料" :value="3"></el-option>
           </el-select>
         </el-form-item> -->
-        <el-form-item label="入库单号" prop="inboundType">
-          <el-select v-model="searchForm.inboundType" placeholder="请选择入库单号" style="width: 200px" filterable>
+        <el-form-item label="入库单号" prop="inboundNo">
+          <el-select v-model="searchForm.inboundNo" placeholder="请选择入库单号" style="width: 200px" filterable clearable>
             <!-- <el-option v-for="dict in dict.type.sys_inbound_type" :key="dict.value" :label="dict.label"
               :value="dict.value"></el-option> -->
               <el-option v-for="item in orderList" :key="item.value" :label="item.label" :value="item.value"></el-option>
@@ -39,9 +39,10 @@
         </el-col>
       </el-row>
       <el-table :data="tableData" v-loading="loading" style="width: 100%;margin-top: 16px;"
-        :header-cell-style="{ backgroundColor: '#f5f7fa' }" height="550px">
+        :header-cell-style="{ backgroundColor: 'var(--el-fill-color-light)' }" height="550px">
         <el-table-column type="selection" width="50" align="center" />
         <el-table-column label="序号" type="index" width="50" align="center" />
+        <el-table-column label="待入库单号" align="center" prop="waitInboundNo" :show-overflow-tooltip="true" min-width="120px"/>
         <el-table-column label="入库单号" align="center" prop="inboundNo" :show-overflow-tooltip="true" min-width="120px"/>
         <!-- <el-table-column label="批次号" align="center" prop="batchNo" :show-overflow-tooltip="true" /> -->
         <el-table-column label="仓库" align="center" prop="warehouseName"/>
@@ -49,8 +50,10 @@
         <el-table-column label="入库类型" align="center" prop="inboundType">
           <template #default="scope">
             <span>{{ dict.type.sys_inbound_type.find(item => item.value == scope.row.inboundType)?.label || scope.row.inboundType }}</span>
+            <!-- <span>{{ scope.row.inboundType }}</span> -->
           </template>
         </el-table-column>
+
         <!-- <el-table-column label="物料编码" align="center" prop="createTime" :show-overflow-tooltip="true" />
         <el-table-column label="物料名称" align="center" prop="createTime" :show-overflow-tooltip="true" />
         <el-table-column label="物料分类" align="center" prop="inventoryType">
@@ -208,7 +211,7 @@ const handleCloseDetail = () => {
 const handleReset = () => {
   inboundDate.value = []
   Object.assign(searchForm, {
-    inventoryType: "",
+    inboundNo: "",
     pageSize: 10,
     pageNum: 1,
   })
@@ -225,7 +228,7 @@ const getList = () => {
   listBusInboundMain(params).then((res) => {
     if (res.code === 200) {
       tableData.value = res.rows
-      orderList.value = res.rows.map(item=>({label: item.inboundNo, value: item.id}))
+      orderList.value = res.rows.map(item=>({label: item.inboundNo, value: item.inboundNo}))
       total.value = res.total
       setTimeout(() => {
         loading.value = false

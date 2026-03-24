@@ -62,6 +62,23 @@ const router = useRouter()
 const theme = computed(() => useSettingsStore().theme)
 const routes = computed(() => usePermissionStore().defaultRoutes)
 
+function parseRouteQuery(routeQuery) {
+  if (!routeQuery) return null
+  if (typeof routeQuery === 'object') return routeQuery
+  if (typeof routeQuery !== 'string') return null
+  const text = routeQuery.trim()
+  if (!text) return null
+  const looksJson =
+    (text.startsWith('{') && text.endsWith('}')) ||
+    (text.startsWith('[') && text.endsWith(']'))
+  if (!looksJson) return null
+  try {
+    return JSON.parse(text)
+  } catch (e) {
+    return null
+  }
+}
+
 function click() {
   show.value = !show.value
   if (show.value) {
@@ -87,7 +104,8 @@ function change(val) {
     window.open(path.substr(pindex, path.length), "_blank")
   } else {
     if (query) {
-      router.push({ path: path, query: JSON.parse(query) })
+      const parsed = parseRouteQuery(query)
+      router.push(parsed ? { path: path, query: parsed } : { path: path })
     } else {
       router.push(path)
     }

@@ -33,7 +33,7 @@
             ></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="批次号" prop="batchNo">
+        <!-- <el-form-item label="批次号" prop="batchNo">
           <el-input
             v-model="searchForm.batchNo"
             placeholder="请输入批次号"
@@ -41,7 +41,7 @@
             style="width: 200px"
             @keyup.enter="getList"
           />
-        </el-form-item>
+        </el-form-item> -->
         <!-- <el-form-item label="入库类型" prop="inboundType">
           <el-select v-model="searchForm.inboundType" placeholder="请选择入库类型" clearable style="width: 200px">
             <el-option label="采购入库" :value="1" />
@@ -96,7 +96,7 @@
         v-loading="loading"
         :data="mainList"
         @selection-change="handleSelectionChange"
-        :header-cell-style="{ backgroundColor: '#f5f7fa', color: '#606266' }"
+        :header-cell-style="{ backgroundColor: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
       >
         <!-- <el-table-column type="selection" width="55" align="center" /> -->
         <el-table-column label="序号" type="index" width="50" align="center" />
@@ -427,7 +427,7 @@ const getList = async () => {
       mainList.value = res.rows || [];
       orderList.value = res.rows.map((item) => ({
         label: item.planNo,
-        value: item.id,
+        value: item.planNo,
       }));
     }
   } catch (error) {
@@ -635,15 +635,15 @@ onMounted(() => {
 <style lang="scss" scoped>
 .app-container {
   padding: 20px;
-  background-color: #f5f7fa;
+  background-color: var(--el-bg-color-page);
   min-height: 100vh;
 }
 .search-wrapper {
   margin-bottom: 20px;
-  background-color: #fff;
+  background-color: var(--el-bg-color);
 }
 .table-wrapper {
-  background-color: #fff;
+  background-color: var(--el-bg-color);
   padding: 20px;
 }
 .mb8 {

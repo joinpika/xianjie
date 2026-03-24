@@ -3,9 +3,9 @@
     <!-- 搜索区域 -->
     <div class="search-box">
       <el-form :inline="true" :model="searchForm" ref="outBoundFormRef">
-        <el-form-item label="调拨单号" prop="outboundNo">
+        <el-form-item label="调拨单号" prop="transferOrderNo">
           <el-select
-            v-model="searchForm.outboundNo"
+            v-model="searchForm.transferOrderNo"
             placeholder="请选择调拨单号"
             style="width: 200px"
             filterable
@@ -66,13 +66,14 @@
         style="width: 100%; margin-top: 16px"
         height="550px"
         v-loading="loading"
-        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        :header-cell-style="{ backgroundColor: 'var(--el-fill-color-light)' }"
       >
         <el-table-column label="序号" align="center" type="index" width="50" />
         <el-table-column
           label="调拨单号"
           align="center"
           prop="transferOrderNo"
+          min-width="120"
         />
         <el-table-column label="源仓库" align="center" prop="sourceWarehouseName" />
         <el-table-column label="源库位" align="center" prop="sourceLocationName" />
@@ -240,8 +241,8 @@ const detailRef = ref(null);
 
 // 搜索表单
 const searchForm = reactive({
-  beginInboundDate: "",
-  endInboundDate: "",
+  beginApplyTime: "",
+  endApplyTime: "",
   inventoryType: "",
   pageSize: 10,
   pageNum: 1,
@@ -267,8 +268,8 @@ const getOutboundTypeLabel = (value) => {
 // 重置搜索
 const handleReset = () => {
   dateRange.value = [];
-  searchForm.beginInboundDate = "";
-  searchForm.endInboundDate = "";
+  searchForm.beginApplyTime = "";
+  searchForm.endApplyTime = "";
   searchForm.inventoryType = "";
   searchForm.pageNum = 1;
 
@@ -299,11 +300,11 @@ const getList = async () => {
 
   // 设置日期范围
   if (dateRange.value && dateRange.value.length === 2) {
-    searchForm.beginInboundDate = dateRange.value[0];
-    searchForm.endInboundDate = dateRange.value[1];
+    searchForm.beginApplyTime = dateRange.value[0];
+    searchForm.endApplyTime = dateRange.value[1];
   } else {
-    searchForm.beginInboundDate = "";
-    searchForm.endInboundDate = "";
+    searchForm.beginApplyTime = "";
+    searchForm.endApplyTime = "";
   }
 
   try {
@@ -312,7 +313,7 @@ const getList = async () => {
       tableData.value = res.rows || [];
       orderList.value = res.rows.map((item) => ({
         label: item.transferOrderNo,
-        value: item.id,
+        value: item.transferOrderNo,
       }));
       total.value = res.total || 0;
     } else {
@@ -405,8 +406,8 @@ const submitFileForm = () => {
 const handleExport = async () => {
   const params = {
     ...searchForm,
-    beginInboundDate: inboundDate.value[0],
-    endInboundDate: inboundDate.value[1],
+    beginApplyTime: inboundDate.value[0],
+    endApplyTime: inboundDate.value[1],
   };
   try {
     const res = await exportBusOutbound(params);

@@ -17,7 +17,7 @@
         <el-row :gutter="10">
           <el-col :xs="24" :sm="12">
             <el-form-item
-              :label="types ? types + '编码' : '成品编码'"
+             :label="(productData || types || '半成品') + '编码'"
               prop="materialCode"
             >
               <el-input
@@ -30,7 +30,7 @@
           </el-col>
           <el-col :xs="24" :sm="12">
             <el-form-item
-              :label="types ? types + '名称' : '成品名称'"
+              :label="(productData || types || '半成品') + '名称'"
               prop="materialName"
             >
               <el-input
@@ -44,7 +44,7 @@
         </el-row>
 
         <!-- 边窗特有字段 -->
-        <div v-if="types === '边窗'">
+        <div v-if="types === '边窗' || productData === '边窗'">
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
               <el-form-item label="型号" prop="model">
@@ -253,7 +253,7 @@
         </div>
 
         <!-- 单片工艺部分（后档/天幕/边窗共有） -->
-        <div v-if="types !== '前挡'">
+        <div v-if="types !== '前挡'|| productData !== '前挡' ">
           <div class="add-title"><span>单片工艺</span></div>
           <el-row :gutter="10">
             <el-col :xs="24" :sm="24">
@@ -323,7 +323,7 @@
           </el-row>
         </div>
         <!-- 前档特有的选项卡 -->
-        <div v-if="types === '前挡'">
+        <div v-if="types === '前挡' || productData === '前挡' "> 
           <el-tabs v-model="activeName">
             <el-tab-pane label="内片" name="inner">
               <el-row :gutter="10">
@@ -577,6 +577,7 @@ const emit = defineEmits(["success"]);
 // 响应式数据
 const loading = ref(false);
 const types = ref("");
+const productData = ref("");
 const showDialog = ref(false);
 const title = ref("新增半成品");
 const disabledFlag = ref(false);
@@ -818,19 +819,22 @@ const typeData = [
 // 打开对话框
 const openDialog = (type, row = null, productType) => {
   showDialog.value = true;
-  const typeDa =
-    typeData.find((item) => item.id === productType)?.catalogName || "";
+  const typeDa = typeData.find((item) => item.id === productType)?.catalogName || "";
+    const productTypes = row?.productType || "";
+    const products = typeData.find((item) => item.id === Number(productTypes))?.catalogName || "";
+    console.log("products", products);
   types.value = typeDa;
+  productData.value = products;
   console.log("types", types.value);
   // types.value = productType
   resetFormData();
   formData.productType = productType;
 
   if (type === "add") {
-    title.value = productType ? `新增${typeDa}` : "新增成品";
+    title.value = productType ? `新增${typeDa}` : "新增半成品";
     disabledFlag.value = false;
   } else if (type === "edit") {
-    title.value = productType ? `修改${typeDa}` : "修改成品";
+    title.value = products ? `修改${products}` : "修改半成品";
     disabledFlag.value = false;
     if (row) {
       detailList(row.id).then((response) => {
@@ -838,7 +842,7 @@ const openDialog = (type, row = null, productType) => {
       });
     }
   } else if (type === "view") {
-    title.value = productType ? `查看${typeDa}` : "查看成品";
+    title.value = products ? `查看${products}` : "查看半成品";
     disabledFlag.value = true;
     if (row) {
       detailList(row.id).then((response) => {

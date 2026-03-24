@@ -59,9 +59,8 @@
                 placeholder="请选择仓库"
                 :disabled="mode || disabledFlag"
                 style="width: 100%"
-                @node-click="(data) => handleWarehouseSelect(data)"
+                @change="handleWarehouseSelect"
                 :filterable="true"
-                :clearable="true"
                 :default-expand-all="true"
                 node-key="id"
                 value-key="id"
@@ -76,6 +75,7 @@
                 placeholder="请选择库位"
                 style="width: 100%"
                 :disabled="disabledFlag"
+                :filterable="true"
                 @change="getMaterialList"
               >
                 <el-option
@@ -105,6 +105,12 @@
                   :value="item.itemName"
                 />
               </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="">
+              <el-button type="primary" @click="handleQuery">查询</el-button>
+              <el-button @click="handleReset">重置</el-button>
             </el-form-item>
           </el-col>
           <!-- <el-col :span="12"> -->
@@ -160,7 +166,7 @@
           <el-table
             :data="productList"
             style="width: 100%; margin-top: 10px"
-            :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            :header-cell-style="{ backgroundColor: 'var(--el-fill-color-light)' }"
             @selection-change="handleSelectionChange"
           >
             <!-- <el-table-column prop="warehouseId" label="仓库信息" align="center" min-width="180">
@@ -390,8 +396,8 @@ const formRef = ref(null);
 const formRules = ref({
   id: [{ required: true, message: "请选择待入库单号", trigger: "change" }],
   warehouseId: [{ required: true, message: "请选择仓库", trigger: "change" }],
-  locationId: [{ required: true, message: "请选择库位", trigger: "change" }],
-  itemName: [{ required: true, message: "请选择物料名称", trigger: "change" }],
+  // locationId: [{ required: true, message: "请选择库位", trigger: "change" }],
+  // itemName: [{ required: true, message: "请选择物料名称", trigger: "change" }],
   planName: [
     { required: true, message: "请输入盘点计划名称", trigger: "input" },
   ],
@@ -439,24 +445,47 @@ const handleInboundTypeChange = (val) => {
     productList.value = [];
     return;
   }
-
-  getCodeDataCode();
 };
 
 //查看物料名称
+// 查询按钮点击事件
+const handleQuery = () => {
+  getCodeDataCode();
+};
+
+// 重置按钮点击事件
+const handleReset = () => {
+  // 重置表单数据
+  formData.warehouseId = null;
+  formData.locationId = null;
+  formData.itemName = null;
+  
+  // 清空选项数据
+  locationOptions.value = [];
+  productNameOptions.value = [];
+  productList.value = [];
+  
+  // 清空表单校验
+  nextTick(() => {
+    formRef.value?.clearValidate();
+  });
+};
+
 const getCodeDataCode = async () => {
-  if (!formData.itemName || !formData.warehouseId || !formData.locationId) {
-    productList.value = [];
-    ElMessage.error("请先选择物料");
+  // 基础校验
+  if (!formData.warehouseId) {
+    ElMessage.warning("请先选择仓库");
     return;
   }
+  
   const param = {
     itemName: formData.itemName, //物料名称
     warehouseId: formData.warehouseId, //仓库id
     locationId: formData.locationId, //库位id
   };
+  
   try {
-    //查询入库类型
+    //查询物料列表
     const res = await getMaterialSelect(param);
     console.log("物料名称 :>> ", res);
 
@@ -499,12 +528,16 @@ const getCodeData = async (id) => {
 };
 
 const handleWarehouseSelect = (data) => {
-  console.log("仓库id :>> ", data);
+  const warehouseId = data;
+  console.log("仓库id :>> ", warehouseId);
+  formData.locationId = null;
+  formData.itemName = null;
   // row.warehouseId = selectedNode.id
   productNameOptions.value = [];
-  productList.value = [];
+  // productList.value = [];
   locationOptions.value = [];
-  getLocationByProduct(data.id);
+  if (!warehouseId) return;
+  getLocationByProduct(warehouseId);
 };
 
 // 根据仓库获取库位列表
@@ -576,8 +609,9 @@ const handleInboundTypeClick = async (event) => {
 //根据库位查询物料名称
 const getMaterialList = async (id) => {
   // 清空物料名称选项
+  formData.itemName = null;
   productNameOptions.value = [];
-  productList.value = [];
+  // productList.value = [];
   if (!id) return;
   try {
     const res = await getMaterialSelect({ locationId: id });

@@ -18,11 +18,11 @@
               <el-tree-select v-model="formData.warehouseId" :data="warehouseOptions"
                 :props="{ label: 'warehouseName', value: 'id', children: 'children' }" placeholder="请选择仓库"
                 :disabled="mode || disabledFlag" style="width: 100%;"
-                @node-click="(data) => handleWarehouseSelect(data)" :filterable="true" :clearable="true"
+                @change="handleWarehouseSelect" :filterable="true" :clearable="true"
                 :default-expand-all="true" node-key="id" value-key="id" :check-strictly="true"/>
             </el-form-item>
             </el-col>
-           <el-col :span="6">
+           <!-- <el-col :span="6">
             <el-form-item label="库位：" prop="locationId">
                <el-select v-model="formData.locationId" placeholder="请选择库位" style="width: 100%"
                   :disabled="disabledFlag">
@@ -30,7 +30,7 @@
                     :value="item.id" />
                 </el-select>
             </el-form-item>
-            </el-col>
+            </el-col> -->
             <!-- <el-col :span="12"> -->
             <!-- <el-form-item label="物料分类" prop="materialType">
               <el-select 
@@ -92,17 +92,8 @@
                   @node-click="(data) => handleWarehouseSelect(data, scope.row)" :filterable="true" :clearable="true"
                   :default-expand-all="true" node-key="id" value-key="id" :check-strictly="true"/>
               </template>
-           </el-table-column>
-           
-            <el-table-column prop="locationId" label="库位" align="center" min-width="150">
-              <template #default="scope">
-                <el-select v-model="scope.row.locationId" placeholder="请选择库位" style="width: 100%"
-                  :disabled="disabledFlag">
-                  <el-option v-for="item in scope.row.locationOptions" :key="item.id" :label="item.locationName"
-                    :value="item.id" />
-                </el-select>
-              </template>
-            </el-table-column> -->
+           </el-table-column> -->
+            
             <el-table-column type="selection" width="55" align="center"></el-table-column>
             <el-table-column prop="materialType" label="物料分类" align="center" min-width="150">
               <template #default="scope">
@@ -141,18 +132,29 @@
                 <!-- <el-input v-model="scope.row.materialSpec" disabled size="small" /> -->
               </template>
             </el-table-column>
-<el-table-column prop="planQty" label="待入库数量" align="center" min-width="120">
+<el-table-column prop="waitInboundQuantity" label="待入库数量" align="center" min-width="120">
               <template #default="scope">
-                {{ scope.row.planQty }}
+                {{ scope.row.waitInboundQuantity }}
               </template>
             </el-table-column>
-            <el-table-column prop="planQty" label="入库数量" align="center" min-width="120">
+            <el-table-column prop="num" label="入库数量" align="center" min-width="120">
               <template #default="scope">
-                <el-input-number v-model="scope.row.num" :min="1" :precision="0" :max="scope.row.planQty" controls-position="right"
-                  size="small" :disabled="disabledFlag" style="width: 100%" />
+                <el-input-number v-model="scope.row.num" :min="scope.row.waitInboundQuantity > 0 ? 1 : 0"
+                  :precision="0" controls-position="right" :max="scope.row.waitInboundQuantity > 0
+                      ? scope.row.waitInboundQuantity
+                      : 0
+                    " size="small" style="width: 100%" />
               </template>
             </el-table-column>
-
+<el-table-column prop="locationId" label="库位" align="center" min-width="150">
+              <template #default="scope">
+                <el-select v-model="scope.row.locationId" placeholder="请选择库位" style="width: 100%"
+                  :disabled="disabledFlag">
+                  <el-option v-for="item in locationOptions" :key="item.id" :label="item.locationName"
+                    :value="item.id" />
+                </el-select>
+              </template>
+            </el-table-column>
             <el-table-column prop="unit" label="单位" align="center" min-width="120">
               <template #default="scope">
                 {{ scope.row.unit }}
@@ -247,9 +249,9 @@ const formRules  = ref({
   warehouseId: [
     { required: true, message: '请选择仓库', trigger: 'change' }
   ],
-  locationId: [
-    { required: true, message: '请选择库位', trigger: 'change' }
-  ],
+  // locationId: [
+  //   { required: true, message: '请选择库位', trigger: 'change' }
+  // ],
 
 })
 
@@ -303,10 +305,15 @@ const getCodeData = async (id) => {
   }
 }
 
-const handleWarehouseSelect = (data) => {
-  console.log('仓库id :>> ', data);
-  // row.warehouseId = selectedNode.id
-  getLocationByProduct(data.id)
+const handleWarehouseSelect = (warehouseId) => {
+  console.log('仓库id :>> ', warehouseId);
+  locationOptions.value  = []
+  productList.value = (productList.value || []).map((row) => ({
+    ...row,
+    locationId: null
+  }))
+  if (!warehouseId) return
+  getLocationByProduct(warehouseId)
 }
 
 // 根据仓库获取库位列表
@@ -467,7 +474,7 @@ const handleCategoryChange = async (val, row) => {
   row.materialCode = ''
   row.materialName = ''
   row.materialSpec = ''
-  row.planQty = 1
+  row.waitInboundQuantity = 1
   row.unit = ''
   //查询所有物料编码数据
   try {
@@ -487,7 +494,7 @@ const onAdd = () => {
     materialType: '',
     materialCode: '',
     materialName: '',
-    planQty: 0,
+    waitInboundQuantity: 0,
     materialSpec: '',
     unit: '',
     remark: '',
@@ -631,7 +638,7 @@ const submitForm = () => {
         if (item.num <= 0) {
           // if (item.quantity <= 0) {
           return ElMessage.warning('数量必须大于0')
-        }else if(item.num > item.planQty){
+        }else if(item.num > item.waitInboundQuantity){
           return ElMessage.warning('入库数量不能大于待入库数量！')
         }
       }
@@ -641,6 +648,7 @@ const submitForm = () => {
         // 主表
         busInboundMain: {
           inboundType: formData.inboundType,//入库类型
+          waitInboundNo: formData.id,
         },
         // 子表
         busInboundDetailList: selectTable.value.map(item => ({
@@ -650,10 +658,10 @@ const submitForm = () => {
           spec: item.materialSpec,
           inventoryType: item.materialType,
           warehouseId: formData.warehouseId,
-          locationId: formData.locationId,
+          locationId: item.locationId,
           unit: item.unit,
           batchNo: item.batchNo,
-          // planQty: item.planQty,
+          // waitInboundQuantity: item.waitInboundQuantity,
           remark: item.remark
         }))
       }

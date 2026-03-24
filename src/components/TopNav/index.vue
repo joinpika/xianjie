@@ -117,6 +117,23 @@ function setVisibleNumber() {
   visibleNumber.value = parseInt(width / 85)
 }
 
+function parseRouteQuery(routeQuery) {
+  if (!routeQuery) return null
+  if (typeof routeQuery === 'object') return routeQuery
+  if (typeof routeQuery !== 'string') return null
+  const text = routeQuery.trim()
+  if (!text) return null
+  const looksJson =
+    (text.startsWith('{') && text.endsWith('}')) ||
+    (text.startsWith('[') && text.endsWith(']'))
+  if (!looksJson) return null
+  try {
+    return JSON.parse(text)
+  } catch (e) {
+    return null
+  }
+}
+
 function handleSelect(key, keyPath) {
   currentIndex.value = key
   const route = routers.value.find(item => item.path === key)
@@ -127,8 +144,8 @@ function handleSelect(key, keyPath) {
     // 没有子路由路径内部打开
     const routeMenu = childrenMenus.value.find(item => item.path === key)
     if (routeMenu && routeMenu.query) {
-      let query = JSON.parse(routeMenu.query)
-      router.push({ path: key, query: query })
+      const query = parseRouteQuery(routeMenu.query)
+      router.push(query ? { path: key, query } : { path: key })
     } else {
       router.push({ path: key })
     }
@@ -197,7 +214,7 @@ onMounted(() => {
 
 /* 背景色隐藏 */
 .topmenu-container.el-menu--horizontal>.el-menu-item:not(.is-disabled):focus, .topmenu-container.el-menu--horizontal>.el-menu-item:not(.is-disabled):hover, .topmenu-container.el-menu--horizontal>.el-submenu .el-submenu__title:hover {
-  background-color: #ffffff;
+  background-color: var(--el-bg-color);
 }
 
 /* 图标右间距 */

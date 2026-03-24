@@ -70,7 +70,7 @@
       <el-table
         :data="tableData"
         style="width: 100%"
-        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        :header-cell-style="{ backgroundColor: 'var(--app-fill-light)' }"
       >
         <el-table-column type="index" align="center" label="序号" width="50" />
 
