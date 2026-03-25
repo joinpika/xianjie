@@ -6,15 +6,15 @@
       <div class="search-box">
         <el-form :inline="true" :model="searchForm">
           <el-form-item label="半成品名称">
-            <el-input v-model="searchForm.productName" placeholder="请输入半成品名称" @keyup.enter="getList" />
+            <el-input v-model="searchForm.materialName" placeholder="请输入半成品名称" @keyup.enter="getList" />
           </el-form-item>
-          <el-form-item label="半成品码">
-            <el-input v-model="searchForm.productCode" placeholder="请输入半成品编码" @keyup.enter="getList" />
+          <el-form-item label="半成品编码">
+            <el-input v-model="searchForm.materialCode" placeholder="请输入半成品编码" @keyup.enter="getList" />
           </el-form-item>
         </el-form>
         <div class="search-btns">
-          <el-button type="primary" icon="Search"  @click="getList">搜索</el-button>
-          <el-button icon="Refresh"  @click="handleReset">重置</el-button>
+          <el-button type="primary" icon="Search" @click="getList">搜索</el-button>
+          <el-button icon="Refresh" @click="handleReset">重置</el-button>
         </div>
       </div>
       <div class="box-line"></div>
@@ -42,12 +42,14 @@
                 <el-table v-loading="loading" :data="tableData" style="width: 100%"
                   :header-cell-style="{ backgroundColor: '#f5f7fa' }">
                   <el-table-column type="index" align="center" label="序号" width="50" />
-                  <el-table-column prop="productCode" label="半成品编码" min-width="120" :show-overflow-tooltip="true"/>
-                  <el-table-column prop="productName" label="半成品名称"min-width="120" :show-overflow-tooltip="true" />
-                  <el-table-column prop="model" label="型号" />
-                  <el-table-column prop="productSpec" label="规格" />
-                  <el-table-column prop="vendorName" label="厂商" />
-                  <el-table-column prop="createTime" label="创建时间" align="center" width="160" />
+                  <el-table-column prop="materialCode" label="半成品编码" min-width="140" align="center"
+                    :show-overflow-tooltip="true" />
+                  <el-table-column prop="materialName" label="半成品名称" min-width="120" align="center"
+                    :show-overflow-tooltip="true" />
+                  <el-table-column prop="model" label="型号" align="center" />
+                  <el-table-column prop="specArea" label="规格" align="center" />
+                  <el-table-column prop="factoryName" label="厂商" align="center" />
+                  <el-table-column prop="createTime" label="创建时间" align="center" min-width="160" />
                   <el-table-column label="操作" width="180" fixed="right" align="center">
                     <template #default="scope">
                       <el-button size="small" type="primary" link
@@ -66,7 +68,6 @@
           </pane>
         </splitpanes>
       </el-row>
-
     </div>
     <!-- (新增/修改/查看)弹窗 -->
     <add-edit ref="rawDialog" @success="getList"></add-edit>
@@ -88,55 +89,57 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import useAppStore from '@/store/modules/app'
+import { ref, reactive, onMounted } from "vue";
+import { ElMessage, ElMessageBox } from "element-plus";
+import useAppStore from "@/store/modules/app";
 import { Splitpanes, Pane } from "splitpanes";
 import "splitpanes/dist/splitpanes.css";
 // import { listBusFileLog } from "@/file/busFileLog.js";
 import addEdit from "./components/addEdit.vue";
 import { finishedProductList, delPost } from "@/api/material/finishedProduct";
 
-const appStore = useAppStore()
+const appStore = useAppStore();
 
-const loading = ref(true)
-const type = ref("")
+const loading = ref(true);
+const type = ref("");
 const searchForm = reactive({
-  productName: "",
-  productCode: "",
+  materialName: "",
+  materialCode: "",
   pageSize: 10,
   pageNum: 1,
   status: 1,
-  productType:"",
-})
-const addFlag = ref(true)
-const deptOptions = ref([])
+  productType: "",
+});
+const addFlag = ref(true);
+const deptOptions = ref([]);
 const defaultProps = reactive({
   children: "children",
   label: "catalogName",
-})
-const threeData = ref("")
-const total = ref(0)
-const tableData = ref([])
-const open = ref(false)
-const titleOpen = ref("新增产品档案分类")
+});
+const threeData = ref("");
+const total = ref(0);
+const tableData = ref([]);
+const open = ref(false);
+const titleOpen = ref("新增产品档案分类");
 const formOpenData = reactive({
   postName: "",
-})
+});
 const rulesOpen = reactive({
-  postName: [
-    { required: true, message: "请输入分类名称", trigger: "blur" },
-  ],
-})
+  postName: [{ required: true, message: "请输入分类名称", trigger: "blur" }],
+});
 
-const tree = ref(null)
-const rawDialog = ref(null)
-const formOpen = ref(null)
+const tree = ref(null);
+const rawDialog = ref(null);
+const formOpen = ref(null);
 
 // 搜索
 const getList = () => {
   loading.value = true;
-  finishedProductList(searchForm).then((res) => {
+  const param = {
+    ...searchForm,
+    materialType: 1,
+  };
+  finishedProductList(param).then((res) => {
     if (res.code === 200) {
       tableData.value = res.rows;
       total.value = res.total;
@@ -145,25 +148,32 @@ const getList = () => {
       }, 500);
     }
   });
-}
+};
 
 // 重置
 const handleReset = () => {
   Object.assign(searchForm, {
-    productName: "",
-    productCode: "",
+    materialName: "",
+    materialCode: "",
     pageSize: 10,
     pageNum: 1,
     status: 1,
-    productType:"",
+    productType: "",
   });
+  addFlag.value = true;
+  type.value = "";
+  // 清空目录树选中
+  if (tree.value) {
+    // 清除当前高亮节点
+    tree.value.setCurrentKey(null);
+  }
   getList();
-}
+};
 
 //新增/修改/查看
 const handleDialog = (actionType, row = null) => {
   rawDialog.value?.openDialog(actionType, row, type.value);
-}
+};
 
 /** 查询产品档案 */
 const getFileTree = () => {
@@ -186,20 +196,20 @@ const getFileTree = () => {
       id: 0,
       catalogName: "产品档案分类",
       children: [
-        { id: 1, catalogName: "半成品" },
-        // { id: 2, catalogName: "前档" },
-        // { id: 3, catalogName: "后档" },
-        // { id: 4, catalogName: "天幕" },
+        { id: 1, catalogName: "边窗" },
+        { id: 2, catalogName: "前档" },
+        { id: 3, catalogName: "后档" },
+        { id: 4, catalogName: "天幕" },
       ],
     },
   ];
-}
+};
 
 // 筛选节点
 const filterNode = (value, data) => {
   if (!value) return true;
   return data.label.indexOf(value) !== -1;
-}
+};
 
 // 节点单击事件
 const handleNodeClick = (data) => {
@@ -209,14 +219,14 @@ const handleNodeClick = (data) => {
     type.value = data.id;
     getList();
   }
-}
+};
 
 // 下架
 const handleDelete = (row) => {
   ElMessageBox.confirm(
     "您确认要下架" +
     "“" +
-    row.productName +
+    row.materialName +
     "”" +
     "产品吗？ 下架后该产品将不再在前端展示，但历史订单和数据会被保留",
     "提示",
@@ -224,7 +234,7 @@ const handleDelete = (row) => {
       confirmButtonText: "确定",
       cancelButtonText: "取消",
       type: "warning",
-    }
+    },
   )
     .then(() => {
       delPost(row.id).then((res) => {
@@ -237,7 +247,7 @@ const handleDelete = (row) => {
     .catch(() => {
       ElMessage.info("已取消删除");
     });
-}
+};
 
 // 组件挂载时执行
 onMounted(() => {
@@ -246,7 +256,6 @@ onMounted(() => {
 });
 </script>
 
-
-<style lang='scss' scoped>
+<style lang="scss" scoped>
 @use "@/styles/material.scss";
 </style>

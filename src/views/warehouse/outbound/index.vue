@@ -3,55 +3,129 @@
     <!-- 搜索区域 -->
     <div class="search-box">
       <el-form :inline="true" :model="searchForm" ref="outBoundFormRef">
-        <el-form-item label="出库日期" prop="dateRange">
-          <el-date-picker v-model="dateRange" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
-            start-placeholder="开始日期" end-placeholder="结束日期" class="form-input" />
+        <el-form-item label="出库单号" prop="outboundNo">
+          <el-select
+            v-model="searchForm.outboundNo"
+            placeholder="请选择出库单号"
+            style="width: 200px"
+            filterable
+          >
+            <!-- <el-option v-for="dict in dict.type.sys_inbound_type" :key="dict.value" :label="dict.label"
+              :value="dict.value"></el-option> -->
+            <el-option
+              v-for="item in orderList"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            ></el-option>
+          </el-select>
         </el-form-item>
-        <el-form-item label="出库类型" prop="outboundType">
+        <el-form-item label="出库日期" prop="dateRange">
+          <el-date-picker
+            v-model="dateRange"
+            value-format="YYYY-MM-DD"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            class="form-input"
+          />
+        </el-form-item>
+        <!-- <el-form-item label="出库类型" prop="outboundType">
           <el-select v-model="searchForm.outboundType" placeholder="请选择">
             <el-option v-for="dict in dict.type.sys_outbound_type" :key="dict.value" :label="dict.label"
               :value="dict.value"></el-option>
           </el-select>
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item>
-          <el-button type="primary" :icon="Search"  @click="getList">搜索</el-button>
-          <el-button :icon="Refresh"  @click="handleReset">重置</el-button>
+          <el-button type="primary" :icon="Search" @click="getList"
+            >搜索</el-button
+          >
+          <el-button :icon="Refresh" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
 
     <!-- 列表相关 -->
     <div class="box-table">
-      <!-- <el-row :gutter="10">
+      <el-row :gutter="10">
         <el-col :span="1.5">
-          <el-button type="primary" :icon="Plus" @click="handleDialog('add')">新增出库单</el-button>
+          <el-button type="primary" :icon="Plus" @click="handleDialog('add')"
+            >新增出库单</el-button
+          >
         </el-col>
-      </el-row> -->
+        <el-col :span="1.5">
+          <el-button type="warning" plain :icon="Download" @click="handleExport"
+            >导出</el-button
+          >
+        </el-col>
+      </el-row>
 
-      <el-table :data="tableData" style="width: 100%; margin-top: 16px;" height="550px" v-loading="loading"
-        :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table
+        :data="tableData"
+        style="width: 100%; margin-top: 16px"
+        height="550px"
+        v-loading="loading"
+        :header-cell-style="{ backgroundColor: 'var(--el-fill-color-light)' }"
+      >
         <el-table-column label="序号" align="center" type="index" width="50" />
         <el-table-column label="出库单号" align="center" prop="outboundNo" />
-        <el-table-column label="出库类型" align="center" prop="inventoryType">
+        <!-- <el-table-column label="出库类型" align="center" prop="inventoryType">
           <template #default="scope">
             {{ getOutboundTypeLabel(scope.row.outboundType) }}
           </template>
+        </el-table-column> -->
+        <!-- <el-table-column label="批次号" align="center" prop="createBy" /> -->
+        <!-- <el-table-column label="仓库" align="center" prop="warehouseName" />
+        <el-table-column label="库位" align="center" prop="locationName" /> -->
+        <el-table-column label="出库类型" align="center" prop="outboundType">
+          <template #default="scope">
+            <span>{{
+              dict.type.sys_outbound_type.find(
+                (item) => item.value == scope.row.outboundType,
+              )?.label || scope.row.outboundType
+            }}</span>
+          </template>
         </el-table-column>
-        <el-table-column label="出库人" align="center" prop="createBy" />
-        <el-table-column label="出库时间" align="center" prop="createTime" />
+        <el-table-column label="出库日期" align="center" prop="outboundDate" />
         <el-table-column label="操作" width="180" fixed="right" align="center">
           <template #default="scope">
-            <el-button size="small" type="primary" link @click="handleDialog('view', scope.row)">查看</el-button>
+            <el-button
+              size="small"
+              type="primary"
+              link
+              @click="handleDetail(scope.row)"
+              >查看</el-button
+            >
           </template>
         </el-table-column>
       </el-table>
 
-      <pagination v-model:page="searchForm.pageNum" v-model:limit="searchForm.pageSize" :total="total"
-        @pagination="getList" />
+      <pagination
+        v-model:page="searchForm.pageNum"
+        v-model:limit="searchForm.pageSize"
+        :total="total"
+        @pagination="getList"
+      />
     </div>
 
+    <el-drawer
+      title="查看详情"
+      v-model="detailDialogVisible"
+      size="80%"
+      direction="rtl"
+      :before-close="handleCloseDetail"
+    >
+      <Detail
+        v-if="detailDialogVisible"
+        ref="detailRef"
+        :detail-data="currentDetailData"
+        @close="handleCloseDetail"
+      />
+    </el-drawer>
+
     <!-- (新增/修改/查看)弹窗 -->
-    <add-edit ref="rawDialogRef" @refreshData="getList" />
+    <add-edit ref="rawDialogRef" @refresh="getList" />
 
     <!-- 导入对话框（暂时注释，保留以备后用） -->
     <!-- <el-dialog :title="upload.title" v-model="upload.open" width="400px" append-to-body>
@@ -92,201 +166,271 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, nextTick, getCurrentInstance } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Plus, Upload } from '@element-plus/icons-vue'
-import { getToken } from '@/utils/auth'
-import addEdit from './components/addEdit.vue'
-import { getBusOutboundList, delBusOutbound } from '@/api/statistics/busInventory.js'
-
+import { ref, reactive, onMounted, nextTick, getCurrentInstance } from "vue";
+import { ElMessage, ElMessageBox } from "element-plus";
+// import { Search, Refresh, Plus, Upload } from '@element-plus/icons-vue'
+import {
+  Search,
+  Refresh,
+  Plus,
+  Download,
+  UploadFilled,
+} from "@element-plus/icons-vue";
+import { getToken } from "@/utils/auth";
+import addEdit from "./components/addEdit.vue";
+import Detail from "./components/detail.vue";
+import {
+  getBusOutboundList,
+  delBusOutbound,
+  exportBusOutbound,
+} from "@/api/statistics/busInventory.js";
+import {
+  listBusOutboundMain,
+  addBusOutboundMain,
+} from "@/api/statistics/BusOutboundMain.js";
 // 字典数据
-const { proxy } = getCurrentInstance()
-const { sys_outbound_type } = proxy.useDict("sys_outbound_type")
+const { proxy } = getCurrentInstance();
+const { sys_outbound_type } = proxy.useDict("sys_outbound_type");
 
 const dict = reactive({
   type: {
-    sys_outbound_type: sys_outbound_type
-  }
-})
+    sys_outbound_type: sys_outbound_type,
+  },
+});
 
 // 响应式数据
-const loading = ref(false)
-const dateRange = ref([])
-const tableData = ref([])
-const total = ref(0)
-const outBoundFormRef = ref(null)
-const rawDialogRef = ref(null)
-const uploadRef = ref(null)
+const loading = ref(false);
+const dateRange = ref([]);
+const tableData = ref([]);
+const total = ref(0);
+const outBoundFormRef = ref(null);
+const rawDialogRef = ref(null);
+const uploadRef = ref(null);
+const detailDialogVisible = ref(false);
+const currentDetailData = ref(null);
+const detailRef = ref(null);
 
 // 搜索表单
 const searchForm = reactive({
-  beginInboundDate: '',
-  endInboundDate: '',
-  inventoryType: '',
+  beginOutboundDate: "",
+  endOutboundDate: "",
+  inventoryType: "",
   pageSize: 10,
-  pageNum: 1
-})
+  pageNum: 1,
+});
+const orderList = ref([]);
 
 // 导入参数（暂时保留以备后用）
 const upload = reactive({
   open: false,
-  title: '',
+  title: "",
   isUploading: false,
   updateSupport: 0,
-  headers: { Authorization: 'Bearer ' + getToken() },
-  url: import.meta.env.VITE_APP_BASE_API + '/system/user/importData'
-})
+  headers: { Authorization: "Bearer " + getToken() },
+  url: import.meta.env.VITE_APP_BASE_API + "/system/user/importData",
+});
 
 // 获取出库类型标签
 const getOutboundTypeLabel = (value) => {
-  const item = dict.type.sys_outbound_type.find(item => item.value == value)
-  return item ? item.label : value
-}
+  const item = dict.type.sys_outbound_type.find((item) => item.value == value);
+  return item ? item.label : value;
+};
 
 // 重置搜索
 const handleReset = () => {
-  dateRange.value = []
-  searchForm.beginInboundDate = ''
-  searchForm.endInboundDate = ''
-  searchForm.inventoryType = ''
-  searchForm.pageNum = 1
+  dateRange.value = [];
+  searchForm.beginOutboundDate = "";
+  searchForm.endOutboundDate = "";
+  searchForm.inventoryType = "";
+  searchForm.pageNum = 1;
 
   // 重置表单
   if (outBoundFormRef.value) {
-    outBoundFormRef.value.resetFields()
+    outBoundFormRef.value.resetFields();
   }
 
-  getList()
-}
+  getList();
+};
+
+// 查看详情
+const handleDetail = (row) => {
+  console.log("打开详情，行数据:", row);
+  currentDetailData.value = row;
+  detailDialogVisible.value = true;
+};
+
+// 关闭详情抽屉
+const handleCloseDetail = () => {
+  detailDialogVisible.value = false;
+  currentDetailData.value = null;
+};
 
 // 获取列表数据
 const getList = async () => {
-  loading.value = true
+  loading.value = true;
 
   // 设置日期范围
   if (dateRange.value && dateRange.value.length === 2) {
-    searchForm.beginInboundDate = dateRange.value[0]
-    searchForm.endInboundDate = dateRange.value[1]
+    searchForm.beginOutboundDate = dateRange.value[0];
+    searchForm.endOutboundDate = dateRange.value[1];
   } else {
-    searchForm.beginInboundDate = ''
-    searchForm.endInboundDate = ''
+    searchForm.beginOutboundDate = "";
+    searchForm.endOutboundDate = "";
   }
 
   try {
-    const res = await getBusOutboundList(searchForm)
+    const res = await listBusOutboundMain(searchForm);
     if (res.code === 200) {
-      tableData.value = res.rows || []
-      total.value = res.total || 0
+      tableData.value = res.rows || [];
+      orderList.value = res.rows.map((item) => ({
+        label: item.outboundNo,
+        value: item.outboundNo,
+      }));
+      total.value = res.total || 0;
     } else {
-      tableData.value = []
-      total.value = 0
-      ElMessage.error(res.msg || '获取列表失败')
+      tableData.value = [];
+      orderList.value = [];
+      total.value = 0;
+      ElMessage.error(res.msg || "获取列表失败");
     }
   } catch (error) {
-    ElMessage.error('获取列表失败')
+    ElMessage.error("获取列表失败");
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-}
+};
 
 // 打开弹窗
 const handleDialog = (type, row = null) => {
   if (rawDialogRef.value) {
-    rawDialogRef.value.openDialog(type, row)
+    rawDialogRef.value.openDialog(type, row);
   }
-}
+};
 
 // 删除
 const handleDelete = (row) => {
-  ElMessageBox.confirm('确定要删除该出库单吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
+  ElMessageBox.confirm("确定要删除该出库单吗？", "提示", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+    type: "warning",
   })
     .then(async () => {
       try {
-        const res = await delBusOutbound(row.id)
+        const res = await delBusOutbound(row.id);
         if (res.code === 200) {
-          ElMessage.success('删除成功')
-          getList()
+          ElMessage.success("删除成功");
+          getList();
         } else {
-          ElMessage.error(res.msg || '删除失败')
+          ElMessage.error(res.msg || "删除失败");
         }
       } catch (error) {
-        ElMessage.error('删除失败')
+        ElMessage.error("删除失败");
       }
     })
     .catch(() => {
-      ElMessage.info('已取消删除')
-    })
-}
+      ElMessage.info("已取消删除");
+    });
+};
 
 // 导入功能（暂时保留以备后用）
 const handleImport = () => {
-  upload.title = '出库导入'
-  upload.open = true
-}
+  upload.title = "出库导入";
+  upload.open = true;
+};
 
 // 下载模板（暂时保留以备后用）
 const importTemplate = () => {
-  download('system/user/importTemplate', {}, `user_template_${new Date().getTime()}.xlsx`)
-}
+  download(
+    "system/user/importTemplate",
+    {},
+    `user_template_${new Date().getTime()}.xlsx`,
+  );
+};
 
 // 文件上传中处理（暂时保留以备后用）
 const handleFileUploadProgress = () => {
-  upload.isUploading = true
-}
+  upload.isUploading = true;
+};
 
 // 文件上传成功处理（暂时保留以备后用）
 const handleFileSuccess = (response) => {
-  upload.open = false
-  upload.isUploading = false
+  upload.open = false;
+  upload.isUploading = false;
   if (uploadRef.value) {
-    uploadRef.value.clearFiles()
+    uploadRef.value.clearFiles();
   }
   ElMessageBox.alert(
     `<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>${response.msg}</div>`,
-    '导入结果',
-    { dangerouslyUseHTMLString: true }
-  )
-  getList()
-}
+    "导入结果",
+    { dangerouslyUseHTMLString: true },
+  );
+  getList();
+};
 
 // 提交上传文件（暂时保留以备后用）
 const submitFileForm = () => {
   if (uploadRef.value) {
-    uploadRef.value.submit()
+    uploadRef.value.submit();
   }
-}
+};
 
-// 导出功能（暂时保留以备后用）
-const handleExport = () => {
-  download('system/user/export', { ...searchForm }, `user_${new Date().getTime()}.xlsx`)
-}
+const handleExport = async () => {
+  const params = {
+    ...searchForm,
+    beginOutboundDate: inboundDate.value[0],
+    endOutboundDate: inboundDate.value[1],
+  };
+  try {
+    const res = await exportBusOutbound(params);
+    downloadFile(res);
+  } catch (e) {
+    console.error(e);
+    ElMessage.error("导出失败");
+  }
+};
+
+const downloadFile = (axiosRes) => {
+  const blob = axiosRes.data || axiosRes;
+  const fileName = `出库明细_${new Date().getTime()}.xlsx`;
+  if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+    window.navigator.msSaveOrOpenBlob(blob, fileName);
+  } else {
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.style.display = "none";
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+  }
+  ElMessage.success("导出成功");
+};
 
 // 通用下载方法
 const download = (url, params, filename) => {
   // 这里需要根据实际项目的下载方法实现
-  console.log('download', url, params, filename)
-  ElMessage.info('导出功能开发中')
-}
+  console.log("download", url, params, filename);
+  ElMessage.info("导出功能开发中");
+};
 
 // 设置字典数据（由父组件调用）
 const setDictData = (dicts) => {
   if (dicts?.sys_outbound_type) {
-    materialTypeOptions.value = dicts.sys_outbound_type
+    materialTypeOptions.value = dicts.sys_outbound_type;
   }
-}
+};
 
 // 初始化
 onMounted(() => {
-  getList()
-})
+  getList();
+});
 
 // 暴露方法给父组件
 defineExpose({
-  setDictData
-})
+  setDictData,
+});
 </script>
 
 <style lang="scss" scoped>

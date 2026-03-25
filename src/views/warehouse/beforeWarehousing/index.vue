@@ -89,19 +89,25 @@
             <span v-show="scope.row.warehousingStatus === 2" style="color: #E6A23C;">部分入库</span>
          </template>
         </el-table-column>
+             <!-- <el-table-column label="质检状态" align="center" prop="status" min-width="120">
+          <template #default="scope">
+             <span v-if="scope.row.warehousingStatus === 0" style="color: #009266" >质检通过</span>
+             <span v-else style="color: #d30000">部分不合格</span>
+          </template>
+        </el-table-column> -->
         <!-- <el-table-column label="备注" align="center" prop="remark" /> -->
         <el-table-column label="操作" align="center" class-name="small-padding" fixed="right" width="180">
           <template #default="scope">
             <el-button link type="primary" @click="handleDetail(scope.row)">查看</el-button>
-            <template v-if="scope.row.status === '质检通过'">
+            <!-- <template v-if="scope.row.warehousingStatus === 0">
                <el-button link type="primary" @click="handlePrintQR(scope.row)">打印二维码</el-button>
                <el-button link type="primary" @click="handleViewBatch(scope.row)">查看批次号</el-button>
-               <!-- <el-button link type="primary" @click="handleQCResult(scope.row)">质检结果</el-button> -->
-            </template>
-            <!-- <template v-else> -->
-               <!-- <el-button link type="primary" @click="handleGenerateBatch(scope.row)">生成批次号</el-button> -->
-               <!-- <el-button link type="primary" @click="handleQC(scope.row)">去质检</el-button> -->
-            <!-- </template> -->
+               <el-button link type="primary" @click="handleQCResult(scope.row)">质检结果</el-button>
+            </template> -->
+            <!-- <template v-else>
+               <el-button link type="primary" @click="handleGenerateBatch(scope.row)">生成批次号</el-button>
+               <el-button link type="primary" @click="handleQC(scope.row)">去质检</el-button>
+            </template> -->
           </template>
         </el-table-column>
       </el-table>
@@ -117,6 +123,7 @@
 
     <!-- (新增/修改/查看)弹窗 -->
     <add-edit ref="rawDialogRef" @refresh="getList"></add-edit>
+    <add-inventory ref="addInventoryRef" @refresh="getList"></add-inventory>
     <Qrcode ref="qrcodeRef" />
     <!-- 导入对话框 -->
     <el-dialog :title="upload.title" v-model="upload.open" width="400px" append-to-body>
@@ -193,9 +200,13 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Upload, Download, Refresh, Printer, Search, View, Cpu, Checked, Document } from '@element-plus/icons-vue'
 import { getToken } from '@/utils/auth'
 import addEdit from './components/addEdit.vue'
+import addInventory from './components/addInventory.vue'
 import { listWmsWaitInbound, addWmsWaitInbound, updateWmsWaitInbound,delWmsWaitInbound } from '@/api/statistics/WmsWaitInbound'
 import { parseTime } from '@/utils/ruoyi'
 import { download } from '@/utils/request'
+import { useRouter } from 'vue-router'  // 1. 在顶部导入
+
+const router = useRouter() 
 
 const detailDialogVisible = ref(false)
 const qualityDialogVisible = ref(false)
@@ -218,6 +229,7 @@ const uploadRef = ref(null)
 const ids = ref([])
 const single = ref(true)
 const multiple = ref(true)
+const addInventoryRef = ref(null)
 
 // 搜索表单
 const searchForm = reactive({
@@ -344,8 +356,14 @@ const handleGenerateBatch = (row) => {
 
 // 去质检
 const handleQC = (row) => {
-  ElMessage.info('功能开发中')
+  //  router.push({
+  //   path: '/Quality/Inspection',
+  // })
+  if (addInventoryRef.value) {
+    addInventoryRef.value.openDialog(row)
+  }
 }
+
 
 // 打印二维码
 const handlePrintQR = (row) => {

@@ -4,10 +4,9 @@
       <el-form-item label="名称" prop="name">
         <el-input v-model="queryParams.name" placeholder="请输入名称" clearable @keyup.enter.native="handleQuery" />
       </el-form-item>
-      <el-form-item label="开始时间" prop="deployTime">
-        <el-date-picker clearable v-model="queryParams.deployTime" type="date" value-format="yyyy-MM-dd"
-          placeholder="选择时间">
-        </el-date-picker>
+      <el-form-item label="开始时间" style="width: 308px">
+        <el-date-picker v-model="dateRange" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
+          start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="Search" size="mini" @click="handleQuery">搜索</el-button>
@@ -36,8 +35,8 @@
       </el-table-column>
       <el-table-column label="流程发起人" align="center">
         <template #default="scope">
-          <label>{{ scope.row.startUserName }} <el-tag type="info"
-              size="small">{{ scope.row.startDeptName }}</el-tag></label>
+          <label>{{ scope.row.startUserName }} <el-tag type="info" size="small">{{ scope.row.startDeptName
+          }}</el-tag></label>
         </template>
       </el-table-column>
       <el-table-column label="接收时间" align="center" prop="createTime" width="180" />
@@ -49,8 +48,8 @@
       </el-table-column>
     </el-table>
 
-    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize"
-      @pagination="getList" />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
   </div>
 </template>
 
@@ -70,7 +69,7 @@ import {
 
 const { proxy } = getCurrentInstance();
 const router = useRouter();
-
+const dateRange = ref([])
 // 遮罩层
 const loading = ref(true);
 // 选中数组
@@ -110,7 +109,12 @@ onMounted(() => {
 /** 查询流程定义列表 */
 function getList() {
   loading.value = true;
-  apiTodoList(queryParams.value).then(response => {
+  const param = {
+    ...queryParams.value,
+    startTime: dateRange.value[0],
+    endTime: dateRange.value[1]
+  }
+  apiTodoList(param).then(response => {
     todoList.value = response.data.records;
     total.value = response.data.total;
     loading.value = false;
@@ -151,12 +155,13 @@ function reset() {
     category: null,
     key: null,
     tenantId: null,
-    deployTime: null,
+    createTime: null,
     derivedFrom: null,
     derivedFromRoot: null,
     parentDeploymentId: null,
     engineVersion: null
   };
+
   proxy.resetForm("form");
 }
 
@@ -169,6 +174,7 @@ function handleQuery() {
 /** 重置按钮操作 */
 function resetQuery() {
   proxy.resetForm("queryForm");
+  dateRange.value = []
   handleQuery();
 }
 

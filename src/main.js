@@ -51,10 +51,7 @@ import DictTag from '@/components/DictTag'
 
 const app = createApp(App)
 
-// vform 表单设计器
-// import vform from '@/components/vform/VFormDesigner.umd.min.js'
-// import '@/components/vform/VFormDesigner.css'
-// 使用 Vue 3 版本
+// vform 表单设计器 (使用 Vue 3 版本 vform3-builds)
 import vform from 'vform3-builds'
 import 'vform3-builds/dist/designer.style.css'
 

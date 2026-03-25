@@ -2,15 +2,15 @@
   <div class="app-container">
     <el-card shadow="never" class="search-wrapper">
       <el-form :model="searchForm" ref="queryRef" :inline="true" v-show="showSearch">
-          <el-form-item label="质检单号" prop="inboundNo">
-            <el-input
-              v-model="searchForm.inboundNo"
-              placeholder="请输入质检单号"
-              clearable
-              style="width: 200px"
-              @keyup.enter="handleQuery"
-            />
-          </el-form-item>
+        <el-form-item label="质检单号" prop="inboundNo">
+          <el-input
+            v-model="searchForm.inboundNo"
+            placeholder="请输入质检单号"
+            clearable
+            style="width: 200px"
+            @keyup.enter="handleQuery"
+          />
+        </el-form-item>
           <el-form-item label="批次号" prop="inboundNo">
           <el-input
             v-model="searchForm.inboundNo"
@@ -20,6 +20,14 @@
             @keyup.enter="handleQuery"
           />
         </el-form-item>
+        <!-- <el-form-item label="入库类型" prop="inventoryType">
+          <el-select v-model="searchForm.inventoryType" placeholder="请选择入库类型" clearable style="width: 200px">
+            <el-option label="成品" :value="0" />
+            <el-option label="半成品" :value="1" />
+            <el-option label="原料" :value="2" />
+            <el-option label="辅料" :value="3" />
+          </el-select>
+        </el-form-item> -->
         <el-form-item label="质检时间" style="width: 308px">
           <el-date-picker
             v-model="dateRange"
@@ -46,31 +54,34 @@
       >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="序号" type="index" width="50" align="center" />
-        <el-table-column label="质检单号" align="center" prop="orderNo" />
-        <el-table-column label="批次号" align="center" prop="type">
+        <el-table-column label="质检单号" align="center" prop="orderNo" min-width="150" :show-overflow-tooltip="true"/>
+        <el-table-column label="批次号" align="center" prop="type"/>
+        <el-table-column label="入库类型" align="center" prop="inboundType" min-width="120">
           <template #default="scope">
-            <el-tag :type="getInventoryTypeTag(scope.row.inventoryType)" effect="plain">{{ scope.row.type }}</el-tag>
+            <span v-if="scope.row.inboundType === '1'" >采购入库</span>
+            <span v-else-if="scope.row.inboundType === '2'" >生产入库</span>
+            <span v-else-if="scope.row.inboundType === '3'" >调拨入库</span>
+            <span v-else-if="scope.row.inboundType === '4'" >退货入库</span>
           </template>
-        </el-table-column>
+          </el-table-column>
+        <el-table-column label="检验总数" align="center" prop="totalQuantity" />
+        <el-table-column label="合格数量" align="center" prop="totalQuantity" />
         <el-table-column label="不合格数量" align="center" prop="totalQuantity" />
-        <el-table-column label="处理方式" align="center" prop="totalQuantity" />
-        <el-table-column label="处理状态" align="center" prop="totalQuantity">
-           <template #default="scope">
-             <el-tag v-if="scope.row.status === '已处理'" type="success" effect="plain">已处理</el-tag>
-             <span v-else style="color: #409EFF">{{ scope.row.status || '待处理' }}</span>
+        <el-table-column label="质检状态" align="center" prop="status" min-width="120">
+          <template #default="scope">
+             <span v-if="scope.row.status === '质检通过'" style="color: #009266" >质检通过</span>
+             <span v-else style="color: #d30000">部分不合格</span>
           </template>
         </el-table-column>
-        <el-table-column label="处理时间" align="center" prop="totalQuantity" />
-        <el-table-column label="创建人" align="center" prop="createBy" />
-        <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+        <el-table-column label="质检时间" align="center" prop="createTime" width="180">
           <template #default="scope">
             <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="280">
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="180" fixed="right">
           <template #default="scope">
-               <el-button link type="primary" @click="handlePrintQR(scope.row)">处理不合格</el-button>
-            <el-button link type="primary" @click="handleDialog('view', scope.row)">查看</el-button>
+            <el-button link type="primary" @click="handleDetail(scope.row)">查看</el-button>
+            <el-button link type="primary" @click="handleBatch(scope.row)">处理不合格品</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -123,16 +134,38 @@
       </template>
     </el-dialog>
 
-    <!-- 查看批次号 -->
-     <el-dialog title="查看批次号" v-model="batchDialogVisible" width="450px">
-      <div class="batch-info">
-        批次号：{{ batchNumber }}
-      </div>
+    <!-- 处理不合格品 -->
+     <el-dialog title="处理不合格品" v-model="batchDialogVisible" width="500px">
+    <el-form :model="batchForm" ref="batchFormRef">
+      <el-form-item label="处理方法" prop="radio">
+        <el-radio-group v-model="batchForm.radio" prop="radio">
+          <el-radio label="1">拒收</el-radio>
+          <el-radio label="2">报废</el-radio>
+        </el-radio-group> 
+      </el-form-item>
+    </el-form>
+     <template #footer>
+       <div class="dialog-footer" style="margin-top: 20px;">
+         <el-button type="primary" @click="handleBatch(batchForm.radio)" size="small">保存</el-button>
+         <el-button size="small" @click="batchDialogVisible = false" type="default">取消</el-button>
+       </div>
+     </template>
      </el-dialog>
+
+    <el-drawer 
+      title="查看详情" 
+      v-model="detailDialogVisible" 
+      size="80%" 
+      direction="rtl"
+      :before-close="handleCloseDetail"
+    >
+      <Detail v-if="detailDialogVisible" ref="detailRef" :detail-data="currentDetailData" @close="handleCloseDetail" />
+    </el-drawer>
   </div>
 </template>
 
 <script setup>
+import Detail from '@/views/Quality/Inspection/components/detail.vue'
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Upload, Download, Refresh, Printer, Search, View, Cpu, Checked, Document } from '@element-plus/icons-vue'
@@ -141,6 +174,9 @@ import addEdit from './components/addEdit.vue'
 import { listBusInboundMain, getBusInboundMainExport, delBusInboundMain } from '@/api/statistics/BusInboundMain'
 import { parseTime } from '@/utils/ruoyi'
 import { download } from '@/utils/request'
+import { useRouter } from 'vue-router'  // 1. 在顶部导入
+
+const router = useRouter() 
 
 // 响应式数据
 const batchNumber = ref('')
@@ -156,6 +192,11 @@ const uploadRef = ref(null)
 const ids = ref([])
 const single = ref(true)
 const multiple = ref(true)
+const detailDialogVisible = ref(false)
+const currentDetailData = ref(null)
+const batchForm = reactive({
+  radio: ''
+})
 
 // 搜索表单
 const searchForm = reactive({
@@ -174,6 +215,28 @@ const upload = reactive({
   headers: { Authorization: 'Bearer ' + getToken() },
   url: import.meta.env.VITE_APP_BASE_API + '/system/user/importData'
 })
+
+const handleBatch = (row) => {
+  router.push({
+    path: '/Quality/unqualified',
+    // query: { id: row.id }
+  })
+  // batchDialogVisible.value = true
+  // batchForm.radio = ''
+}
+// 关闭详情抽屉
+const handleCloseDetail = () => {
+  detailDialogVisible.value = false
+  // qualityDialogVisible.value = false
+  currentDetailData.value = null
+}
+
+// 查看详情
+const handleDetail = (row) => {
+  console.log('打开详情，行数据:', row)
+  currentDetailData.value = row
+  detailDialogVisible.value = true
+}
 
 // 行点击事件（展开/折叠）
 const handleRowClick = (row) => {
@@ -430,15 +493,15 @@ onMounted(() => {
 <style lang="scss" scoped>
 .app-container {
   padding: 20px;
-  background-color: #f5f7fa;
+  background-color: var(--el-fill-color-light);
   min-height: 100vh;
 }
 .search-wrapper {
   margin-bottom: 20px;
-  background-color: #fff;
+  background-color: var(--el-bg-color);
 }
 .table-wrapper {
-  background-color: #fff;
+  background-color: var(--el-bg-color);
   padding: 20px;
 }
 .mb8 {

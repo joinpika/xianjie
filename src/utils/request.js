@@ -51,15 +51,15 @@ service.interceptors.request.use(config => {
   // 是否需要设置 token
   const isToken = (config.headers || {}).isToken === false
 
-    // // 打印当前请求信息
-    // console.log(`[请求] ${config.method.toUpperCase()} ${config.baseURL}${config.url}`);
-    
-    // if (getToken() && !isToken) {
-    //   config.headers["Authorization"] = "Bearer " + getToken();
-    //   console.log('[Token] 已携带token');
-    // } else {
-    //   console.log('[Token] 未携带token', isToken ? '(公开接口)' : '(无token)');
-    // }
+  // // 打印当前请求信息
+  // console.log(`[请求] ${config.method.toUpperCase()} ${config.baseURL}${config.url}`);
+
+  // if (getToken() && !isToken) {
+  //   config.headers["Authorization"] = "Bearer " + getToken();
+  //   console.log('[Token] 已携带token');
+  // } else {
+  //   console.log('[Token] 未携带token', isToken ? '(公开接口)' : '(无token)');
+  // }
 
 
   // 是否需要防止数据重复提交
@@ -156,6 +156,7 @@ service.interceptors.response.use(res => {
     } else if (message.includes("Request failed with status code")) {
       message = "系统接口" + message.slice(-3) + "异常"
     }
+
     // 如果HTTP响应状态码为 401 认证失败
     if (error.response && error.response.status === 401) {
       if (!isRelogin.show) {
@@ -171,7 +172,7 @@ service.interceptors.response.use(res => {
       }
       return Promise.reject('无效的会话，或者会话已过期，请重新登录。')
     }
-    
+
     ElMessage({ message: message, type: 'error', duration: 5 * 1000 })
     return Promise.reject(error)
   }

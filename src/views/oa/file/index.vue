@@ -12,17 +12,17 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button v-hasPermi="['system:dept:add']" type="primary" plain :icon="Plus" size="small"
+        <el-button v-hasPermi="['system:dept:add']" type="primary" plain :icon="Plus" 
           @click="handleAdd">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="info" plain :icon="Sort" size="small" @click="toggleExpandAll">展开/折叠</el-button>
+        <el-button type="info" plain :icon="Sort"  @click="toggleExpandAll">展开/折叠</el-button>
       </el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getFileTree" />
     </el-row>
 
     <el-table v-if="refreshTable" v-loading="loading" :data="deptList" row-key="id" :default-expand-all="isExpandAll"
-      :tree-props="{ children: 'children', hasChildren: 'hasChildren' }" height="600">
+      :tree-props="{ children: 'children', hasChildren: 'hasChildren' }" min-height="600">
       <el-table-column prop="catalogName" label="目录名称" />
       <el-table-column prop="remark" label="备注" />
       <el-table-column label="创建时间" align="center" prop="createTime">
@@ -280,7 +280,7 @@ const parseRoleIds = (val) => {
 }
 
 // 修改按钮操作
-const handleUpdate = (row) => {
+const handleUpdate = async (row) => {
   reset()
 
   Object.assign(form, {
@@ -291,8 +291,30 @@ const handleUpdate = (row) => {
 
   open.value = true
   title.value = "修改目录"
+   try {
+    const response = await listBusFileTreeFa()
+    const treeData = handleTree(response.data, "id")
+    // 过滤掉当前节点及其子节点，防止选择自己或子孙节点造成循环
+    deptOptions.value = filterTree(treeData, row.id)
+  } catch (error) {
+    ElMessage.error('获取目录树失败')
+  }
 }
-
+// 过滤树形结构，排除指定id的节点及其子节点
+const filterTree = (tree, excludeId) => {
+  if (!Array.isArray(tree)) return []
+  
+  return tree.filter(node => {
+    // 排除当前节点
+    if (node.id === excludeId) return false
+    
+    // 递归过滤子节点
+    if (node.children && node.children.length > 0) {
+      node.children = filterTree(node.children, excludeId)
+    }
+    return true
+  })
+}
 // 提交按钮
 const submitForm = () => {
   if (!formRef.value) return

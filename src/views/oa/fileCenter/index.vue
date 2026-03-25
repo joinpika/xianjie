@@ -49,15 +49,15 @@
             </el-form>
             <!-- 操作按钮区域 -->
             <div class="form-function">
-              <el-button type="primary" class="form-btn" size="small" plain :icon="Plus" @click="handleAdd">新建</el-button>
-              <el-button class="form-btn" type="primary" size="small" plain style="margin-right: 18px;" :icon="Download" @click="handleExport">下载</el-button>
+              <el-button type="primary" class="form-btn"  plain :icon="Plus" @click="handleAdd">新建</el-button>
+              <el-button class="form-btn" type="primary"  plain style="margin-right: 18px;" :icon="Download" @click="handleExport">下载</el-button>
             </div>
             <!-- 产品信息表格 -->
             <div class="form-table">
               <el-table 
                 :data="tableData" 
                 style="width: 100%" 
-                :header-cell-style="{ backgroundColor: '#f5f7fa' }" 
+                :header-cell-style="{ backgroundColor: 'var(--app-fill-light)' }" 
                 @selection-change="handleOwnedSelectionChange"
               >
                 <el-table-column type="selection" align="center" label="" width="50" />
@@ -138,21 +138,21 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :xs="24" :sm="24">
-            <el-form-item label="链接地址：" prop="linkAddress" style="width: 100%;">
-              <el-input v-model="formData.linkAddress" placeholder="请输入链接地址" />
+             <el-form-item label="简介：" prop="fileIntro" style="width: 100%;">
+              <el-input v-model="formData.fileIntro" type="textarea" :rows="2" placeholder="请输入简介" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :xs="24" :sm="24">
-            <el-form-item label="简介：" prop="fileIntro" style="width: 100%;">
-              <el-input v-model="formData.fileIntro" type="textarea" :rows="2" placeholder="请输入简介" />
+            <el-form-item label="链接地址：" prop="linkAddress" style="width: 100%;" v-if="formData.contentType === 1">
+              <el-input v-model="formData.linkAddress" placeholder="请输入链接地址" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :xs="24" :sm="24">
-            <el-form-item label="附件" prop="attachmentUrl">
+            <el-form-item label="附件" prop="attachmentUrl" v-if="formData.contentType === 0">
               <multiple-upload v-model="formData.attachmentUrl" @change="handleAttachChange" />
             </el-form-item>
           </el-col>
@@ -205,22 +205,22 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :xs="24" :sm="24">
-            <el-form-item label="链接地址：">
+           <el-form-item label="简介：">
+              <span>{{ viewFormData.fileIntro }}</span>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="10">
+          <el-col :xs="24" :sm="8">
+              <el-form-item label="链接地址：" v-if="viewFormData.contentType === 1">
               <a v-if="viewFormData.linkAddress" :href="viewFormData.linkAddress" target="_blank">{{ viewFormData.linkAddress }}</a>
               <span v-else>无</span>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
-          <el-col :xs="24" :sm="8">
-            <el-form-item label="简介：">
-              <span>{{ viewFormData.fileIntro }}</span>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="10">
           <el-col :xs="24" :sm="24">
-            <el-form-item label="附件:">
+            <el-form-item label="附件:" v-if="viewFormData.contentType === 0">
               <div class="file-list">
                 <div v-for="(file, index) in viewFormData.fileAttachmentList" :key="index" class="file-item">
                   <a :href="file.filePath" class="file-link" target="_blank" :download="file.filePath || 'file'">{{ file.fileName }}</a>
@@ -337,28 +337,10 @@ const formRules = reactive({
     { required: true, message: '请选择创建时间', trigger: 'change' }
   ],
   linkAddress: [
-    { 
-      validator: (rule, value, callback) => {
-        if (formData.contentType == 1 && !value) {
-          callback(new Error('请输入链接地址'))
-        } else {
-          callback()
-        }
-      }, 
-      trigger: 'blur' 
-    }
+    { required: true, message: '请输入链接地址', trigger: 'blur' }
   ],
   attachmentUrl: [
-    { 
-      validator: (rule, value, callback) => {
-        if (formData.contentType == 0 && (!value || value.length === 0)) {
-          callback(new Error('请上传附件'))
-        } else {
-          callback()
-        }
-      }, 
-      trigger: 'change' 
-    }
+    { required: true, message: '请上传附件', trigger: 'change' }
   ]
 })
 
@@ -447,6 +429,7 @@ watch(threeData, (val) => {
 
 // 获取列表数据
 const getList = async () => {
+  console.log("searchForm",searchForm)
   try {
     const res = await listBusFile(searchForm)
     if (res.code === 200) {
@@ -702,7 +685,7 @@ onMounted(() => {
 
 .product-info-container {
   padding: 20px;
-  background-color: #fff;
+  background-color: var(--app-bg-card);
 }
 
 .search-section {

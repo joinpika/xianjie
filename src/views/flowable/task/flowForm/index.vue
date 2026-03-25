@@ -3,6 +3,7 @@
     <div style="position: relative; height: calc(100vh - 84px);">
       <v-form-designer ref="vfDesigner" :designer-config="designerConfig">
       </v-form-designer>
+      <!-- 保留原来的悬浮按钮 -->
       <div
         style="position: absolute; top: 8px; right: 8px; z-index: 9999; display: flex; align-items: center; background: #fff; padding: 0 10px; border-radius: 4px;">
         <el-button type="primary" size="small" @click="saveFormJson"><i class="el-icon-s-promotion" />保存</el-button>

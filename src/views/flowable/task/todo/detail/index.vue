@@ -126,7 +126,7 @@
 </template>
 
 <script setup name="Record">
-import { ref, reactive, toRefs, getCurrentInstance, onMounted, nextTick} from 'vue';
+import { ref, reactive, toRefs, getCurrentInstance, onMounted, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
 import { flowRecord } from "@/api/flowable/finished";
 import FlowUser from '@/components/flow/User';

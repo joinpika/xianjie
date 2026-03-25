@@ -1,13 +1,13 @@
 <template>
   <div>
     <el-dialog v-loading="loading" :title="title" v-model="showDialog" width="800px" @close="cancel"
-      class="dialog-material">
-      <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
+      class="dialog-material" destroy-on-close>
+      <el-form ref="formRef" :model="formData" label-width="110px" :rules="formRules">
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item label="仓库名称" prop="warehouseId">
-              <treeselect v-model="formData.warehouseId" :options="warehouseOptions" :normalizer="normalizer"
-                placeholder="选择仓库" :disabled="disabledFlag" @select="handleWarehouseChange" />
+              <treeselect :key="formData.id || 'new_ts'" v-model="formData.warehouseId" :options="warehouseOptions"
+                :normalizer="normalizer" placeholder="选择仓库" :disabled="disabledFlag" @select="handleWarehouseChange" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -45,10 +45,16 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
+            <el-form-item label="入库日期" prop="inboundDate">
+              <el-date-picker style="width: 100%;" v-model="formData.inboundDate" type="date" placeholder="选择入库日期"
+                value-format="YYYY-MM-DD" :disabled="disabledFlag" />
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="12">
             <el-form-item label="车型" prop="model">
               <el-input v-model="formData.model" placeholder="请输入车型" :disabled="disabledFlag" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
         </el-row>
 
         <el-row :gutter="10">
@@ -94,17 +100,12 @@
         </el-row>
 
         <el-row :gutter="10">
-          <el-col :span="12">
-            <el-form-item label="入库日期" prop="inboundDate">
-              <el-date-picker style="width: 100%;" v-model="formData.inboundDate" type="date" placeholder="选择入库日期"
-                value-format="YYYY-MM-DD" :disabled="disabledFlag" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
+
+          <!-- <el-col :span="12">
             <el-form-item label="主机工厂" prop="hostFactory">
               <el-input v-model="formData.hostFactory" placeholder="请输入主机工厂" :disabled="disabledFlag" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
         </el-row>
 
         <el-row>
@@ -271,14 +272,12 @@ const setDictData = (dicts) => {
 }
 
 // 打开对话框
-const openDialog = (type, row = null) => {
-  showDialog.value = true
-
-  // 重置表单
+const openDialog = async (type, row = null) => {
+  // 先重置表单（不要急着弹窗，在后台把数据准备好）
   resetFormData()
 
-  // 获取仓库树形结构
-  getWarehouseTree()
+  // 获取仓库树形结构，使用 await 确保选项加载完毕再绑定数据
+  await getWarehouseTree()
 
   if (type === 'add') {
     title.value = '新增库存信息'
@@ -289,19 +288,23 @@ const openDialog = (type, row = null) => {
     if (row) {
       Object.assign(formData, { ...row })
       if (row.warehouseId) {
-        getLocationList(row.warehouseId)
+        await getLocationList(row.warehouseId)
       }
     }
   } else if (type === 'view') {
     title.value = '查看库存信息'
     disabledFlag.value = true
+    console.log("查看row", row)
     if (row) {
       Object.assign(formData, { ...row })
       if (row.warehouseId) {
-        getLocationList(row.warehouseId)
+        await getLocationList(row.warehouseId)
       }
     }
   }
+
+  // ==== 核心修复：数据填充完毕后，再展示弹窗，规避组件渲染时的各类时序 Bug ====
+  showDialog.value = true
 
   // 清除校验（仅在非查看时需要）
   nextTick(() => {
@@ -336,7 +339,7 @@ const cancel = () => {
   showDialog.value = false
   resetFormData()
   title.value = '新增库存信息'
-  warehouseOptions.value = []
+  // warehouseOptions.value = [] // 移除，避免清空选项导致treeselect缓存bug
   locationOptions.value = []
 
   nextTick(() => {

@@ -5,6 +5,33 @@
 @use './btn.scss';
 @use './ruoyi.scss';
 
+:root {
+  --app-bg-page: #F3F3F3;
+  --app-bg-card: #ffffff;
+  --app-bg-gray: #F3F3F3;
+  --app-fill-light: #f5f7fa;
+  --app-text-primary: #303133;
+
+  /* 用于警告/提示模块的配色 */
+  --app-alert-bg: #e6f7ff;
+  --app-alert-border: #bae7ff;
+  --app-alert-text: #409EFF;
+}
+
+
+html.dark {
+  --app-bg-page: var(--el-bg-color-page);
+  --app-bg-card: var(--el-bg-color);
+  --app-bg-gray: var(--el-fill-color);
+  --app-fill-light: var(--el-fill-color-light);
+  --app-text-primary: var(--el-text-color-primary);
+
+  /* 暗黑模式下的提示模块配色 */
+  --app-alert-bg: #18222c;
+  --app-alert-border: #233548;
+  --app-alert-text: #409EFF;
+}
+
 body {
   height: 100%;
   -moz-osx-font-smoothing: grayscale;
@@ -105,7 +132,7 @@ div:focus {
 }
 
 aside {
-  background: #eef1f6;
+  background: var(--app-bg-gray);
   padding: 8px 24px;
   margin-bottom: 20px;
   border-radius: 2px;
@@ -113,7 +140,7 @@ aside {
   line-height: 32px;
   font-size: 16px;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
-  color: #2c3e50;
+  color: var(--app-text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
@@ -176,7 +203,7 @@ aside {
 
   .subtitle {
     font-size: 20px;
-    color: #fff;
+    color: var(--el-bg-color);
   }
 
   &.draft {
@@ -221,21 +248,21 @@ aside {
 
 .container {
   padding: 10px 15px;
-  background-color: #F3F3F3;
+  background-color: var(--app-bg-page);
   height: 91vh;
   overflow: hidden;
 }
 
 .padding-form {
   padding: 10px 20px;
-  background-color: #fff;
+  background-color: var(--app-bg-card);
   border-radius: 10px;
 }
 
 .form-bg-gray {
   margin: 10px 0;
   border-radius: 10px;
-  background-color: #F3F3F3;
+  background-color: var(--app-bg-gray);
   padding: 10px;
 }
 
@@ -279,7 +306,7 @@ aside {
 .form-head {
   padding-top: 30px;
   border-radius: 10px;
-  background-color: #fff;
+  background-color: var(--el-bg-color);
 }
 
 // 搜索框
@@ -295,14 +322,14 @@ aside {
 .form-function {
   margin: 10px 0;
   border-radius: 10px;
-  background-color: #fff;
+  background-color: var(--app-bg-card);
   padding: 10px;
 }
 
 .form-table {
   margin: 10px 0;
   border-radius: 10px;
-  background-color: #fff;
+  background-color: var(--app-bg-card);
   padding: 10px;
 }
 
@@ -339,7 +366,7 @@ aside {
   bottom: 0;
   left: 0;
   right: 0;
-  background-color: #fff;
+  background-color: var(--app-bg-card);
   padding: 20px;
   box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
   z-index: 100;
@@ -348,7 +375,7 @@ aside {
 
 .form-submit {
   padding: 10px;
-  background-color: #fff;
+  background-color: var(--app-bg-card);
   text-align: center;
   position: fixed;
   bottom: 0;
@@ -357,6 +384,12 @@ aside {
   line-height: 50px;
   box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
   z-index: 1000;
+}
+
+/* 表头浅灰在暗夜模式下自动变暗 */
+.el-table thead th.el-table__cell {
+  background-color: var(--app-fill-light) !important;
+  color: var(--app-text-primary) !important;
 }
 
 .form-btn-function {

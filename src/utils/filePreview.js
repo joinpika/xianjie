@@ -1,6 +1,7 @@
 /**
  * 文件预览工具函数
  */
+import { encode } from 'js-base64'
 
 // KKFileView服务地址（根据实际部署情况修改）
 const KK_FILE_VIEW_URL = 'http://118.195.141.67:80'
@@ -15,15 +16,21 @@ const KK_FILE_VIEW_URL = 'http://118.195.141.67:80'
  * @param {string} customKKFileViewUrl - 自定义KKFileView服务地址（可选）
  */
 export function previewFileWithKKFileView(fileUrl, customKKFileViewUrl = KK_FILE_VIEW_URL) {
+  console.log('previewFileWithKKFileView', fileUrl)
   if (!fileUrl) {
     console.error('文件URL不能为空')
     return
   }
 
+  // if (!fileUrl.includes('http')) {
+  // fileUrl = `${location.origin}/api/` + fileUrl
+  // fileUrl = `https://kaisheng17.t.chinabeiruan.com:3443/api/` + fileUrl
+  // }
   // 对文件URL进行Base64编码，使用UTF-8编码方式
-  // const originUrl = encodeURIComponent(fileUrl)
-  // 使用浏览器原生的 btoa 和 encodeURIComponent 来进行 Base64 编码，解决 Vue 3 中 Buffer 报错问题
-  const base64Url = window.btoa(unescape(encodeURIComponent(fileUrl)))
+  // 使用 js-base64 库来进行 Base64 编码，解决 Vue 3 中 Buffer 报错问题和中文 URL 编码问题
+  // const base64Url = Buffer.from(fileUrl, 'utf-8').toString('base64')
+  // const base64Url = window.btoa(unescape(encodeURIComponent(fileUrl)))
+  const base64Url = encode(fileUrl)
   // 再次编码，防止base64中的特殊字符（如+、/、=）在URL传输中出现问题
   const encodedUrl = encodeURIComponent(base64Url)
 

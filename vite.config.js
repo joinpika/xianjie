@@ -3,7 +3,7 @@ import path from 'path'
 import createVitePlugins from './vite/plugins'
 
 // const baseUrl = 'http://localhost:8080'
-const baseUrl = 'https://kaisheng.t.chinabeiruan.com:3443' // 后端接口
+const baseUrl = 'https://kaisheng17.t.chinabeiruan.com:3443' // 后端接口
 // const baseUrl = 'http://192.168.1.187:8091' // 后端接口
 
 // https://vitejs.dev/config/

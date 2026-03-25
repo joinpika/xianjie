@@ -3,7 +3,7 @@
     <el-dialog :title="title" v-model="showDialog" width="800px" @close="cancel" class="dialog-material">
       <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
         <el-row :gutter="10">
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item label="仓库名称" prop="warehouseId">
               <el-tree-select v-model="formData.warehouseId" :data="deptOptions"
                 :props="{ label: 'warehouseName', value: 'id', children: 'children' }" placeholder="请选择仓库名称"
@@ -11,16 +11,16 @@
                 :default-expand-all="true" node-key="id" value-key="id" :check-strictly="true" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item label="库位名称" prop="locationName">
               <el-input v-model="formData.locationName" placeholder="请输入库位名称" :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <!-- <el-col :span="8">
             <el-form-item label="库位编码" prop="locationCode">
               <el-input v-model="formData.locationCode" placeholder="请输入库位编码" :disabled="disabledFlag" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
         </el-row>
         <el-row>
           <el-col :span="24">
@@ -61,7 +61,7 @@ const loadingFlag = ref(false)
 
 const formData = reactive({
   locationName: "",
-  locationCode: "",
+  // locationCode: "",
   warehouseId: undefined,
   remark: "",
 })
@@ -73,9 +73,9 @@ const formRules = reactive({
   locationName: [
     { required: true, message: "请输入库位名称", trigger: "blur" },
   ],
-  locationCode: [
-    { required: true, message: "请输入库位编码", trigger: "blur" },
-  ],
+  // locationCode: [
+  //   { required: true, message: "请输入库位编码", trigger: "blur" },
+  // ],
 })
 
 onMounted(() => {
@@ -151,7 +151,7 @@ const cancel = () => {
   showDialog.value = false
   Object.assign(formData, {
     locationName: "",
-    locationCode: "",
+    // locationCode: "",
     warehouseId: "",
     remark: "",
   })

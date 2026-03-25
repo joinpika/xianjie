@@ -51,6 +51,7 @@ const props = defineProps({
     default: () => ({})
   }
 })
+console.log('props.detailData :>> ', props.detailData)
 // 字典数据
 const { proxy } = getCurrentInstance()
 const { material_type } = proxy.useDict("material_type")

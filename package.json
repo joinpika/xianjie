@@ -1,8 +1,8 @@
 {
   "name": "ruoyi",
   "version": "3.9.1",
-  "description": "WMS仓储管理系统",
-  "author": "",
+  "description": "生产运营管理系统",
+  "author": "若依",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -31,6 +31,7 @@
     "fuse.js": "7.1.0",
     "highlight.js": "^11.11.1",
     "inherits": "^2.0.4",
+    "js-base64": "^3.7.8",
     "js-beautify": "1.15.4",
     "js-cookie": "3.0.5",
     "jsencrypt": "3.3.2",

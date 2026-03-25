@@ -4,7 +4,7 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
         <el-form-item label="文件名称：">
-          <el-input v-model="searchForm.fileTypeName" placeholder="请输入" class="form-input" @keyup.enter="getList" />
+          <el-input v-model="searchForm.fileName" placeholder="请输入" class="form-input" @keyup.enter="getList" />
         </el-form-item>
         <el-form-item label="保密程度：">
           <el-select v-model="searchForm.fileLevel" filterable clearable placeholder="请选择" class="form-input"
@@ -173,7 +173,7 @@ const excelExport = ref(null)
 
 // 搜索表单
 const searchForm = reactive({
-  fileTypeName: '',
+  fileName: '',
   fileLevel: '',
   fileCatalogName: '',
   status: 1,
@@ -255,7 +255,7 @@ const getList = async () => {
 
 // 重置搜索
 const handleReset = () => {
-  searchForm.fileTypeName = ''
+  searchForm.fileName = ''
   searchForm.fileLevel = ''
   searchForm.fileCatalogName = ''
   searchForm.pageSize = 10
