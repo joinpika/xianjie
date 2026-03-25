@@ -51,10 +51,11 @@
                     </template>
                   </el-table-column>
                   <el-table-column prop="itemCode" label="物料编码" align="center" min-width="100" />
-                  <el-table-column prop="itemName" label="物料名称" width="150" :show-overflow-tooltip="true" />
-                  <el-table-column prop="stockQuantity" label="当前库存数量" align="center" width="150" />
+                  <el-table-column prop="itemName" label="物料名称" align="center" min-width="150"
+                    :show-overflow-tooltip="true" />
+                  <el-table-column prop="stockQuantity" label="当前库存数量" align="center" min-width="150" />
                   <el-table-column prop="unit" label="单位" align="center" />
-                  <el-table-column prop="updateTime" label="最后操作时间" align="center" width="160" />
+                  <el-table-column prop="updateTime" label="最后操作时间" align="center" min-width="160" />
                   <el-table-column label="操作" width="180" fixed="right" align="center">
                     <template #default="scope">
                       <el-button size="small" type="primary" link

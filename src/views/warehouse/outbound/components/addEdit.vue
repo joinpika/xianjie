@@ -1,19 +1,8 @@
 <template>
   <div>
-    <el-dialog
-      :title="title"
-      v-model="showDialog"
-      width="1100px"
-      @close="cancel"
-      class="dialog-material"
-      v-loading="showLoading"
-    >
-      <el-form
-        ref="formRef"
-        :model="formData"
-        label-width="100px"
-        :rules="formRules"
-      >
+    <el-dialog :title="title" v-model="showDialog" width="1100px" @close="cancel" class="dialog-material"
+      v-loading="showLoading">
+      <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
         <el-row :gutter="10">
           <el-col :span="12"> </el-col>
         </el-row>
@@ -21,19 +10,10 @@
         <el-row :gutter="10">
           <el-col :span="6">
             <el-form-item label="出库类型" prop="outboundType">
-              <el-select
-                v-model="formData.outboundType"
-                placeholder="请选择出库类型"
-                clearable
-                style="width: 100%"
-                :disabled="disabledFlag"
-              >
-                <el-option
-                  v-for="item in dict.type.sys_outbound_type"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
+              <el-select v-model="formData.outboundType" placeholder="请选择出库类型" clearable style="width: 100%"
+                :disabled="disabledFlag">
+                <el-option v-for="item in dict.type.sys_outbound_type" :key="item.value" :label="item.label"
+                  :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -90,133 +70,54 @@
 
         <!-- 入库明细表格 -->
         <div class="first-text">
-          <el-table
-            :data="productList"
-            style="width: 100%; margin-top: 10px"
-            :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-          >
-            <el-table-column
-              prop="materialType"
-              label="物料分类"
-              align="center"
-              min-width="150"
-            >
+          <el-table :data="productList" style="width: 100%; margin-top: 10px"
+            :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+            <el-table-column prop="materialType" label="物料分类" align="center" min-width="150">
               <template #default="scope">
-                <el-select
-                  v-model="scope.row.materialType"
-                  placeholder="请选择物料分类"
-                  style="width: 100%"
-                  :disabled="disabledFlag"
-                  @change="(val) => handleCategoryChange(val, scope.row)"
-                >
-                  <el-option
-                    v-for="item in dict.type.material_type"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"
-                  />
+                <el-select v-model="scope.row.materialType" placeholder="请选择物料分类" style="width: 100%"
+                  :disabled="disabledFlag" @change="(val) => handleCategoryChange(val, scope.row)">
+                  <el-option v-for="item in dict.type.material_type" :key="item.value" :label="item.label"
+                    :value="item.value" />
                 </el-select>
               </template>
             </el-table-column>
-            <el-table-column
-              prop="materialCode"
-              label="物料编码"
-              align="center"
-              min-width="150"
-            >
+            <el-table-column prop="materialCode" label="物料编码" align="center" min-width="150">
               <template #default="scope">
-                <el-select
-                  v-model="scope.row.materialCode"
-                  placeholder="请选择"
-                  clearable
-                  filterable
-                  @change="getSelectByCode(scope.row)"
-                  :disabled="disabledFlag"
-                  style="width: 100%"
-                >
-                  <el-option
-                    v-for="item in scope.row.productCodeOptions"
-                    :key="item.productCode"
-                    :label="item.productCode"
-                    :value="item.productCode"
-                  />
+                <el-select v-model="scope.row.materialCode" placeholder="请选择" clearable filterable
+                  @change="getSelectByCode(scope.row)" :disabled="disabledFlag" style="width: 100%">
+                  <el-option v-for="item in scope.row.productCodeOptions" :key="item.productCode"
+                    :label="item.productCode" :value="item.productCode" />
                 </el-select>
               </template>
             </el-table-column>
 
-            <el-table-column
-              prop="materialName"
-              label="物料名称"
-              align="center"
-              min-width="150"
-            >
+            <el-table-column prop="materialName" label="物料名称" align="center" min-width="150">
               <template #default="scope">
-                <el-input
-                  v-model="scope.row.materialName"
-                  disabled
-                  size="small"
-                />
+                <el-input v-model="scope.row.materialName" disabled size="small" />
               </template>
             </el-table-column>
 
-            <el-table-column
-              prop="materialSpec"
-              label="规格型号"
-              align="center"
-              min-width="150"
-            >
+            <el-table-column prop="materialSpec" label="规格型号" align="center" min-width="150">
               <template #default="scope">
-                <el-input
-                  v-model="scope.row.materialSpec"
-                  disabled
-                  size="small"
-                />
+                <el-input v-model="scope.row.materialSpec" disabled size="small" />
               </template>
             </el-table-column>
 
-            <el-table-column
-              prop="totalQuantity"
-              label="库存总数量"
-              align="center"
-              min-width="150"
-            >
+            <el-table-column prop="totalQuantity" label="库存总数量" align="center" min-width="150">
               <template #default="scope">
-                <el-input
-                  v-model="scope.row.totalQuantity"
-                  disabled
-                  size="small"
-                />
+                <el-input v-model="scope.row.totalQuantity" disabled size="small" />
               </template>
             </el-table-column>
 
-            <el-table-column
-              prop="quantity"
-              label="出库数量"
-              align="center"
-              min-width="120"
-            >
+            <el-table-column prop="quantity" label="出库数量" align="center" min-width="120">
               <template #default="scope">
-                <el-input-number
-                  v-model="scope.row.quantity"
-                  :min="scope.row.totalQuantity > 0 ? 1 : 0"
-                  :precision="0"
-                  controls-position="right"
-                  :max="
-                    scope.row.totalQuantity > 0 ? scope.row.totalQuantity : 0
-                  "
-                  size="small"
-                  :disabled="disabledFlag || !(scope.row.totalQuantity > 0)"
-                  style="width: 100%"
-                />
+                <el-input-number v-model="scope.row.quantity" :min="scope.row.totalQuantity > 0 ? 1 : 0" :precision="0"
+                  controls-position="right" :max="scope.row.totalQuantity > 0 ? scope.row.totalQuantity : 0
+                    " size="small" :disabled="disabledFlag || !(scope.row.totalQuantity > 0)" style="width: 100%" />
               </template>
             </el-table-column>
 
-            <el-table-column
-              prop="unit"
-              label="单位"
-              align="center"
-              min-width="120"
-            >
+            <el-table-column prop="unit" label="单位" align="center" min-width="120">
               <template #default="scope">
                 <el-input v-model="scope.row.unit" disabled size="small" />
               </template>
@@ -232,35 +133,16 @@
                 <el-input v-model="scope.row.batchNo" disabled size="small" />
               </template>
             </el-table-column> -->
-            <el-table-column
-              prop="remark"
-              label="备注"
-              align="center"
-              min-width="120"
-            >
+            <el-table-column prop="remark" label="备注" align="center" min-width="120">
               <template #default="scope">
-                <el-input
-                  v-model="scope.row.remark"
-                  size="small"
-                  :disabled="disabledFlag"
-                />
+                <el-input v-model="scope.row.remark" size="small" :disabled="disabledFlag" />
               </template>
             </el-table-column>
 
-            <el-table-column
-              label="操作"
-              width="100"
-              fixed="right"
-              align="center"
-            >
+            <el-table-column label="操作" width="100" fixed="right" align="center">
               <template #default="scope">
-                <el-button
-                  type="danger"
-                  link
-                  size="small"
-                  :disabled="disabledFlag"
-                  @click="handleDeleteForm(scope.$index)"
-                >
+                <el-button type="danger" link size="small" :disabled="disabledFlag"
+                  @click="handleDeleteForm(scope.$index)">
                   删除
                 </el-button>
               </template>
@@ -268,14 +150,7 @@
           </el-table>
 
           <div class="first-text" style="margin-top: 10px">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="Plus"
-              :disabled="disabledFlag"
-              plain
-              @click="onAdd"
-            >
+            <el-button type="primary" size="small" :icon="Plus" :disabled="disabledFlag" plain @click="onAdd">
               新增一项
             </el-button>
           </div>
@@ -284,13 +159,7 @@
 
       <template #footer>
         <div class="dialog-footer">
-          <el-button
-            size="small"
-            type="primary"
-            v-if="!disabledFlag"
-            @click="submitForm"
-            :loading="loading"
-          >
+          <el-button size="small" type="primary" v-if="!disabledFlag" @click="submitForm" :loading="loading">
             保存
           </el-button>
           <el-button size="small" @click="cancel">
@@ -666,14 +535,16 @@ const submitForm = () => {
       }
 
       for (let item of productList.value) {
+        console.log("库存总数量", item.totalQuantity)
+        console.log("出库数量", item.quantity)
         if (!item.materialCode || !item.totalQuantity || !item.materialType) {
           return ElMessage.warning("请完善出库信息");
         }
-        if (item.totalQuantity <= 0) {
+        if (item.quantity <= 0) {
           // if (item.quantity <= 0) {
           return ElMessage.warning("出库数量必须大于0");
         }
-        if (item.totalQuantity > item.quantity) {
+        if (item.totalQuantity < item.quantity) {
           // if (item.quantity <= 0) {
           return ElMessage.warning("出库数量不能大于库存总数量");
         }

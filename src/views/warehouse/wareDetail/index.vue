@@ -5,8 +5,9 @@
       <el-form :model="searchForm" :label-width="labelWidth" :inline="true">
         <el-form-item label="操作类型" prop="billType">
           <el-select v-model="searchForm.billType" placeholder="请选择操作类型" clearable filterable>
-            <el-option v-for="dist in dist.type.operation_type" :key="dist.value" :label="dist.label" :value="dist.value" />
-         </el-select>
+            <el-option v-for="dist in dist.type.operation_type" :key="dist.value" :label="dist.label"
+              :value="dist.value" />
+          </el-select>
         </el-form-item>
         <el-form-item label="操作单号" prop="billNo">
           <el-input v-model="searchForm.billNo" placeholder="请输入操作单号" clearable style="width: 200px"
@@ -17,19 +18,17 @@
             <el-option v-for="item in wareOptions" :key="item.value" :label="item.label" :value="item.value" />
          </el-select>
         </el-form-item> -->
-         <el-form-item label="仓库" prop="warehouseId">
-              <el-tree-select v-model="searchForm.warehouseId" :data="warehouseOptions"
-                :props="{ label: 'warehouseName', value: 'id', children: 'children' }" placeholder="请选择仓库"
-                style="width: 200px"
-                @node-click="(data) => handleWarehouseSelect(data)" :filterable="true" :clearable="true"
-                :default-expand-all="true" node-key="id" value-key="id" :check-strictly="true"/>
-            </el-form-item>
-             <el-form-item label="库位" prop="locationId">
-               <el-select v-model="searchForm.locationId" placeholder="请选择库位" style="width: 200px">
-                  <el-option v-for="item in locationOptions" :key="item.id" :label="item.locationName"
-                    :value="item.id" />
-                </el-select>
-            </el-form-item>
+        <el-form-item label="仓库" prop="warehouseId">
+          <el-tree-select v-model="searchForm.warehouseId" :data="warehouseOptions"
+            :props="{ label: 'warehouseName', value: 'id', children: 'children' }" placeholder="请选择仓库"
+            style="width: 200px" @change="handleWarehouseChange" :filterable="true" :clearable="true"
+            :default-expand-all="true" node-key="id" value-key="id" :check-strictly="true" />
+        </el-form-item>
+        <el-form-item label="库位" prop="locationId">
+          <el-select v-model="searchForm.locationId" placeholder="请选择库位" style="width: 200px" clearable filterable>
+            <el-option v-for="item in locationOptions" :key="item.id" :label="item.locationName" :value="item.id" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="物料名称" prop="materialName">
           <el-input v-model="searchForm.materialName" placeholder="请输入物料名称" clearable style="width: 200px"
             @keyup.enter="getList" />
@@ -38,11 +37,11 @@
           <el-input v-model="searchForm.materialCode" placeholder="请输入物料编码" clearable style="width: 200px"
             @keyup.enter="getList" />
         </el-form-item>
-         <el-form-item label="批次号" prop="batchNo">
+        <el-form-item label="批次号" prop="batchNo">
           <el-input v-model="searchForm.batchNo" placeholder="请输入批次号" clearable style="width: 200px"
             @keyup.enter="getList" />
         </el-form-item>
-        <el-form-item label="操作时间" >
+        <el-form-item label="操作时间">
           <el-date-picker v-model="dateRange" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
             start-placeholder="开始日期" end-placeholder="结束日期" style="width: 200px"></el-date-picker>
         </el-form-item>
@@ -57,22 +56,23 @@
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="index" align="center" label="序号" width="50" />
-        
+
         <el-table-column prop="billType" label="操作类型" align="center">
           <template #default="scope">
-            <span>{{ dist.type.operation_type.find(item => String(item.value) === String(scope.row.billType))?.label || '--' }}</span>
+            <span>{{dist.type.operation_type.find(item => String(item.value) === String(scope.row.billType))?.label ||
+              '--'}}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="billNo" label="操作单号" align="center" min-width="130px"/>
-        <el-table-column prop="materialName" label="物料名称" align="center" min-width="120px"/>
-        <el-table-column prop="materialCode" label="物料编码" align="center" min-width="125px"/>
+        <el-table-column prop="billNo" label="操作单号" align="center" min-width="130px" />
+        <el-table-column prop="materialName" label="物料名称" align="center" min-width="120px" />
+        <el-table-column prop="materialCode" label="物料编码" align="center" min-width="125px" />
         <el-table-column prop="specModel" label="规格" align="center" />
         <el-table-column prop="warehouseName" label="仓库名称" align="center" />
         <!-- <el-table-column prop="warehouseCode" label="仓库编号" align="center" min-width="145px"/> -->
         <el-table-column prop="locationName" label="库位名称" align="center" />
         <!-- <el-table-column prop="locationCode" label="库位编号" align="center" min-width="130px"/> -->
         <el-table-column prop="quantity" label="数量" align="center" />
-        <el-table-column prop="batchNo" label="批次号" align="center" :show-overflow-tooltip="true"/>
+        <el-table-column prop="batchNo" label="批次号" align="center" :show-overflow-tooltip="true" />
         <!-- <el-table-column prop="productionDate" label="生产日期" align="center" />
         <el-table-column prop="expireDate" label="过期日期" align="center" /> -->
       </el-table>
@@ -88,19 +88,19 @@ import { ElMessage } from 'element-plus'
 import { Search, Refresh } from '@element-plus/icons-vue'
 import { listBusFileLog } from '@/file/busFileLog.js'
 import { listBusFileLevel } from '@/file/BusFileLevel.js'
-import {listWmsInventoryFlow} from '@/api/statistics/WmsInventoryFlow.js'
+import { listWmsInventoryFlow } from '@/api/statistics/WmsInventoryFlow.js'
 import { listBusWarehouseLocation } from '@/api/statistics/BusWarehouseLocation'
 import { listBusWarehouseTreeFa } from '@/api/statistics/BusWarehouse'
 
-const {proxy} = getCurrentInstance()
-const {operation_type} = proxy.useDict('operation_type')
+const { proxy } = getCurrentInstance()
+const { operation_type } = proxy.useDict('operation_type')
 const dist = reactive({
-  type:{
+  type: {
     operation_type: operation_type
   }
 })
 
-console.log("dist",dist.type)
+console.log("dist", dist.type)
 // 响应式数据
 const tableData = ref([])
 const labelWidth = ref('120px')
@@ -131,7 +131,7 @@ const operationOptions = [
   { value: 5, label: '盘库' }
 ]
 const wareOptions = ref([
-   { value: 1, label: '全部' },
+  { value: 1, label: '全部' },
   { value: 2, label: '入库' },
   { value: 3, label: '出库' },
   { value: 4, label: '移库' },
@@ -207,17 +207,19 @@ const handleTree = (data, idField = 'id', parentIdField = 'parentId', childrenFi
   return tree
 }
 
-const handleWarehouseSelect = (data) => {
-  console.log('仓库id :>> ', data);
-  // row.warehouseId = selectedNode.id
-  getLocationByProduct(data.id)
+const handleWarehouseChange = (val) => {
+  searchForm.locationId = null
+  locationOptions.value = []
+  if (val) {
+    getLocationByProduct(val)
+  }
 }
 // 根据仓库获取库位列表
 const getLocationByProduct = async (id) => {
-  if(!id) return
+  if (!id) return
   try {
     const res = await listBusWarehouseLocation({ warehouseId: id })
-    console.log("res",res)
+    console.log("res", res)
     if (res.code === 200) {
       locationOptions.value = res.rows || []
     }
@@ -228,12 +230,12 @@ const getLocationByProduct = async (id) => {
 // 获取列表数据
 const getList = async () => {
   try {
-    const param ={
+    const param = {
       ...searchForm,
       beginCreateTime: dateRange.value[0],
       endCreateTime: dateRange.value[1]
     }
-    console.log("param",param)
+    console.log("param", param)
     const res = await listWmsInventoryFlow(param)
     if (res.code === 200) {
       tableData.value = res.rows
@@ -249,6 +251,9 @@ const handleReset = () => {
   searchForm.billType = ''
   searchForm.billNo = ''
   searchForm.warehouseCode = ''
+  searchForm.warehouseId = null
+  searchForm.locationId = null
+  locationOptions.value = []
   searchForm.materialName = ''
   searchForm.materialCode = ''
   searchForm.specModel = ''

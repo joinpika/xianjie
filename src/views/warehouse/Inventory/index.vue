@@ -1,12 +1,7 @@
 <template>
   <div class="app-container">
     <el-card shadow="never" class="search-wrapper">
-      <el-form
-        :model="searchForm"
-        ref="queryRef"
-        :inline="true"
-        v-show="showSearch"
-      >
+      <el-form :model="searchForm" ref="queryRef" :inline="true" v-show="showSearch">
         <!-- <el-form-item label="盘点单号" prop="planNo">
           <el-input
             v-model="searchForm.planNo"
@@ -17,20 +12,10 @@
           />
         </el-form-item> -->
         <el-form-item label="盘点单号" prop="planNo">
-          <el-select
-            v-model="searchForm.planNo"
-            placeholder="请选择盘点单号"
-            style="width: 200px"
-            filterable
-          >
+          <el-select v-model="searchForm.planNo" placeholder="请选择盘点单号" style="width: 200px" filterable>
             <!-- <el-option v-for="dict in dict.type.sys_inbound_type" :key="dict.value" :label="dict.label"
               :value="dict.value"></el-option> -->
-            <el-option
-              v-for="item in orderList"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            ></el-option>
+            <el-option v-for="item in orderList" :key="item.value" :label="item.label" :value="item.value"></el-option>
           </el-select>
         </el-form-item>
         <!-- <el-form-item label="批次号" prop="batchNo">
@@ -51,21 +36,18 @@
           </el-select>
         </el-form-item> -->
         <!-- <el-form-item label="盘点时间" style="width: 308px"> -->
+        <el-form-item label="盘点状态" prop="status">
+          <el-select v-model="searchForm.status" placeholder="请选择状态" style="width: 200px" filterable>
+            <el-option v-for="dict in dist.type.sys_inventory_status" :key="dict.value" :label="dict.label"
+              :value="dict.value"></el-option>
+          </el-select>
+        </el-form-item>
         <el-form-item label="盘点时间">
-          <el-date-picker
-            v-model="dateRange"
-            value-format="YYYY-MM-DD"
-            type="daterange"
-            range-separator="-"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            class="form-input"
-          ></el-date-picker>
+          <el-date-picker v-model="dateRange" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
+            start-placeholder="开始日期" end-placeholder="结束日期" class="form-input"></el-date-picker>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" icon="Search" @click="getList"
-            >搜索</el-button
-          >
+          <el-button type="primary" icon="Search" @click="getList">搜索</el-button>
           <el-button icon="Refresh" @click="resetQuery">重置</el-button>
         </el-form-item>
       </el-form>
@@ -74,9 +56,7 @@
     <el-card shadow="never" class="table-wrapper">
       <el-row :gutter="10" class="mb8">
         <el-col :span="1.5">
-          <el-button type="primary" icon="Plus" @click="handleDialog('add')"
-            >新增</el-button
-          >
+          <el-button type="primary" icon="Plus" @click="handleDialog('add')">新增</el-button>
         </el-col>
         <!-- <el-col :span="1.5">
           <el-button plain icon="Upload" @click="handleImport"></el-button>
@@ -92,28 +72,12 @@
         </el-col> -->
       </el-row>
 
-      <el-table
-        v-loading="loading"
-        :data="mainList"
-        @selection-change="handleSelectionChange"
-        :header-cell-style="{ backgroundColor: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
-      >
+      <el-table v-loading="loading" :data="mainList" @selection-change="handleSelectionChange"
+        :header-cell-style="{ backgroundColor: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }">
         <!-- <el-table-column type="selection" width="55" align="center" /> -->
         <el-table-column label="序号" type="index" width="50" align="center" />
-        <el-table-column
-          label="盘点计划编号"
-          align="center"
-          prop="planNo"
-          min-width="180"
-          :show-overflow-tooltip="true"
-        />
-        <el-table-column
-          label="盘点计划名称"
-          align="center"
-          prop="planName"
-          min-width="180"
-          :show-overflow-tooltip="true"
-        />
+        <el-table-column label="盘点计划编号" align="center" prop="planNo" min-width="180" :show-overflow-tooltip="true" />
+        <el-table-column label="盘点计划名称" align="center" prop="planName" min-width="180" :show-overflow-tooltip="true" />
         <!-- <el-table-column label="批次号" align="center" prop="planNo" min-width="180" :show-overflow-tooltip="true"/> -->
         <!-- <el-table-column label="物料编码" align="center" prop="planNo" min-width="180" :show-overflow-tooltip="true"/> -->
         <!-- <el-table-column label="物料名称" align="center" prop="planNo" min-width="180" :show-overflow-tooltip="true"/> -->
@@ -126,19 +90,10 @@
             <span v-else-if="scope.row.inboundType === '3'" effect="plain">调拨入库</span>
             <span v-else-if="scope.row.inboundType === '4'" effect="plain">退货入库</span>
           </template>
-        </el-table-column> -->
+</el-table-column> -->
         <!-- <el-table-column label="到货总数量" align="center" prop="totalQty" min-width="100"/> -->
-        <el-table-column
-          label="负责人"
-          align="center"
-          prop="responsibleUserName"
-        />
-        <el-table-column
-          label="盘点时间"
-          align="center"
-          prop="planTime"
-          min-width="180"
-        />
+        <el-table-column label="负责人" align="center" prop="responsibleUserName" />
+        <el-table-column label="盘点时间" align="center" prop="planTime" min-width="180" />
         <!-- <template #default="scope">
             <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
           </template> -->
@@ -170,70 +125,39 @@
           </template>
         </el-table-column> -->
         <!-- <el-table-column label="备注" align="center" prop="remark" /> -->
-        <el-table-column
-          label="操作"
-          align="center"
-          class-name="small-padding"
-          fixed="right"
-          width="180"
-        >
+        <el-table-column label="操作" align="center" class-name="small-padding" fixed="right" width="180">
           <template #default="scope">
             <!-- <el-button link type="primary" @click="handleDetail(scope.row)">编辑</el-button> -->
-            <el-button link type="primary" @click="handleDetail(scope.row)"
-              >查看</el-button
-            >
+            <el-button link type="primary" @click="handleDetail(scope.row)">查看</el-button>
             <!-- <el-button link type="primary" @click="handleDetail(scope.row)">删除</el-button> -->
           </template>
         </el-table-column>
       </el-table>
 
-      <pagination
-        v-show="total > 0"
-        :total="total"
-        v-model:page="searchForm.pageNum"
-        v-model:limit="searchForm.pageSize"
-        @pagination="getList"
-      />
+      <pagination v-show="total > 0" :total="total" v-model:page="searchForm.pageNum"
+        v-model:limit="searchForm.pageSize" @pagination="getList" />
     </el-card>
 
     <!-- (新增/修改/查看)弹窗 -->
     <add-edit ref="rawDialogRef" @refresh="getList"></add-edit>
     <Qrcode ref="qrcodeRef" />
     <!-- 导入对话框 -->
-    <el-dialog
-      :title="upload.title"
-      v-model="upload.open"
-      width="400px"
-      append-to-body
-    >
-      <el-upload
-        ref="uploadRef"
-        :limit="1"
-        accept=".xlsx, .xls"
-        :headers="upload.headers"
-        :action="upload.url + '?updateSupport=' + upload.updateSupport"
-        :disabled="upload.isUploading"
-        :on-progress="handleFileUploadProgress"
-        :on-success="handleFileSuccess"
-        :auto-upload="false"
-        drag
-      >
-        <el-icon class="el-icon--upload"><Upload /></el-icon>
+    <el-dialog :title="upload.title" v-model="upload.open" width="400px" append-to-body>
+      <el-upload ref="uploadRef" :limit="1" accept=".xlsx, .xls" :headers="upload.headers"
+        :action="upload.url + '?updateSupport=' + upload.updateSupport" :disabled="upload.isUploading"
+        :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" :auto-upload="false" drag>
+        <el-icon class="el-icon--upload">
+          <Upload />
+        </el-icon>
         <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
         <template #tip>
           <div class="el-upload__tip text-center">
             <div class="el-upload__tip">
-              <el-checkbox
-                v-model="upload.updateSupport"
-              />是否更新已经存在的数据
+              <el-checkbox v-model="upload.updateSupport" />是否更新已经存在的数据
             </div>
             <span>仅允许导入 xls、xlsx 格式文件。</span>
-            <el-link
-              type="primary"
-              :underline="false"
-              style="font-size: 12px; vertical-align: baseline"
-              @click="importTemplate"
-            >
+            <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline"
+              @click="importTemplate">
               下载模板
             </el-link>
           </div>
@@ -241,9 +165,7 @@
       </el-upload>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="submitFileForm" size="small"
-            >确 定</el-button
-          >
+          <el-button type="primary" @click="submitFileForm" size="small">确 定</el-button>
           <el-button @click="upload.open = false" size="small">取 消</el-button>
         </div>
       </template>
@@ -254,33 +176,12 @@
       <div class="batch-info">批次号：{{ batchNumber }}</div>
     </el-dialog>
 
-    <el-drawer
-      title="查看详情"
-      v-model="detailDialogVisible"
-      size="80%"
-      direction="rtl"
-      :before-close="handleCloseDetail"
-    >
-      <Detail
-        v-if="detailDialogVisible"
-        ref="detailRef"
-        :detail-data="currentDetailData"
-        @close="handleCloseDetail"
-      />
+    <el-drawer title="查看详情" v-model="detailDialogVisible" size="80%" direction="rtl" :before-close="handleCloseDetail">
+      <Detail v-if="detailDialogVisible" ref="detailRef" :detail-data="currentDetailData" @close="handleCloseDetail" />
     </el-drawer>
 
-    <el-drawer
-      title="质检结果"
-      v-model="qualityDialogVisible"
-      size="70%"
-      direction="rtl"
-      :before-close="handleCloseDetail"
-    >
-      <Quality
-        ref="qualityRef"
-        :detail-data="currentDetailData"
-        @close="handleCloseDetail"
-      />
+    <el-drawer title="质检结果" v-model="qualityDialogVisible" size="70%" direction="rtl" :before-close="handleCloseDetail">
+      <Quality ref="qualityRef" :detail-data="currentDetailData" @close="handleCloseDetail" />
     </el-drawer>
   </div>
 </template>
@@ -349,6 +250,7 @@ const multiple = ref(true);
 
 // 搜索表单
 const searchForm = reactive({
+  status: "",
   planNo: "",
   batchNo: "",
   pageSize: 10,
@@ -448,7 +350,7 @@ const handleQuery = () => {
 // 重置
 const resetQuery = () => {
   dateRange.value = [];
-
+  searchForm.status = "";
   searchForm.batchNo = "";
   searchForm.planNo = "";
   searchForm.pageNum = 1;
@@ -638,19 +540,24 @@ onMounted(() => {
   background-color: var(--el-bg-color-page);
   min-height: 100vh;
 }
+
 .search-wrapper {
   margin-bottom: 20px;
   background-color: var(--el-bg-color);
 }
+
 .table-wrapper {
   background-color: var(--el-bg-color);
   padding: 20px;
 }
+
 .mb8 {
   margin-bottom: 8px;
 }
+
 .batch-info {
-  margin: 50px auto; /*水平居中*/
+  margin: 50px auto;
+  /*水平居中*/
   text-align: center;
   font-size: 20px;
 }

@@ -5,14 +5,19 @@
 @use './btn.scss';
 @use './ruoyi.scss';
 
-/* 主题自适配变量：白天保留原色，暗夜自动切换 */
 :root {
   --app-bg-page: #F3F3F3;
   --app-bg-card: #ffffff;
   --app-bg-gray: #F3F3F3;
   --app-fill-light: #f5f7fa;
   --app-text-primary: #303133;
+
+  /* 用于警告/提示模块的配色 */
+  --app-alert-bg: #e6f7ff;
+  --app-alert-border: #bae7ff;
+  --app-alert-text: #409EFF;
 }
+
 
 html.dark {
   --app-bg-page: var(--el-bg-color-page);
@@ -20,6 +25,11 @@ html.dark {
   --app-bg-gray: var(--el-fill-color);
   --app-fill-light: var(--el-fill-color-light);
   --app-text-primary: var(--el-text-color-primary);
+
+  /* 暗黑模式下的提示模块配色 */
+  --app-alert-bg: #18222c;
+  --app-alert-border: #233548;
+  --app-alert-text: #409EFF;
 }
 
 body {
