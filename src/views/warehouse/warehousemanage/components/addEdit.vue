@@ -45,10 +45,16 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
+            <el-form-item label="入库日期" prop="inboundDate">
+              <el-date-picker style="width: 100%;" v-model="formData.inboundDate" type="date" placeholder="选择入库日期"
+                value-format="YYYY-MM-DD" :disabled="disabledFlag" />
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="12">
             <el-form-item label="车型" prop="model">
               <el-input v-model="formData.model" placeholder="请输入车型" :disabled="disabledFlag" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
         </el-row>
 
         <el-row :gutter="10">
@@ -94,17 +100,12 @@
         </el-row>
 
         <el-row :gutter="10">
-          <el-col :span="12">
-            <el-form-item label="入库日期" prop="inboundDate">
-              <el-date-picker style="width: 100%;" v-model="formData.inboundDate" type="date" placeholder="选择入库日期"
-                value-format="YYYY-MM-DD" :disabled="disabledFlag" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
+
+          <!-- <el-col :span="12">
             <el-form-item label="主机工厂" prop="hostFactory">
               <el-input v-model="formData.hostFactory" placeholder="请输入主机工厂" :disabled="disabledFlag" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
         </el-row>
 
         <el-row>

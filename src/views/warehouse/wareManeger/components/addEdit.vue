@@ -7,9 +7,9 @@
           <el-col :span="12">
             <el-form-item label="上级仓库" prop="parentId">
               <el-tree-select v-model="formData.parentId" :data="deptOptions"
-                :props="{ label: 'warehouseName', value: 'id', children: 'children' }" :placeholder="disabledFlag?'':'请选择上级仓库'"
-                :disabled="disabledFlag" style="width: 100%;" :filterable="true" :clearable="true"
-                :default-expand-all="true" />
+                :props="{ label: 'warehouseName', value: 'id', children: 'children' }"
+                :placeholder="disabledFlag ? '' : '请选择上级仓库'" :disabled="disabledFlag" style="width: 100%;"
+                :filterable="true" :clearable="true" :default-expand-all="true" :check-strictly="true" />
 
             </el-form-item>
           </el-col>
@@ -155,8 +155,8 @@ const openDialog = (type, row = null) => {
     title.value = '查看仓库'
     disabledFlag.value = true
     if (row) {
-      if(row.parentId==0){
-        row.parentId=null;
+      if (row.parentId == 0) {
+        row.parentId = null;
       }
       Object.assign(formData, { ...row })
     }
