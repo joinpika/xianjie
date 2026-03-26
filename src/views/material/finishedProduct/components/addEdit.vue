@@ -5,21 +5,43 @@
         <!-- 公共字段 -->
         <el-row :gutter="10">
           <el-col :xs="24" :sm="12">
-            <el-form-item :label="(productData || types || '成品') + '编码'" prop="materialCode">
+                       <el-form-item label="成品编码" prop="materialCode">
               <el-input v-model="formData.materialCode" placeholder="请输入编码" style="width: 100%"
                 :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="12">
-            <el-form-item :label="(productData || types || '成品') + '名称'" prop="materialName">
+           <el-form-item label="成品名称" prop="materialName">
               <el-input v-model="formData.materialName" placeholder="请输入名称" style="width: 100%"
                 :disabled="disabledFlag" />
             </el-form-item>
           </el-col>
         </el-row>
-
+  <el-row :gutter="10">
+          <el-col :xs="24" :sm="12">
+            <el-form-item label="型号" prop="model">
+              <el-input v-model="formData.model" placeholder="请输入" style="width: 100%"
+                :disabled="disabledFlag" />
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :sm="12">
+            <el-form-item label="规格" prop="productSpec">
+              <el-input v-model="formData.productSpec" placeholder="请输入" style="width: 100%"
+                :disabled="disabledFlag" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+         <el-row :gutter="10">
+          <el-col :xs="24" :sm="12">
+            <el-form-item label="厂商" prop="factoryId">
+             <el-select v-model="formData.factoryId" style="width: 100%" placeholder="请选择厂商" :disabled="disabledFlag">
+                <el-option v-for="item in factoryList" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
         <!-- 边窗特有字段 -->
-        <div v-if="types === '边窗' || productData === '边窗'">
+        <div v-if="false">
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
               <el-form-item label="型号" prop="model">
@@ -99,7 +121,7 @@
         </div>
 
         <!-- 后档/天幕/前档公共字段 -->
-        <div v-else>
+        <div v-if="false">
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
               <el-form-item label="车型" prop="model">
@@ -167,7 +189,7 @@
         </div>
 
         <!-- 单片工艺部分（后档/天幕/边窗共有） -->
-        <div v-if="types !== '前挡' || productData !== '前挡'">
+        <div v-if="false">
           <div class="add-title"><span>单片工艺</span></div>
           <el-row :gutter="10">
             <el-col :xs="24" :sm="24">
@@ -213,7 +235,7 @@
           </el-row>
         </div>
         <!-- 前档特有的选项卡 -->
-        <div v-if="types === '前挡' || productData === '前挡'">
+        <div v-if="false">
           <el-tabs v-model="activeName">
             <el-tab-pane label="内片" name="inner">
               <el-row :gutter="10">
@@ -584,23 +606,24 @@ const formRef = ref(null);
 // 方法定义
 const openDialog = (type, row = null, typeParam) => {
   showDialog.value = true;
-  const typeDa =
-    typeData.find((item) => item.id === typeParam)?.catalogName || "";
-  const productTypes = row?.productType || "";
-  const products = typeData.find((item) => item.id === Number(productTypes))?.catalogName || "";
-  console.log("products", products);
-  types.value = typeDa;
-  productData.value = products;
-  console.log("types", types.value);
+  types.value = typeParam;
+  // const typeDa =
+  //   typeData.find((item) => item.id === typeParam)?.catalogName || "";
+  // const productTypes = row?.productType || "";
+  // const products = typeData.find((item) => item.id === Number(productTypes))?.catalogName || "";
+  // console.log("products", products);
+  // types.value = typeDa;
+  // productData.value = products;
+  // console.log("types", types.value);
   Object.keys(formData).forEach((key) => {
     formData[key] = "";
   });
   formData.productType = typeParam;
   if (type === "add") {
-    title.value = typeParam ? `新增${typeDa}` : "新增成品";
+    title.value ="新增成品";
     disabledFlag.value = false;
   } else if (type === "edit") {
-    title.value = products ? `修改${products}` : "修改成品";
+   title.value ="修改成品";
     disabledFlag.value = false;
     if (row) {
       detailList(row.id).then((response) => {
@@ -608,7 +631,7 @@ const openDialog = (type, row = null, typeParam) => {
       });
     }
   } else if (type === "view") {
-    title.value = products ? `查看${products}` : "查看成品";
+    title.value ="查看成品";
     disabledFlag.value = true;
     if (row) {
       detailList(row.id).then((response) => {
