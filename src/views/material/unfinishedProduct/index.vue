@@ -196,10 +196,10 @@ const getFileTree = () => {
       id: 0,
       catalogName: "产品档案分类",
       children: [
-        { id: 1, catalogName: "边窗" },
-        { id: 2, catalogName: "前档" },
-        { id: 3, catalogName: "后档" },
-        { id: 4, catalogName: "天幕" },
+        { id: 1, catalogName: "半成品" },
+        // { id: 2, catalogName: "前档" },
+        // { id: 3, catalogName: "后档" },
+        // { id: 4, catalogName: "天幕" },
       ],
     },
   ];
@@ -213,12 +213,14 @@ const filterNode = (value, data) => {
 
 // 节点单击事件
 const handleNodeClick = (data) => {
-  if (data.id !== 0) {
-    addFlag.value = false;
-    searchForm.productType = data.id;
-    type.value = data.id;
-    getList();
+  if (data.disabled || data.id === 0) {
+    addFlag.value = true;
+    return;
   }
+  addFlag.value = false;
+  // searchForm.productType = data.id;
+  type.value = data.id;
+  getList();
 };
 
 // 下架
