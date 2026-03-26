@@ -107,13 +107,13 @@
               </el-form-item>
             </el-col>
             <el-col :xs="24" :sm="12">
-              <el-form-item label="产品规格" prop="specModel">
-                <!-- <el-select v-model="formData.specModel" style="width: 100%" placeholder="请选择产品规格"
+              <el-form-item label="产品规格" prop="productSpec">
+                <!-- <el-select v-model="formData.productSpec" style="width: 100%" placeholder="请选择产品规格"
                   :disabled="disabledFlag">
                   <el-option v-for="item in specificationsOptions" :key="item.value" :label="item.label"
                     :value="item.value" />
                 </el-select> -->
-                <el-input v-model="formData.specModel" placeholder="请输入产品规格" style="width: 100%"
+                <el-input v-model="formData.productSpec" placeholder="请输入产品规格" style="width: 100%"
                   :disabled="disabledFlag" />
               </el-form-item>
             </el-col>
@@ -418,7 +418,7 @@ const formData = reactive({
   materialCode: "",
   materialName: "",
   model: "", // 型号
-  specModel: "",
+  productSpec: "",
   specArea: "", // 规格面积
   quantityPerSet: "", // 每车套片数
   factoryId: "", // 产商id
@@ -468,7 +468,7 @@ const formRules = reactive({
   materialCode: [{ required: true, message: "请输入编码", trigger: "blur" }],
   materialName: [{ required: true, message: "请输入名称", trigger: "blur" }],
   model: [{ required: true, message: "请输入型号", trigger: "blur" }],
-  specModel: [{ required: true, message: "请输入规格", trigger: "blur" }],
+  productSpec: [{ required: true, message: "请输入规格", trigger: "blur" }],
   specArea: [{ required: true, message: "请输入规格面积", trigger: "blur" }],
   quantityPerSet: [
     { required: true, message: "请输入每车套片数", trigger: "blur" },
