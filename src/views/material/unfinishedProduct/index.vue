@@ -213,12 +213,14 @@ const filterNode = (value, data) => {
 
 // 节点单击事件
 const handleNodeClick = (data) => {
-  if (data.id !== 0) {
-    addFlag.value = false;
-    searchForm.productType = data.id;
-    type.value = data.id;
-    getList();
+  if (data.disabled || data.id === 0) {
+    addFlag.value = true;
+    return;
   }
+  addFlag.value = false;
+  searchForm.productType = data.id;
+  type.value = data.id;
+  getList();
 };
 
 // 下架

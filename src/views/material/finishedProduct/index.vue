@@ -119,6 +119,7 @@ const deptOptions = ref([]);
 const defaultProps = reactive({
   children: "children",
   label: "catalogName",
+  disabled: "disabled",
 });
 const threeData = ref("");
 const total = ref(0);
@@ -195,6 +196,7 @@ const getFileTree = () => {
     {
       id: 0,
       catalogName: "产品档案分类",
+      disabled: true,
       children: [
         { id: 1, catalogName: "边窗" },
         { id: 2, catalogName: "前档" },
@@ -244,9 +246,11 @@ const filterNode = (value, data) => {
 };
 // 节点单击事件
 const handleNodeClick = (data) => {
-  //console.log(data);
+  if (data.disabled || data.id === 0) {
+    addFlag.value = true;
+    return;
+  }
   addFlag.value = false;
-  // searchForm.fileCatalogId = data.id;
   searchForm.productType = data.id;
   type.value = data.id;
   getList();
@@ -288,4 +292,17 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 @use "@/styles/material.scss";
+
+:deep(.el-tree-node.is-disabled) {
+  cursor: not-allowed;
+}
+
+:deep(.el-tree-node.is-disabled > .el-tree-node__content),
+:deep(.el-tree-node.is-disabled.is-current > .el-tree-node__content),
+:deep(.el-tree-node.is-disabled:focus > .el-tree-node__content),
+:deep(.el-tree-node.is-disabled > .el-tree-node__content:hover) {
+  background-color: transparent !important;
+  color: #a8abb2 !important;
+  cursor: not-allowed !important;
+}
 </style>

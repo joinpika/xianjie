@@ -54,7 +54,8 @@ export function recoverBusFile(fileId) {
 // 批量下载文件附件
 export function getBusFileDownload(query) {
   return request({
-    url: '/bus/busFile/download/batch',
+    // url: '/bus/busFile/download/batch',
+    url: '/file/download/batch',
     method: 'post',
     data: query,
     responseType: 'blob'
