@@ -100,7 +100,7 @@ const handlePrint = () => {
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <style>
         @page {
-          size: 101.6mm 76.2mm;
+          size: 80mm 100mm;
           margin: 0;
           padding: 0;
         }
@@ -110,36 +110,32 @@ const handlePrint = () => {
           box-sizing: border-box;
         }
         html, body {
-          width: 101.6mm;
-          height: 76.2mm;
+          width: 80mm;
+          height: 100mm;
           overflow: hidden;
           margin: 0;
           padding: 0;
         }
         body {
+         display: flex;              
+        justify-content: center;    
+         align-items: flex-start;
+          padding-top: 10mm;         
           background: #fff;
-          margin: 0;
-          padding: 0;
+       
         }
         .print-wrapper {
-          width: 101.6mm;
-          height: 76.2mm;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          box-sizing: border-box;
-          overflow: hidden;
-          flex-direction: column;
+         text-align: center;
         }
         .qrcode-img {
           width: 35mm;
           height: 35mm;
           display: block;
+        margin: 0 auto 3mm;
         }
         .qrcode-text {
           font-size: 9pt;
           color: #333;
-          text-align: center;
         }
       </style>
     </head>
