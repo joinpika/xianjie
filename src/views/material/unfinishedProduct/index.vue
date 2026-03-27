@@ -47,7 +47,7 @@
                   <el-table-column prop="materialName" label="半成品名称" min-width="120" align="center"
                     :show-overflow-tooltip="true" />
                   <el-table-column prop="model" label="型号" align="center" />
-                  <el-table-column prop="specArea" label="规格" align="center" />
+                  <el-table-column prop="productSpec" label="规格" align="center" />
                   <el-table-column prop="factoryName" label="厂商" align="center" />
                   <el-table-column prop="createTime" label="创建时间" align="center" min-width="160" />
                   <el-table-column label="操作" width="180" fixed="right" align="center">

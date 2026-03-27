@@ -48,7 +48,7 @@
                   <el-table-column prop="materialName" label="成品名称" min-width="120" align="center"
                     :show-overflow-tooltip="true" />
                   <el-table-column prop="model" label="型号" align="center" />
-                  <el-table-column prop="specArea" label="规格" align="center" />
+                  <el-table-column prop="productSpec" label="规格" align="center" />
                   <el-table-column prop="factoryName" label="厂商" align="center" />
                   <!-- <el-table-column prop="quantityPerSet" label="每车套片数" align="center" width="90" /> -->
                   <!-- <el-table-column prop="cuttingDrawingNo" label="切割图号" align="center" />
