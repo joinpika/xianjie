@@ -5,28 +5,13 @@
         <pane size="16">
           <el-col>
             <div class="head-container">
-              <el-input 
-                v-model="threeData" 
-                placeholder="请输入目录名称" 
-                clearable 
-                size="small" 
-                :prefix-icon="Search" 
-                style="margin-bottom: 20px" 
-                @keyup.enter="getFileTree"
-              />
+              <el-input v-model="threeData" placeholder="请输入目录名称" clearable size="small" :prefix-icon="Search"
+                style="margin-bottom: 20px" @keyup.enter="getFileTree" />
             </div>
             <div class="head-container">
-              <el-tree 
-                ref="treeRef" 
-                :data="deptOptions" 
-                :props="defaultProps" 
-                :expand-on-click-node="false" 
-                :filter-node-method="filterNode" 
-                node-key="id" 
-                default-expand-all 
-                highlight-current 
-                @node-click="handleNodeClick" 
-              />
+              <el-tree ref="treeRef" :data="deptOptions" :props="defaultProps" :expand-on-click-node="false"
+                :filter-node-method="filterNode" node-key="id" default-expand-all highlight-current
+                @node-click="handleNodeClick" />
             </div>
           </el-col>
         </pane>
@@ -38,8 +23,10 @@
                 <el-input v-model="searchForm.fileName" placeholder="请输入" class="form-input" @keyup.enter="getList" />
               </el-form-item>
               <el-form-item label="保密等级：">
-                <el-select v-model="searchForm.fileLevel" filterable clearable placeholder="请选择" class="form-input" @keyup.enter="getList">
-                  <el-option v-for="item in secretOptions" :key="item.levelId" :label="item.levelDegree" :value="item.levelId" />
+                <el-select v-model="searchForm.fileLevel" filterable clearable placeholder="请选择" class="form-input"
+                  @keyup.enter="getList">
+                  <el-option v-for="item in secretOptions" :key="item.levelId" :label="item.levelDegree"
+                    :value="item.levelId" />
                 </el-select>
               </el-form-item>
               <el-form-item label=" ">
@@ -49,21 +36,20 @@
             </el-form>
             <!-- 操作按钮区域 -->
             <div class="form-function">
-              <el-button type="primary" class="form-btn"  plain :icon="Plus" @click="handleAdd">新建</el-button>
-              <el-button class="form-btn" type="primary"  plain style="margin-right: 18px;" :icon="Download" @click="handleExport">下载</el-button>
+              <el-button type="primary" class="form-btn" plain :icon="Plus" @click="handleAdd">新建</el-button>
+              <el-button class="form-btn" type="primary" plain style="margin-right: 18px;" :icon="Download"
+                @click="handleExport">下载</el-button>
             </div>
             <!-- 产品信息表格 -->
             <div class="form-table">
-              <el-table 
-                :data="tableData" 
-                style="width: 100%" 
-                :header-cell-style="{ backgroundColor: 'var(--app-fill-light)' }" 
-                @selection-change="handleOwnedSelectionChange"
-              >
+              <el-table :data="tableData" style="width: 100%"
+                :header-cell-style="{ backgroundColor: 'var(--app-fill-light)' }"
+                @selection-change="handleOwnedSelectionChange">
                 <el-table-column type="selection" align="center" label="" width="50" />
                 <el-table-column type="index" align="center" label="序号" width="50" />
                 <el-table-column prop="fileCode" label="文件编码" align="center" :show-overflow-tooltip="true" />
-                <el-table-column prop="fileName" label="文件名称" align="center" min-width="130" :show-overflow-tooltip="true" />
+                <el-table-column prop="fileName" label="文件名称" align="center" min-width="130"
+                  :show-overflow-tooltip="true" />
                 <el-table-column prop="fileTypeName" label="文件类别" align="center" />
                 <el-table-column prop="fileLevelName" label="保密等级" align="center" />
                 <el-table-column prop="startTime" label="创建时间" align="center" width="130" />
@@ -82,18 +68,14 @@
                   </template>
                 </el-table-column>
               </el-table>
-              <pagination
-                v-model:page="searchForm.pageNum"
-                v-model:limit="searchForm.pageSize"
-                :total="total"
-                @pagination="getList"
-              />
+              <pagination v-model:page="searchForm.pageNum" v-model:limit="searchForm.pageSize" :total="total"
+                @pagination="getList" />
             </div>
           </el-col>
         </pane>
       </splitpanes>
     </el-row>
-    
+
     <!-- 编辑/新增对话框 -->
     <el-dialog :title="dialogTitle" v-model="dialogVisible" width="900px" :before-close="handleClose">
       <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules" style="padding:0 10px">
@@ -101,7 +83,8 @@
           <el-col :xs="24" :sm="8">
             <el-form-item label="类别：" prop="fileTypeId">
               <el-select v-model="formData.fileTypeId" style="width: 100%" placeholder="请选择类别">
-                <el-option v-for="item in categoryOptions" :key="item.categoryId" :label="item.categoryName" :value="item.categoryId" />
+                <el-option v-for="item in categoryOptions" :key="item.categoryId" :label="item.categoryName"
+                  :value="item.categoryId" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -114,7 +97,8 @@
           <el-col :xs="24" :sm="8">
             <el-form-item label="保密等级" prop="fileLevel">
               <el-select v-model="formData.fileLevel" style="width: 100%" placeholder="请选择保密等级">
-                <el-option v-for="item in secretOptions" :key="item.levelId" :label="item.levelDegree" :value="item.levelId" />
+                <el-option v-for="item in secretOptions" :key="item.levelId" :label="item.levelDegree"
+                  :value="item.levelId" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -132,13 +116,14 @@
           </el-col>
           <el-col :xs="24" :sm="8">
             <el-form-item label="创建时间：" prop="startTime">
-              <el-date-picker v-model="formData.startTime" placeholder="请输入创建时间" style="width: 100%" value-format="YYYY-MM-DD" type="date" />
+              <el-date-picker v-model="formData.startTime" placeholder="请输入创建时间" style="width: 100%"
+                value-format="YYYY-MM-DD" type="date" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :xs="24" :sm="24">
-             <el-form-item label="简介：" prop="fileIntro" style="width: 100%;">
+            <el-form-item label="简介：" prop="fileIntro" style="width: 100%;">
               <el-input v-model="formData.fileIntro" type="textarea" :rows="2" placeholder="请输入简介" />
             </el-form-item>
           </el-col>
@@ -205,15 +190,16 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :xs="24" :sm="24">
-           <el-form-item label="简介：">
+            <el-form-item label="简介：">
               <span>{{ viewFormData.fileIntro }}</span>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :xs="24" :sm="8">
-              <el-form-item label="链接地址：" v-if="viewFormData.contentType === 1">
-              <a v-if="viewFormData.linkAddress" :href="viewFormData.linkAddress" target="_blank">{{ viewFormData.linkAddress }}</a>
+            <el-form-item label="链接地址：" v-if="viewFormData.contentType === 1">
+              <a v-if="viewFormData.linkAddress" :href="viewFormData.linkAddress" target="_blank">{{
+                viewFormData.linkAddress }}</a>
               <span v-else>无</span>
             </el-form-item>
           </el-col>
@@ -223,14 +209,10 @@
             <el-form-item label="附件:" v-if="viewFormData.contentType === 0">
               <div class="file-list">
                 <div v-for="(file, index) in viewFormData.fileAttachmentList" :key="index" class="file-item">
-                  <a :href="file.filePath" class="file-link" target="_blank" :download="file.filePath || 'file'">{{ file.fileName }}</a>
-                  <el-button
-                    type="primary"
-                    link
-                    :icon="View"
-                    style="color:#ff6600;"
-                    @click="handlePreview(file.filePath)"
-                  />
+                  <a :href="file.filePath" class="file-link" target="_blank" :download="file.filePath || 'file'">{{
+                    file.fileName }}</a>
+                  <el-button type="primary" link :icon="View" style="color:#ff6600;"
+                    @click="handlePreview(file.filePath)" />
                 </div>
                 <div v-if="!viewFormData.fileAttachmentList || viewFormData.fileAttachmentList.length === 0">无</div>
               </div>
@@ -385,7 +367,10 @@ const getFileCategory = async () => {
 // 获取保密程度
 const getSecretLevel = async () => {
   try {
-    const res = await listBusFileLevel()
+    const res = await listBusFileLevel({
+      pageNum: 1,
+      pageSize: 9999
+    })
     if (res.code === 200) {
       secretOptions.value = res.rows
     }
@@ -429,7 +414,7 @@ watch(threeData, (val) => {
 
 // 获取列表数据
 const getList = async () => {
-  console.log("searchForm",searchForm)
+  console.log("searchForm", searchForm)
   try {
     const res = await listBusFile(searchForm)
     if (res.code === 200) {
@@ -540,7 +525,7 @@ const downloadZipFile = (axiosRes) => {
   const blob = axiosRes.data || axiosRes
   const fileName = `文件中心_${new Date().getTime()}.zip`
   const zipBlob = new Blob([blob], { type: 'application/zip' })
-  
+
   if (window.navigator && window.navigator.msSaveOrOpenBlob) {
     window.navigator.msSaveOrOpenBlob(zipBlob, fileName)
   } else {
@@ -573,7 +558,7 @@ const handleViewClose = () => {
 // 提交表单
 const submitForm = () => {
   if (!formRef.value) return
-  
+
   formRef.value.validate(async (valid) => {
     if (valid) {
       const params = {
@@ -597,7 +582,7 @@ const submitForm = () => {
           expirationDate: new Date(Date.now() + 365 * 24 * 3600 * 1000)
         }))
       }
-      
+
       try {
         if (currentFile.value) {
           params.busFile.fileId = currentFile.value.fileId

@@ -271,6 +271,7 @@ const handleInboundTypeChange = (val) => {
   console.log('入库单号 :>> ', val);
   if(!val){
     formData.inboundType = ''
+    formData.waitInboundNo = ''
     productList.value = []
     return
   }
@@ -287,6 +288,7 @@ const getCodeData = async (id) => {
     console.log('入库类型 :>> ', resInboundType);
     if(resInboundType.code === 200){
       formData.inboundType = resInboundType.data.inboundType
+      formData.waitInboundNo = resInboundType.data.waitInboundNo
     }
 
     //查询子表数据
@@ -341,6 +343,7 @@ const formData = reactive({
   warehouseId: null,
   locationId: null,
   inboundType: null,
+  waitInboundNo:null
 })
 
 
@@ -575,6 +578,7 @@ const openDialog = (type, row = null) => {
   formData.locationId = null
   formData.id = null
   formData.inboundType = null
+  formData.waitInboundNo = null
   productList.value = []
 
   if (type === 'add') {
@@ -588,6 +592,7 @@ const openDialog = (type, row = null) => {
       formData.warehouseId = row.warehouseId
       formData.locationId = row.locationId
       formData.inboundType = row.inboundType
+      formData.waitInboundNo = row.waitInboundNo
       getDetailList(row.id, type)
     }
   } else if (type === 'view') {
@@ -595,6 +600,7 @@ const openDialog = (type, row = null) => {
     if (row) {
       formData.id = row.id
       formData.warehouseId = row.warehouseId
+      formData.waitInboundNo = row.waitInboundNo
       formData.inboundType = row.inboundType
       formData.locationId = row.locationId
       getDetailList(row.id, type)
@@ -648,7 +654,7 @@ const submitForm = () => {
         // 主表
         busInboundMain: {
           inboundType: formData.inboundType,//入库类型
-          waitInboundNo: formData.id,
+          waitInboundNo: formData.waitInboundNo,
         },
         // 子表
         busInboundDetailList: selectTable.value.map(item => ({
