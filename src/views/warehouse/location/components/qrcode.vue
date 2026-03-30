@@ -1,11 +1,11 @@
-<template> 
+<template>
   <el-dialog v-model="showDialog" title="打印预览" width="800px">
-    <div class="qrcode-content"  ref="printContent">
+    <div class="qrcode-content" ref="printContent">
       <div class="pic">
-      <canvas ref="qrcodeCanvas"></canvas>
+        <canvas ref="qrcodeCanvas"></canvas>
       </div>
       <!-- <img :src="qrCodeUrl" alt="二维码" style="width: 200px; height: 200px;"> -->
-       <div class="main">
+      <div class="main">
         <div class="main-content">
           <div class="label">仓库名称：</div>
           <div class="value">{{ detailData.warehouseName || '--' }}</div>
@@ -14,14 +14,14 @@
           <div class="label">库位名称：</div>
           <div class="value">{{ detailData.locationName || '--' }}</div>
         </div>
-       </div>
+      </div>
     </div>
     <template #footer>
-       <div class="dialog-footer">
+      <div class="dialog-footer">
         <el-button @click="handlePrint" class="print-btn">打印</el-button>
-       </div>
-       </template>
-    </el-dialog>
+      </div>
+    </template>
+  </el-dialog>
   <!-- </div> -->
 </template>
 
@@ -29,7 +29,7 @@
 import { ref, reactive, onMounted, nextTick, defineExpose } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import QRCode from 'qrcode'
-const detailData=ref({});
+const detailData = ref({});
 const qrcodeCanvas = ref(null)
 // 响应式数据
 
@@ -41,21 +41,21 @@ const openCode = (row) => {
   console.log('row :>> ', row);
   detailData.value = row;
   showDialog.value = true;
-  nextTick(()=>{
+  nextTick(() => {
     generateQRCode();
   })
 }
 // 生成二维码
 const generateQRCode = async () => {
   if (!qrcodeCanvas.value) return
-  
+
   try {
     // 300dpi 分辨率下，1mm ≈ 11.81像素
     const pixelSize = Math.round(QR_SIZE * 11.81)
-    
+
     await QRCode.toCanvas(
       qrcodeCanvas.value,
-      `WAREHOUSE:${detailData.value.warehouseCode},LOCATION:${detailData.value.locationCode}`, 
+      `WAREHOUSE:${detailData.value.warehouseCode},LOCATION:${detailData.value.locationCode}`,
       {
         width: pixelSize,
         height: pixelSize,
@@ -76,7 +76,7 @@ const handlePrint = () => {
   if (!qrcodeCanvas.value) return
   // 将 canvas 转换为图片数据
   const qrImageData = qrcodeCanvas.value.toDataURL('image/png')
-  
+
   // 创建隐藏的 iframe
   const iframe = document.createElement('iframe')
   iframe.style.position = 'fixed'
@@ -87,10 +87,10 @@ const handlePrint = () => {
   iframe.style.border = '0'
   iframe.style.visibility = 'hidden'
   document.body.appendChild(iframe)
-  
+
   const iframeDoc = iframe.contentWindow.document
-  
-  
+
+
   iframeDoc.open()
   iframeDoc.write(`
     <!DOCTYPE html>
@@ -101,8 +101,7 @@ const handlePrint = () => {
       <style>
         @page {
           size: 80mm 100mm;
-          margin: 0;
-          padding: 0;
+          margin: 0mm;
         }
         * {
           margin: 0;
@@ -162,7 +161,7 @@ const handlePrint = () => {
     </html>
   `)
   iframeDoc.close()
-  
+
   // 打印完成后清理
   setTimeout(() => {
     if (iframe.parentNode) {
@@ -173,7 +172,7 @@ const handlePrint = () => {
 
 // 初始化
 onMounted(() => {
-  
+
 })
 
 // 暴露方法给父组件
@@ -184,59 +183,66 @@ defineExpose({
 </script>
 
 <style scoped lang="scss">
-
-
-.qrcode-content{
+.qrcode-content {
   display: flex;
-  flex-direction: column;  /* 垂直排列 */
-  align-items: center; 
+  flex-direction: column;
+  /* 垂直排列 */
+  align-items: center;
   margin: 20px 0;
-  .pic{
-     margin-bottom: 15px;
-     img{
-      width: 200px; 
+
+  .pic {
+    margin-bottom: 15px;
+
+    img {
+      width: 200px;
       height: 200px;
       overflow: hidden;
     }
   }
-  .main{
-    width: 100%; /* 与二维码同宽 */
+
+  .main {
+    width: 100%;
+    /* 与二维码同宽 */
     margin: 0 auto;
-    .main-content{
+
+    .main-content {
       width: 100%;
       display: flex;
       margin-bottom: 8px;
       font-size: 14px;
       line-height: 1.5;
       justify-content: center;
-      .label{
-        color:#333;
+
+      .label {
+        color: #333;
         font-size: 14px;
         font-weight: 600;
       }
-      .value{
-        color:#333;
+
+      .value {
+        color: #333;
       }
     }
   }
 }
 
-  .dialog-footer{
-    display: flex;
+.dialog-footer {
+  display: flex;
   justify-content: center;
   align-items: center;
 
   padding: 10px 0 20px;
   margin-bottom: 20px;
-   .print-btn {
-  width: 250px;
-  height: 40px;
-  font-size: 16px;
-  color: #fff;
-  background-color: #165dff;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
+
+  .print-btn {
+    width: 250px;
+    height: 40px;
+    font-size: 16px;
+    color: #fff;
+    background-color: #165dff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
   }
 }
 </style>

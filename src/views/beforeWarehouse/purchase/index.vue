@@ -154,7 +154,7 @@
 </template>
 
 <script setup>
-import Qrcode from '@/views/warehouse/beforeWarehousing/components/qrcode.vue'
+import Qrcode from './components/qrcode.vue'
 import Quality from '@/views/warehouse/beforeWarehousing/components/quality .vue'
 import Detail from '@/views/warehouse/beforeWarehousing/components/detail.vue'
 import { ref, reactive, onMounted } from 'vue'
