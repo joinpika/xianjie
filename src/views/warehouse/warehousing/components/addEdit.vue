@@ -601,6 +601,7 @@ const openDialog = (type, row = null) => {
       formData.id = row.id
       formData.waitInboundNo = row.waitInboundNo
       formData.warehouseId = row.warehouseId
+      formData.waitInboundNo = row.waitInboundNo
       formData.inboundType = row.inboundType
       formData.locationId = row.locationId
       getDetailList(row.id, type)

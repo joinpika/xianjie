@@ -93,16 +93,47 @@ const formData = reactive({
   remark: ''
 })
 
+// 负责人校验 (只能包含中英文，长度2-20)
+const validateManager = (rule, value, callback) => {
+  if (!value || !value.trim()) {
+    callback(new Error('请输入负责人'))
+  } else if (value.trim().length < 2 || value.trim().length > 20) {
+    callback(new Error('负责人名称长度应在 2 到 20 个字符之间'))
+  } else {
+    // 只能是中文、英文、空格或少数民族姓名的分隔符 "·"
+    const reg = /^[\u4e00-\u9fa5a-zA-Z\s·]+$/;
+    if (!reg.test(value)) {
+      callback(new Error('负责人名称只能包含中文或英文字母'))
+    } else {
+      callback()
+    }
+  }
+}
+
+// 联系方式校验
+const validatePhone = (rule, value, callback) => {
+  if (!value) {
+    callback(new Error('请输入联系方式'))
+  } else {
+    const reg = /^(?:(?:\+|00)86)?1[3-9]\d{9}$|^(?:0\d{2,3}-)?\d{7,8}$/;
+    if (!reg.test(value)) {
+      callback(new Error('请输入正确的联系方式(手机号或固话)'))
+    } else {
+      callback()
+    }
+  }
+}
+
 // 表单验证规则
 const formRules = reactive({
   warehouseName: [
     { required: true, message: '请输入仓库名称', trigger: 'blur' }
   ],
   manager: [
-    { required: true, message: '请输入负责人', trigger: 'blur' }
+    { required: true, validator: validateManager, trigger: 'blur' }
   ],
   contactPhone: [
-    { required: true, message: '请输入联系方式', trigger: 'blur' }
+    { required: true, validator: validatePhone, trigger: 'blur' }
   ]
 })
 
