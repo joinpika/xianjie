@@ -46,7 +46,7 @@
       <el-row :gutter="10">
         <el-col :span="1.5">
           <!-- <el-button type="primary" :icon="Plus" @click="handleDialog('add')">新增</el-button> -->
-          <el-button type="primary" :icon="User" @click="handleAdd">分配拣货任务</el-button>
+          <el-button type="primary" :icon="User" @click="handleAdd('mainAdd',null)">分配拣货任务</el-button>
         </el-col>
         <!-- <el-col :span="1.5">
           <el-button type="warning" plain :icon="Download" @click="handleExport"
@@ -96,6 +96,7 @@
         <el-table-column label="操作" width="180" fixed="right" align="center">
           <template #default="scope">
             <el-button size="small" type="primary" link @click="handleDetail(scope.row)">查看</el-button>
+            <el-button v-if="!scope.row.pickerName" size="small" type="primary" link @click="handleAdd('ownAdd', scope.row)">任务分配</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -113,17 +114,19 @@
 
     <el-dialog title="分配拣货任务" v-model="showDialog" width="800px" append-to-body @close="cancel">
       <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
-        <el-row :gutter="20">
-          <el-col :span="12">
+          <el-row :gutter="20">
+            <el-col :span="12" v-if="mainType === 'mainAdd'">
             <el-form-item label="选择拣货单" prop="pickNos">
-              <el-select v-model="formData.pickNos" placeholder="请选择" style="width: 100%" filterable multiple
-                collapse-tags collapse-tags-tooltip>
+              <!-- <el-select v-model="formData.pickNos" placeholder="请选择" style="width: 100%" filterable multiple
+                collapse-tags collapse-tags-tooltip> -->
+                <el-select v-model="formData.pickNos" placeholder="请选择" style="width: 100%" filterable
+              >
                 <el-option v-for="item in checkList" :key="item.value" :label="item.label"
                   :value="item.value"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="mainType === 'mainAdd' ? 12 : 24">
             <el-form-item label="分配拣货员" prop="pickerId">
               <el-select v-model="formData.pickerId" placeholder="请选择" style="width: 100%" filterable>
                 <el-option v-for="item in userList" :key="item.value" :label="item.label"
@@ -233,6 +236,7 @@ const dict = reactive({
 });
 
 // 响应式数据
+const mainType = ref("");
 const loading = ref(false);
 const submitloading = ref(false);
 const showLoading = ref(false);
@@ -250,6 +254,7 @@ const userList = ref([]);
 const showDialog = ref(false);
 const formRef = ref(null);
 const checkList = ref([])
+const ownRow = ref(null); // 用于保存当前行数据
 const cancel = () => {
   showDialog.value = false;
   if (formRef.value) {
@@ -258,7 +263,8 @@ const cancel = () => {
 };
 const formRules = {
   pickerId: [{ required: true, message: "请选择拣货员", trigger: "change" }],
-  pickNos: [{ required: true, message: "请选择拣货单", trigger: "change", type: "array" }]
+  // pickNos: [{ required: true, message: "请选择拣货单", trigger: "change", type: "array" }]
+  pickNos: [{ required: true, message: "请选择拣货单", trigger: "change" }]
 };
 
 const formData = reactive({
@@ -304,15 +310,15 @@ const submitForm = () => {
       // 获取拣货员姓名
       const selectedUser = userList.value.find(item => item.value === formData.pickerId);
       const userName = selectedUser ? selectedUser.label : '';
-
+       console.log("ownRow.value:", ownRow.value);
       // 构建提交参数
       const params = {
-        pickNos: formData.pickNos,
+        pickNos: formData.pickNos.length > 0 ? formData.pickNos : [ownRow.value],
         pickerId: formData.pickerId,
         pickerName: userName,
         remark: formData.remark,
       };
-
+      console.log("提交参数:", params);
 
       submitloading.value = true;
 
@@ -322,6 +328,7 @@ const submitForm = () => {
           ElMessage.success("保存成功");
           cancel();
           getList();
+          getCheckList(); // 刷新拣货单列表
         } else {
           ElMessage.error(res.msg || "保存失败");
         }
@@ -436,11 +443,16 @@ const getList = async () => {
 };
 
 // 打开弹窗
-const handleAdd = () => {
+const handleAdd = (type, row = null) => {
+  console.log("type:", type);
+  console.log("打开弹窗，行数据:", row);
+  mainType.value = type;
   showDialog.value = true;
   formData.pickerId = null;
   formData.pickNos = [];
   formData.remark = "";
+  ownRow.value = row ? row.pickNo : null; // 保存当前行数据
+  console.log("ownRow.value:", ownRow.value);
   // if (rawDialogRef.value) {
   //   rawDialogRef.value.openDialog(type, row);
   // }

@@ -29,6 +29,10 @@
 
       <el-table-column label="单位" align="center" prop="unit" />
       <el-table-column label="规格" align="center" prop="specification" />
+      <el-table-column label="源仓库" align="center" prop="sourceWarehouseName" />
+        <el-table-column label="源库位" align="center" prop="sourceLocationName" />
+        <el-table-column label="目标仓库" align="center" prop="targetWarehouseName" />
+        <el-table-column label="目标库位" align="center" prop="targetLocationName" />
       <el-table-column label="调拨数量" align="center" prop="transferQuantity" />
       <!-- <el-table-column label="待入库数量" width="120" align="center" prop="waitInboundQuantity" />
         <el-table-column label="已入库数量" width="120"  align="center" prop="inStockQuantity" />

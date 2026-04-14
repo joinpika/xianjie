@@ -50,10 +50,10 @@
         :header-cell-style="{ backgroundColor: 'var(--el-fill-color-light)' }">
         <el-table-column label="序号" align="center" type="index" width="50" />
         <el-table-column label="调拨单号" align="center" prop="transferOrderNo" min-width="140" />
-        <el-table-column label="源仓库" align="center" prop="sourceWarehouseName" />
+        <!-- <el-table-column label="源仓库" align="center" prop="sourceWarehouseName" />
         <el-table-column label="源库位" align="center" prop="sourceLocationName" />
         <el-table-column label="目标仓库" align="center" prop="targetWarehouseName" />
-        <el-table-column label="目标库位" align="center" prop="targetLocationName" />
+        <el-table-column label="目标库位" align="center" prop="targetLocationName" /> -->
         <el-table-column label="调拨数量" align="center" prop="transferQuantity" />
         <el-table-column label="状态" align="center" prop="status">
           <template #default="scope">
