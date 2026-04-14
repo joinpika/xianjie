@@ -48,7 +48,8 @@
     "vue-json-excel3": "^1.0.30",
     "vue-router": "4.6.4",
     "vue3-treeselect": "^0.1.10",
-    "vuedraggable": "4.1.0"
+    "vuedraggable": "4.1.0",
+    "xlsx": "^0.20.3"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "4.5.2",
