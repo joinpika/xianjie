@@ -95,6 +95,28 @@ export function validEmail(email) {
 }
 
 /**
+ * 校验手机号（中国大陆 11 位）
+ * @param {string} phone
+ * @returns {Boolean}
+ */
+export function validPhone(phone) {
+  const reg = /^1[3-9]\d{9}$/
+  return reg.test(phone)
+}
+
+/**
+ * 校验联系电话（手机号或固话）
+ * 固话示例：010-12345678 / 0571-1234567 / 12345678
+ * @param {string} phone
+ * @returns {Boolean}
+ */
+export function validContactPhone(phone) {
+  const mobileReg = /^1[3-9]\d{9}$/
+  const telReg = /^(?:0\d{2,3}-?)?\d{7,8}$/
+  return mobileReg.test(phone) || telReg.test(phone)
+}
+
+/**
  * @param {string} str
  * @returns {Boolean}
  */
