@@ -1,21 +1,15 @@
 import { ref, onMounted } from 'vue'
 import { productionList } from '@/api/busProduction/productionLine'
 import { listPost } from "@/api/material/raw";
+import { listSysOptions } from '@/api/statistics/sysUnit'
+
 
 export function useMaterial() {
-  const unitList = ref([
-    { value: "件", label: "件" },
-    { value: "套", label: "套" },
-    { value: "个", label: "个" },
-    { value: "台", label: "台" },
-    { value: "千克", label: "千克" },
-    { value: "吨", label: "吨" },
-    { value: "米", label: "米" },
-    { value: "平方米", label: "平方米" },
-    { value: "立方米", label: "立方米" },
-  ])
+  
+
 
   // 使用产线
+    const unitList = ref([])
   const lineList = ref([])
   // 厂商
   const factoryList = ref([])
@@ -32,6 +26,19 @@ export function useMaterial() {
     });
   }
 
+  const unitOptions = () => {
+    listSysOptions().then((res) => {
+      console.log(res, "计量单位")
+      if (res.code === 200) {
+        unitList.value = res.data.map((item) => ({
+          label: item.unitName,
+          value: item.unitId,
+        }));
+      }
+    });
+  }
+
+
   const factoryOptions = () => {
     listPost().then((res) => {
       if (res.code === 200) {
@@ -44,6 +51,7 @@ export function useMaterial() {
   }
 
   onMounted(() => {
+    unitOptions();
     lineOptions();
     factoryOptions();
   })
@@ -52,6 +60,7 @@ export function useMaterial() {
     unitList,
     lineList,
     factoryList,
+    unitOptions,
     lineOptions,
     factoryOptions
   }

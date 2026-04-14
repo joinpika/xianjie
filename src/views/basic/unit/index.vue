@@ -2,7 +2,10 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryFormRef" :inline="true" v-show="showSearch" label-width="120px">
       <el-form-item label="计量单位编码" prop="unitCode">
-        <el-input v-model="queryParams.unitCode" placeholder="请输入计量单位编码" clearable @keyup.enter="handleQuery" />
+      <el-select v-model="queryParams.unitCode" placeholder="请选择计量单位编码" clearable>
+        <el-option v-for="item in unitList" :key="item.value" :label="item.label" :value="item.value" />
+      </el-select>
+      <!-- <el-input v-model="queryParams.unitCode" placeholder="请输入计量单位编码" clearable @keyup.enter="handleQuery" /> -->
       </el-form-item>
       <el-form-item label="计量单位名称" prop="unitName">
         <el-input v-model="queryParams.unitName" placeholder="请输入计量单位名称" clearable @keyup.enter="handleQuery" />
@@ -130,7 +133,7 @@ const postList = ref([])
 const title = ref('')
 const open = ref(false)
 const selectedRow = ref([])
-
+const unitList = ref([])
 // 查询参数
 const queryParams = reactive({
   pageNum: 1,
@@ -171,6 +174,7 @@ const getList = async () => {
   try {
     const response = await listSysUnit(queryParams)
     postList.value = response.rows
+    unitList.value = response.rows.map(item => ({ label: item.unitCode, value: item.unitCode }))
     total.value = response.total
   } catch (error) {
     console.error('获取列表失败:', error)

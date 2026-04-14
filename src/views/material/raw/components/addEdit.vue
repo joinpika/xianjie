@@ -53,6 +53,8 @@
                 style="width: 100%"
                 placeholder="请选择单位"
                 :disabled="disabledFlag"
+                filterable
+                clearable
               >
                 <el-option
                   v-for="item in unitList"

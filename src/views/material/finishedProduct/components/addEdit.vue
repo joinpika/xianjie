@@ -402,6 +402,7 @@ import {
   updatePost,
   detailList,
 } from "@/api/material/finishedProduct";
+import { listSysOptions } from '@/api/statistics/sysUnit'
 
 const emit = defineEmits(["getList"]);
 
@@ -454,15 +455,15 @@ const formData = reactive({
 });
 const factoryList = ref([]);
 const unitList = ref([
-  { value: "件", label: "件" },
-  { value: "套", label: "套" },
-  { value: "个", label: "个" },
-  { value: "台", label: "台" },
-  { value: "千克", label: "千克" },
-  { value: "吨", label: "吨" },
-  { value: "米", label: "米" },
-  { value: "平方米", label: "平方米" },
-  { value: "立方米", label: "立方米" },
+  // { value: "件", label: "件" },
+  // { value: "套", label: "套" },
+  // { value: "个", label: "个" },
+  // { value: "台", label: "台" },
+  // { value: "千克", label: "千克" },
+  // { value: "吨", label: "吨" },
+  // { value: "米", label: "米" },
+  // { value: "平方米", label: "平方米" },
+  // { value: "立方米", label: "立方米" },
 ]);
 const formRules = reactive({
   materialCode: [{ required: true, message: "请输入编码", trigger: "blur" }],
@@ -581,6 +582,17 @@ const typeData = [
 ];
 const formRef = ref(null);
 
+const unitOptions = () => {
+    listSysOptions().then((res) => {
+      console.log(res, "计量单位")
+      if (res.code === 200) {
+        unitList.value = res.data.map((item) => ({
+          label: item.unitName,
+          value: item.unitId,
+        }));
+      }
+    });
+  }
 // 方法定义
 const openDialog = (type, row = null, typeParam) => {
   showDialog.value = true;
@@ -698,6 +710,7 @@ defineExpose({
 
 // 组件挂载时获取厂商选项
 factoryOptions();
+unitOptions();
 </script>
 <style scoped>
 .add-title {

@@ -9,6 +9,15 @@ export function listSysUnit(query) {
   })
 }
 
+// 查询单位管理列表
+export function listSysOptions(query) {
+  return request({
+    url: '/wms/sysUnit/selectOptions',
+    method: 'get',
+    params: query
+  })
+}
+
 // 查询单位管理详细
 export function getSysUnit(unitId) {
   return request({
