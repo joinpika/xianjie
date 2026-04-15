@@ -3,12 +3,12 @@
     <!-- 搜索区域 -->
     <el-form :model="queryParams" ref="queryFormRef" :inline="true" v-show="showSearch" label-width="80px">
       <el-form-item label="物料名称" prop="materialName">
-        <el-select v-model="queryParams.unitCode" placeholder="请选择物料名称" clearable>
+        <el-select v-model="queryParams.materialName" placeholder="请选择物料名称" clearable filterable>
         <el-option v-for="item in itemList" :key="item.value" :label="item.label" :value="item.value" />
       </el-select>
       </el-form-item>
       <el-form-item label="仓库" prop="warehouseName">
-        <el-select v-model="queryParams.warehouseName" placeholder="请选择仓库" clearable>
+        <el-select v-model="queryParams.warehouseName" placeholder="请选择仓库" clearable filterable>
           <el-option v-for="item in wareList" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
       </el-form-item>
@@ -33,16 +33,21 @@
     </el-row>
 
     <!-- 数据表格 -->
-    <el-table ref="ownTableRef" v-loading="loading" :data="list" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="序号" align="center" prop="id" width="60" />
+    <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
+       <el-table-column type="selection" width="50" align="center" />
+        <el-table-column label="序号" type="index" width="50" align="center" />
+       <el-table-column label="仓库" align="center" prop="warehouseName" show-overflow-tooltip />
       <el-table-column label="物料编号" align="center" prop="materialCode" show-overflow-tooltip />
       <el-table-column label="物料名称" align="center" prop="materialName" show-overflow-tooltip />
       <el-table-column label="规格型号" align="center" prop="specModel" show-overflow-tooltip />
       <el-table-column label="计量单位" align="center" prop="unit" show-overflow-tooltip />
       <el-table-column label="安全库存" align="center" prop="safetyStock" />
-      <el-table-column label="仓库" align="center" prop="warehouseName" show-overflow-tooltip />
-      
+      <el-table-column label="创建者" align="center" prop="createBy" />
+      <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+        <template #default="scope">
+          <span>{{ scope.row.createTime }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="150">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)">修改</el-button>
@@ -60,7 +65,7 @@
     />
 
     <!-- 添加或修改对话框 -->
-    <el-dialog :title="title" v-model="open" width="900px" append-to-body @close="cancel">
+    <el-dialog :title="title" v-model="open" width="850px" append-to-body @close="cancel">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
        
         
@@ -70,6 +75,7 @@
              <el-form-item label="仓库" prop="warehouseId" >
               <el-tree-select
                 v-model="form.warehouseId"
+                :disabled="disabledFlag"
                 :data="warehouseOptions"
                 :props="{
                   label: 'warehouseName',
@@ -79,6 +85,7 @@
                 placeholder="请选择仓库"
                 style="width: 100%"
                 :filterable="true"
+                :clearable="true"
                 :default-expand-all="true"
                 node-key="id"
                 value-key="id"
@@ -88,20 +95,21 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="物料名称" prop="materialName">
+            <el-form-item label="物料名称" prop="materialCode">
               <el-select
-                v-model="form.materialName"
+                v-model="form.materialCode"
                 placeholder="请选择物料名称"
                 filterable
                 clearable
                 style="width: 100%"
                 :disabled="disabledFlag"
+                @change="getSelectByCode"
               >
                 <el-option
                   v-for="(item, index) in productNameOptions"
                   :key="index"
                   :label="item.itemName"
-                  :value="item.itemName"
+                  :value="item.itemCode"
                 />
               </el-select>
             </el-form-item>
@@ -112,12 +120,13 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="规格型号" prop="specModel">
-              <el-input v-model="form.specModel" placeholder="请输入规格型号" />
+              <el-input v-model="form.specModel" placeholder="请输入规格型号" disabled/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="单位" prop="unit">
-                           <el-select
+              <el-input v-model="form.unit" placeholder="请输入单位" disabled/>
+                           <!-- <el-select
                              v-model="form.unit"
                              style="width: 100%"
                              placeholder="请选择单位"
@@ -129,14 +138,14 @@
                                :label="item.label"
                                :value="item.value"
                              />
-                           </el-select>
+                           </el-select> -->
                          </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="安全库存" prop="safetyStock">
-              <el-input-number v-model="form.safetyStock" :min="0" controls-position="right" style="width: 100%" placeholder="请输入安全库存" />
+              <el-input-number v-model="form.safetyStock" :min="1" controls-position="right" style="width: 100%" placeholder="请输入安全库存" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -163,8 +172,10 @@ import {
   delWmsMaterialWhSafety
 } from "@/api/statistics/wmsMaterialWhSafety"
 import { listBusWarehouseTreeFa } from '@/api/statistics/BusWarehouse'
-import { getMaterialSelect } from "@/api/statistics/busInventory";
+import { getMaterialWarningSelect } from "@/api/statistics/busInventory";
 import { listSysOptions } from '@/api/statistics/sysUnit'
+import { listSelectByCategory } from '@/api/statistics/busFinishedProduct'
+import { getByItemCode } from "@/api/statistics/busInventory";
 // 表格和表单引用
 const ownTableRef = ref(null)
 const queryFormRef = ref(null)
@@ -176,6 +187,7 @@ const ids = ref([])
 const single = ref(true)
 const multiple = ref(true)
 const showSearch = ref(true)
+const disabledFlag = ref(false)
 const total = ref(0)
 const list = ref([])
 const title = ref('')
@@ -199,7 +211,7 @@ const form = reactive({
   materialName: '',
   specModel: '',
   unit: '',
-  safetyStock: 0,
+  safetyStock: 1,
   warehouseId: undefined,
   warehouseCode: '',
   warehouseName: ''
@@ -211,17 +223,17 @@ const rules = reactive({
     { required: true, message: '请选择仓库', trigger: 'change' }
   ],
   materialCode: [
-    { required: true, message: '物料编号不能为空', trigger: 'blur' }
+    { required: true, message: '物料名称不能为空', trigger: 'blur' }
   ],
   materialName: [
     { required: true, message: '物料名称不能为空', trigger: 'change' }
   ],
-  specModel: [
-    { required: true, message: '规格型号不能为空', trigger: 'blur' }
-  ],
-  unit: [
-    { required: true, message: '单位不能为空', trigger: 'change' }
-  ],
+  // specModel: [
+  //   { required: true, message: '规格型号不能为空', trigger: 'blur' }
+  // ],
+  // unit: [
+  //   { required: true, message: '单位不能为空', trigger: 'change' }
+  // ],
   safetyStock: [
     { required: true, message: '请输入安全库存', trigger: 'blur' }
   ]
@@ -244,11 +256,38 @@ const unitOptions = () => {
       }
     });
   }
+
+  // 根据产品编码查询详情
+const getSelectByCode = async (value) => {
+  console.log(value, "物料详情")
+  if (!value) {
+    form.specModel = ''
+    form.unit = ''
+    return
+  }
+  console.log(888888)
+  try {
+    const res = await getByItemCode(value)
+console.log("res222",res)
+    if (res.code === 200 && res.data) {
+      // row.productNameOptions = res.data
+      // row.materialName = res.data[0].productName
+      console.log("res222333",res.data.specModel)
+      form.specModel = res.data.specModel || ''
+      form.unit = res.data.unit || ''
+    }
+  } catch (error) {
+    ElMessage.error('获取产品详情失败')
+  }
+}
+
 const handleWarehouseSelect = (data) => {
   const warehouseId = data;
   console.log("仓库id :>> ", warehouseId);
   // formData.locationId = null;
-  form.materialName = null;
+  form.materialCode = null;
+     form.specModel = ''
+    form.unit = ''
   // row.warehouseId = selectedNode.id
   productNameOptions.value = [];
   // productList.value = [];
@@ -257,7 +296,7 @@ const handleWarehouseSelect = (data) => {
   // getLocationByProduct(warehouseId);
   // 查询物料名称
   const param = { warehouseId };
-  getMaterialSelect(param).then(res => {
+  getMaterialWarningSelect(param).then(res => {
     if (res.code === 200) {
       productNameOptions.value = res.data || [];
     }
@@ -338,7 +377,13 @@ const getList = async () => {
     const response = await listWmsMaterialWhSafety(queryParams)
     list.value = response.rows || []
     itemList.value = response.rows.map(item => ({ label: item.materialName, value: item.materialName }))
+    .filter((item, index, self) => 
+    index === self.findIndex(t => t.value === item.value)
+  );
     wareList.value = response.rows.map(item => ({ label: item.warehouseName, value: item.warehouseName }))
+    .filter((item, index, self) => 
+    index === self.findIndex(t => t.value === item.value)
+  );
     total.value = response.total || 0
   } catch (error) {
     console.error('获取列表失败:', error)
@@ -361,7 +406,7 @@ const reset = () => {
   form.materialName = ''
   form.specModel = ''
   form.unit = ''
-  form.safetyStock = 0
+  form.safetyStock = 1
   form.warehouseId = undefined
   form.warehouseCode = ''
   form.warehouseName = ''
@@ -397,7 +442,8 @@ const handleSelectionChange = (selection) => {
 const handleAdd = () => {
   reset()
   open.value = true
-  title.value = '新增安全库存预警配置'
+  title.value = '新增最低库存配置'
+  disabledFlag.value = false
 }
 
 /** 修改按钮操作 */
@@ -406,9 +452,11 @@ const handleUpdate = async (row) => {
   const id = row.id || ids.value[0]
   try {
     const response = await getWmsMaterialWhSafety(id)
+    console.log("修改", response.data)
     Object.assign(form, response.data)
     open.value = true
     title.value = '修改安全库存预警配置'
+    disabledFlag.value = true
   } catch (error) {
     console.error('获取详情失败:', error)
     ElMessage.error('获取详情失败')
@@ -418,6 +466,10 @@ const handleUpdate = async (row) => {
 /** 提交按钮 */
 const submitForm = async () => {
   if (!formRef.value) return
+
+  if(form.safetyStock < 1){
+    return ElMessage.error('安全库存必须大于等于1')
+  }
 
   await formRef.value.validate(async (valid) => {
     if (valid) {
