@@ -46,7 +46,7 @@
         <el-table-column label="入库单号" align="center" prop="inboundNo" :show-overflow-tooltip="true" min-width="120px"/>
         <!-- <el-table-column label="批次号" align="center" prop="batchNo" :show-overflow-tooltip="true" /> -->
         <el-table-column label="仓库" align="center" prop="warehouseName"/>
-        <el-table-column label="库位" align="center" prop="locationName"/>
+        <!-- <el-table-column label="库位" align="center" prop="locationName"/> -->
         <el-table-column label="入库类型" align="center" prop="inboundType">
           <template #default="scope">
             <span>{{ dict.type.sys_inbound_type.find(item => item.value == scope.row.inboundType)?.label || scope.row.inboundType }}</span>

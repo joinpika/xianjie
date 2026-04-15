@@ -76,11 +76,14 @@
       <el-table-column label="已拣数量" align="center" prop="pickedQuantity" />
       <el-table-column label="拣货状态" align="center" prop="pickStatus">
         <template #default="scope">
-          <span>{{
+          <span v-if="scope.row.pickStatus == 0">待拣货</span>
+          <span v-if="scope.row.pickStatus == 1">拣货中</span>
+          <span v-if="scope.row.pickStatus == 2">已拣货</span>
+          <!-- <span>{{
             dict.type.sys_check_status.find(
               (item) => item.value == scope.row.pickStatus,
             )?.label || scope.row.pickStatus
-          }}</span>
+          }}</span> -->
         </template>
       </el-table-column>
       <!-- <el-table-column label="待入库数量" width="120" align="center" prop="waitInboundQuantity" />

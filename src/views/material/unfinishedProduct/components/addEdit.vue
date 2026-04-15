@@ -588,6 +588,7 @@ import {
   updatePost,
   detailList,
 } from "@/api/material/finishedProduct";
+import { listSysOptions } from '@/api/statistics/sysUnit'
 
 const emit = defineEmits(["success"]);
 // 响应式数据
@@ -650,15 +651,15 @@ const factoryList = ref([]);
 
 // 单位列表
 const unitList = ref([
-  { value: "件", label: "件" },
-  { value: "套", label: "套" },
-  { value: "个", label: "个" },
-  { value: "台", label: "台" },
-  { value: "千克", label: "千克" },
-  { value: "吨", label: "吨" },
-  { value: "米", label: "米" },
-  { value: "平方米", label: "平方米" },
-  { value: "立方米", label: "立方米" },
+  // { value: "件", label: "件" },
+  // { value: "套", label: "套" },
+  // { value: "个", label: "个" },
+  // { value: "台", label: "台" },
+  // { value: "千克", label: "千克" },
+  // { value: "吨", label: "吨" },
+  // { value: "米", label: "米" },
+  // { value: "平方米", label: "平方米" },
+  // { value: "立方米", label: "立方米" },
 ]);
 
 // 选项数据
@@ -768,7 +769,17 @@ const formRules = reactive({
     { required: true, message: "请输入外片精细处理", trigger: "blur" },
   ],
 });
-
+const unitOptions = () => {
+    listSysOptions().then((res) => {
+      console.log(res, "计量单位")
+      if (res.code === 200) {
+        unitList.value = res.data.map((item) => ({
+          label: item.unitName,
+          value: item.unitId,
+        }));
+      }
+    });
+  }
 // 获取厂商列表
 const factoryOptions = async () => {
   try {
@@ -934,6 +945,7 @@ const submitForm = () => {
 // 初始化
 onMounted(() => {
   factoryOptions();
+  unitOptions();
 });
 
 // 暴露方法给父组件

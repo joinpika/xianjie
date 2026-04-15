@@ -538,6 +538,15 @@ const handleWarehouseSelect = (data) => {
   locationOptions.value = [];
   if (!warehouseId) return;
   getLocationByProduct(warehouseId);
+  // 查询物料名称
+  const param = { warehouseId };
+  getMaterialSelect(param).then(res => {
+    if (res.code === 200) {
+      productNameOptions.value = res.data || [];
+    }
+  }).catch(error => {
+    ElMessage.error("获取物料列表失败");
+  });
 };
 
 // 根据仓库获取库位列表
