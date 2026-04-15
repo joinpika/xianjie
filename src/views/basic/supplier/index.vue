@@ -68,16 +68,20 @@
 
     <!-- 列表数据 -->
     <el-table v-loading="loading" :data="supplierList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="创建日期" align="center" prop="createTime" width="120">
+      <el-table-column type="selection" width="55" align="center" fixed="left" />
+      <el-table-column label="创建日期" align="center" prop="createTime" width="120" fixed="left">
         <template #default="scope">
           <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="供应商名称" align="center" prop="supplierName" min-width="150" show-overflow-tooltip />
+      <el-table-column label="供应商名称" align="center" prop="supplierName" min-width="150" show-overflow-tooltip fixed="left" />
+      <el-table-column label="供应商编码" align="center" prop="supplierCode" width="140" show-overflow-tooltip fixed="left" />
+      <el-table-column label="地区" align="center" prop="areaName" width="140" show-overflow-tooltip fixed="left" />
       <el-table-column label="供应商简称" align="center" prop="shortName" width="120" show-overflow-tooltip />
-      <el-table-column label="供应商编码" align="center" prop="supplierCode" width="140" show-overflow-tooltip />
       <el-table-column label="供应商类型" align="center" prop="supplierTypeName" width="120" show-overflow-tooltip />
+      <el-table-column label="采购员" align="center" prop="buyer" width="120" show-overflow-tooltip />
+      <el-table-column label="采购员电话" align="center" prop="buyerPhone" width="140" show-overflow-tooltip />
+      <el-table-column label="结算币种" align="center" prop="currencyName" width="110" show-overflow-tooltip />
       <el-table-column label="欠款金额" align="center" prop="debtAmount" width="120">
         <template #default="scope">
           <span style="color: #E6A23C; font-weight: bold;">{{ scope.row.debtAmount ? scope.row.debtAmount.toLocaleString() : '0' }}</span>
@@ -88,33 +92,29 @@
           <el-checkbox :model-value="scope.row.isAllowShip === 1 || scope.row.isAllowShip === '1'" disabled />
         </template>
       </el-table-column>
+      <el-table-column label="公司电话" align="center" prop="companyPhone" width="140" show-overflow-tooltip />
       <el-table-column label="地址" align="center" prop="address" min-width="220" show-overflow-tooltip />
-
-      <!-- 扩展信息（第二行表头） -->
-      <el-table-column label="扩展信息" align="center">
-        <el-table-column label="采购员" align="center" prop="buyer" width="120" show-overflow-tooltip />
-        <el-table-column label="采购员电话" align="center" prop="buyerPhone" width="140" show-overflow-tooltip />
-        <el-table-column label="结算币种" align="center" prop="currencyName" width="110" show-overflow-tooltip />
-        <!-- 特别要求：列表中的 法人、邮编 字段删除 -->
-        <el-table-column label="公司电话" align="center" prop="companyPhone" width="140" show-overflow-tooltip />
-      </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="220">
+      <el-table-column label="状态" align="center" prop="status" width="90">
         <template #default="scope">
-          <el-button size="mini" type="text" @click="handleView(scope.row)">查看</el-button>
-          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)">修改</el-button>
-          <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)" style="color: #F20000;">删除</el-button>
-          <el-dropdown>
-            <span class="el-dropdown-link" style="cursor: pointer; color: var(--el-color-primary); margin-left: 6px;">
-              更多
-            </span>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item @click="handleToggleStatus(scope.row)">
-                  {{ scope.row.status === '0' ? '停用' : '启用' }}
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
+          <el-switch
+            v-model="scope.row.status"
+            active-value="0"
+            inactive-value="1"
+            @change="handleStatusChange(scope.row)"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="180" fixed="right">
+        <template #default="scope">
+          <el-tooltip content="查看" placement="top">
+            <el-button link type="primary" @click="handleView(scope.row)">查看</el-button>
+          </el-tooltip>
+          <el-tooltip content="修改" placement="top">
+            <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"></el-button>
+          </el-tooltip>
+          <el-tooltip content="删除" placement="top">
+            <el-button link type="danger" icon="Delete" @click="handleDelete(scope.row)"></el-button>
+          </el-tooltip>
         </template>
       </el-table-column>
     </el-table>
@@ -354,7 +354,7 @@ const queryParams = reactive({
   pageSize: 10,
   supplierName: '',
   supplierTypeId: '',
-  areaId: '',
+  areaId: undefined,
   currencyId: '',
   status: ''
 })
@@ -475,6 +475,27 @@ const getOptions = async () => {
   }
 }
 
+const normalizeAreaTreeNodes = (nodes = []) => {
+  return nodes.map((node) => {
+    const children = node.children ? normalizeAreaTreeNodes(node.children) : []
+    return {
+      ...node,
+      id: node.id ?? node.areaId ?? node.value,
+      areaName: node.areaName ?? node.label ?? '',
+      children
+    }
+  })
+}
+
+const collectAreaIds = (node, result = []) => {
+  const currentId = node?.id ?? node?.areaId ?? node?.value
+  if (currentId !== undefined && currentId !== null && currentId !== '') {
+    result.push(currentId)
+  }
+  ;(node?.children || []).forEach((child) => collectAreaIds(child, result))
+  return result
+}
+
 /** 通过条件过滤节点 */
 const filterNode = (value, data) => {
   if (!value) return true
@@ -483,7 +504,12 @@ const filterNode = (value, data) => {
 
 /** 节点单击事件：切换区域后刷新列表 */
 const handleNodeClick = (data) => {
-  queryParams.areaId = data.id
+  const areaIds = collectAreaIds(data)
+  queryParams.areaId = undefined
+  queryParams.params = {
+    ...(queryParams.params || {}),
+    areaIds: areaIds.join(',')
+  }
   handleQuery()
 }
 
@@ -491,7 +517,7 @@ const handleNodeClick = (data) => {
 const getAreaTree = async () => {
   try {
     const response = await areaTreeselect()
-    areaTreeOptions.value = response.data || []
+    areaTreeOptions.value = normalizeAreaTreeNodes(response.data || [])
   } catch (error) {
     console.error(error)
   }
@@ -508,7 +534,8 @@ const handleQuery = () => {
 
 const resetQuery = () => {
   queryFormRef.value?.resetFields()
-  queryParams.areaId = ''
+  queryParams.areaId = undefined
+  queryParams.params = {}
   areaTreeName.value = ''
   areaTreeRef.value?.setCurrentKey(null)
   handleQuery()
@@ -607,15 +634,6 @@ const submitContactDialog = () => {
 
 const removeContact = (index) => {
   form.contactList.splice(index, 1)
-}
-
-const handleToggleStatus = async (row) => {
-  const submit = { ...row, status: row.status === '0' ? '1' : '0' }
-  try {
-    await updateSupplier(submit)
-    ElMessage.success(submit.status === '0' ? '启用成功' : '停用成功')
-    getList()
-  } catch (e) {}
 }
 
 const submitForm = async () => {
