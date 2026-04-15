@@ -139,6 +139,15 @@ export function getMaterialSelect(query) {
   });
 }
 
+//查询物料预警信息
+export function getMaterialWarningSelect(query) {
+  return request({
+    url: "/wms/material/selectByWarehouseId",
+    method: "get",
+    params: query,
+  });
+}
+
 //查询物料信息2
 export function getByItemCode(itemCode) {
   return request({
