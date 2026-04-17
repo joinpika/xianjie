@@ -66,7 +66,7 @@
                     </template>
                   </el-table-column>
                 </el-table>
-                <pagination :total="total" :page.sync="searchForm.pageNum" :limit.sync="searchForm.pageSize"
+                <pagination v-model:page="searchForm.pageNum" v-model:limit="searchForm.pageSize" :total="total"
                   @pagination="getList" />
               </div>
             </el-col>

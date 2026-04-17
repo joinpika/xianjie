@@ -49,7 +49,7 @@
           </el-row>
           <el-row :gutter="10">
             <el-col :xs="24" :sm="12">
-              <el-form-item label="产商" prop="factoryId">
+              <el-form-item label="厂商" prop="factoryId">
                 <el-select v-model="formData.factoryId" style="width: 100%" placeholder="请选择厂商"
                   :disabled="disabledFlag">
                   <el-option v-for="item in factoryList" :key="item.value" :label="item.label" :value="item.value" />
@@ -422,7 +422,7 @@ const formData = reactive({
   productSpec: "",
   specArea: "", // 规格面积
   quantityPerSet: "", // 每车套片数
-  factoryId: "", // 产商id
+  factoryId: "", // 厂商id
   purchaseQuantity: "", // 采购数量
   safetyStock: "", // 最低库存
   purchasePrice: "", // 采购单价
@@ -474,7 +474,7 @@ const formRules = reactive({
   quantityPerSet: [
     { required: true, message: "请输入每车套片数", trigger: "blur" },
   ],
-  factoryId: [{ required: true, message: "请选择产商", trigger: "change" }],
+  factoryId: [{ required: true, message: "请选择厂商", trigger: "change" }],
   purchaseQuantity: [
     { required: true, message: "请输入采购数量", trigger: "blur" },
     {
@@ -572,7 +572,7 @@ const specificationsOptions = ref([
 
 const venterDrawer = reactive({
   visible: false,
-  title: "请选择产商",
+  title: "请选择厂商",
 });
 const typeData = [
   { id: 1, catalogName: "边窗" },
@@ -588,7 +588,7 @@ const unitOptions = () => {
       if (res.code === 200) {
         unitList.value = res.data.map((item) => ({
           label: item.unitName,
-          value: item.unitId,
+          value: item.unitName,
         }));
       }
     });

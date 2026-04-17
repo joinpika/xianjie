@@ -106,14 +106,14 @@
         <el-table-column prop="warehouseName" label="仓库" align="center" />
         <!-- <el-table-column prop="warehouseCode" label="仓库编号" align="center" min-width="145px"/> -->
         <el-table-column prop="locationName" label="库位" align="center" />
-        <el-table-column prop="warningType" label="预警类型" align="center">
-          <template #default="scope">
+        <el-table-column prop="warningType" label="预警类型" align="center" min-width="110px">
+          <!-- <template #default="scope">
             <span>{{
               dist.type.sys_danger_type.find(
                 (item) => String(item.value) === String(scope.row.warningType),
               )?.label || "--"
             }}</span>
-          </template>
+          </template> -->
         </el-table-column>
         <!-- <el-table-column prop="locationCode" label="库位编号" align="center" min-width="130px"/> -->
         <el-table-column prop="currentStock" label="当前库存" align="center" />
@@ -123,15 +123,15 @@
           align="center"
           :show-overflow-tooltip="true"
         />
-        <el-table-column prop="warningTime" label="预警时间" align="center" />
-        <el-table-column prop="status" label="状态" align="center">
-          <template #default="scope">
+        <el-table-column prop="warningTime" label="预警时间" align="center" min-width="150px"/>
+        <el-table-column prop="status" label="状态" align="center" min-width="80px">
+          <!-- <template #default="scope">
             <span>{{
               dist.type.sys_status.find(
                 (item) => String(item.value) === String(scope.row.status),
               )?.label || "--"
             }}</span>
-          </template>
+          </template> -->
         </el-table-column>
       </el-table>
       <pagination

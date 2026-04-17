@@ -93,6 +93,14 @@ const formData = reactive({
   remark: ''
 })
 
+const validateParentWarehouse = (rule, value, callback) => {
+  if (formData.id && value && Number(value) === Number(formData.id)) {
+    callback(new Error('上级仓库不能等于本仓库'))
+    return
+  }
+  callback()
+}
+
 // 负责人校验 (只能包含中英文，长度2-20)
 const validateManager = (rule, value, callback) => {
   if (!value || !value.trim()) {
@@ -126,6 +134,9 @@ const validatePhone = (rule, value, callback) => {
 
 // 表单验证规则
 const formRules = reactive({
+  parentId: [
+    { validator: validateParentWarehouse, trigger: 'change' }
+  ],
   warehouseName: [
     { required: true, message: '请输入仓库名称', trigger: 'blur' }
   ],
@@ -178,6 +189,9 @@ const openDialog = (type, row = null) => {
     title.value = '修改仓库信息'
     disabledFlag.value = false
     if (row) {
+      if (row.parentId == 0) {
+        row.parentId = null
+      }
       Object.assign(formData, { ...row })
     }
   } else if (type === 'view') {
@@ -233,6 +247,10 @@ const submitForm = () => {
 
   formRef.value.validate(async (valid) => {
     if (valid) {
+      if (formData.id && formData.parentId && Number(formData.parentId) === Number(formData.id)) {
+        ElMessage.error('上级仓库不能等于本仓库')
+        return
+      }
       loading.value = true
 
       try {

@@ -73,7 +73,7 @@
             <el-table-column prop="targetLocationId" label="目标库" align="center" min-width="150">
               <template #default="scope">
                 <el-select v-model="scope.row.targetLocationId" placeholder="请选择目标库" style="width: 100%"
-                  :disabled="disabledFlag">
+                  :disabled="disabledFlag" @change="handleTargetLocationChange(scope.row)">
                   <el-option v-for="item in locationOptionsNew" :key="item.id" :label="item.locationName"
                     :value="item.id" />
                 </el-select>
@@ -117,7 +117,7 @@
                   :precision="0" controls-position="right" :max="scope.row.transferableQuantity > 0
                       ? scope.row.transferableQuantity
                       : 0
-                    " size="small" style="width: 100%" />
+                    " size="small" style="width: 100%"/>
               </template>
             </el-table-column>
 
@@ -279,6 +279,41 @@ const locationOptionsOld = ref([]);
 const locationOptionsNew = ref([]);
 const productList = ref([]);
 
+const validateTransferItem = (item, index) => {
+  const rowNo = index + 1;
+
+  if (!item.sourceLocationId) {
+    return `第${rowNo}行请选择原库位`;
+  }
+
+  if (!item.targetLocationId) {
+    return `第${rowNo}行请选择目标库位`;
+  }
+
+  if (
+    formData.sourceWarehouseId &&
+    formData.targetWarehouseId &&
+    Number(formData.sourceWarehouseId) === Number(formData.targetWarehouseId) &&
+    Number(item.sourceLocationId) === Number(item.targetLocationId)
+  ) {
+    return `第${rowNo}行原仓库和目标仓相同时，原库位和目标库位不能相同`;
+  }
+
+  if (!item.materialCode) {
+    return `第${rowNo}行请选择物料编码`;
+  }
+
+  if (!item.transferQuantity || Number(item.transferQuantity) <= 0) {
+    return `第${rowNo}行调拨数量必须大于0`;
+  }
+
+  if (Number(item.transferQuantity) > Number(item.transferableQuantity || 0)) {
+    return `第${rowNo}行调拨数量不能大于可调拨数量`;
+  }
+
+  return "";
+};
+
 const isMaterialCodeDisabled = (materialCode, currentRow) => {
   if (!materialCode) return false;
   return productList.value.some(
@@ -318,6 +353,39 @@ const handleWarehouseSelectNew = async (node) => {
   locationOptionsNew.value = locations || [];
 };
 // 根据仓库获取库位列表
+const handleTargetLocationChange = (row) => {
+  if (!row) return;
+  if (
+    formData.sourceWarehouseId &&
+    formData.targetWarehouseId &&
+    Number(formData.sourceWarehouseId) === Number(formData.targetWarehouseId) &&
+    row.sourceLocationId &&
+    row.targetLocationId &&
+    Number(row.sourceLocationId) === Number(row.targetLocationId)
+  ) {
+    ElMessage.warning("原仓库和目标仓库相同时，原库位和目标库位不能相同");
+    row.targetLocationId = null;
+  }
+};
+
+// const handleTransferQuantityChange = (value, row) => {
+//   if (!row) return;
+
+//   const max = Number(row.transferableQuantity || 0);
+//   const current = Number(value || 0);
+
+//   if (current <= 0) {
+//     ElMessage.warning("调拨数量必须大于0");
+//     row.transferQuantity = max > 0 ? 1 : 0;
+//     return;
+//   }
+
+//   if (current > max) {
+//     ElMessage.warning("调拨数量不能大于可调拨数量");
+//     row.transferQuantity = max;
+//   }
+// };
+
 const getLocationByProduct = async (id) => {
   if (!id) return;
 
@@ -632,19 +700,29 @@ const submitForm = () => {
         return ElMessage.warning("请至少新增一项调拨明细");
       }
 
-      for (let item of productList.value) {
-        // if (!item.materialCode || !item.totalQuantity || !item.materialType) {
-        //   return ElMessage.warning("请完善调拨信息");
-        // }
-        if (item.totalQuantity <= 0) {
-          // if (item.quantity <= 0) {
-          return ElMessage.warning("调拨数量必须大于0");
+      for (let i = 0; i < productList.value.length; i++) {
+        const item = productList.value[i];
+        const errorMsg = validateTransferItem(item, i);
+        if (errorMsg) {
+          return ElMessage.warning(errorMsg);
         }
-        if (item.totalQuantity > item.quantity) {
-          // if (item.quantity <= 0) {
-          return ElMessage.warning("调拨数量不能大于可调拨数量");
-        }
+        item.totalQuantity = item.transferQuantity;
+        item.quantity = item.transferableQuantity;
       }
+
+      // for (let item of productList.value) {
+      //   // if (!item.materialCode || !item.totalQuantity || !item.materialType) {
+      //   //   return ElMessage.warning("请完善调拨信息");
+      //   // }
+      //   if (item.totalQuantity <= 0) {
+      //     // if (item.quantity <= 0) {
+      //     return ElMessage.warning("调拨数量必须大于0");
+      //   }
+      //   if (item.totalQuantity > item.quantity) {
+      //     // if (item.quantity <= 0) {
+      //     return ElMessage.warning("调拨数量不能大于可调拨数量");
+      //   }
+      // }
 
       // 构建提交参数
       const params = {
