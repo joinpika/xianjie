@@ -32,7 +32,7 @@ export function useMaterial() {
       if (res.code === 200) {
         unitList.value = res.data.map((item) => ({
           label: item.unitName,
-          value: item.unitId,
+          value: item.unitName,
         }));
       }
     });

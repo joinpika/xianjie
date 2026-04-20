@@ -23,8 +23,8 @@
               :value="dict.value"></el-option>
           </el-select>
         </el-form-item> -->
-        <el-form-item label="仓库" prop="warehouseCode">
-          <el-select v-model="searchForm.warehouseCode" placeholder="请选择仓库" style="width: 200px" filterable>
+        <el-form-item label="仓库" prop="warehouseName">
+          <el-select v-model="searchForm.warehouseName" placeholder="请选择仓库" style="width: 200px" filterable>
             <!-- <el-option v-for="dict in dict.type.sys_inbound_type" :key="dict.value" :label="dict.label"
               :value="dict.value"></el-option> -->
             <el-option v-for="item in wareList" :key="item.value" :label="item.label" :value="item.value"></el-option>
@@ -96,7 +96,7 @@
         <el-table-column label="操作" width="180" fixed="right" align="center">
           <template #default="scope">
             <el-button size="small" type="primary" link @click="handleDetail(scope.row)">查看</el-button>
-            <el-button v-if="!scope.row.pickerName" size="small" type="primary" link @click="handleAdd('ownAdd', scope.row)">任务分配</el-button>
+            <el-button v-if="scope.row.pickStatus === 0 && !scope.row.pickerId" size="small" type="primary" link @click="handleAdd('ownAdd', scope.row)">任务分配</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -276,7 +276,7 @@ const formData = reactive({
 const searchForm = reactive({
   pickNo: "",
   pickStatus: "",
-  warehouseCode: "",
+  warehouseName: "",
   startTime: "",
   completeTime: "",
   pageSize: 10,
@@ -313,7 +313,7 @@ const submitForm = () => {
        console.log("ownRow.value:", ownRow.value);
       // 构建提交参数
       const params = {
-        pickNos: formData.pickNos.length > 0 ? formData.pickNos : [ownRow.value],
+        pickNos: formData.pickNos.length > 0 ? [formData.pickNos] : [ownRow.value],
         pickerId: formData.pickerId,
         pickerName: userName,
         remark: formData.remark,
@@ -348,7 +348,7 @@ const handleReset = () => {
   searchForm.completeTime = "";
   searchForm.pickNo = "";
   searchForm.pickStatus = "";
-  searchForm.warehouseCode = "";
+  searchForm.warehouseName = "";
   searchForm.pageNum = 1;
 
   // 重置表单
@@ -391,7 +391,11 @@ const getUserLists = () => {
 
 //获取拣货单
 const getCheckList = () => {
-  getPickList().then(res => {
+  const param = {
+    pickStatus:0,
+    pickerId: null,
+  }
+  getPickList(param).then(res => {
     if (res.code === 200) {
       checkList.value = res.data.map((item) => ({
         label: item.pickNo,
@@ -425,8 +429,8 @@ const getList = async () => {
       }));
       wareList.value = res.rows.map((item) => ({
         label: item.warehouseName,
-        value: item.warehouseCode,
-      }));
+        value: item.warehouseName,
+      })).filter((item,index,self)=>index === self.findIndex(i=>i.value === item.value)); // 去重
       total.value = res.total || 0;
     } else {
       tableData.value = [];

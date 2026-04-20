@@ -53,7 +53,7 @@
           <template #default="scope">
             <span v-if="scope.row.inboundType === '1'" effect="plain">采购入库</span>
             <span v-else-if="scope.row.inboundType === '2'" effect="plain">生产入库</span>
-            <span v-else-if="scope.row.inboundType === '3'" effect="plain">领料入库</span>
+            <span v-else-if="scope.row.inboundType === '3'" effect="plain">退料入库</span>
             <span v-else-if="scope.row.inboundType === '4'" effect="plain">退货入库</span>
           </template>
           <!-- <template #default="scope">

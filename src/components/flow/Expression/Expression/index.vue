@@ -36,8 +36,8 @@
       :total="total"
       :page-sizes="[5,10]"
       layout="prev, pager, next"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
       @pagination="getList"
     />
   </div>

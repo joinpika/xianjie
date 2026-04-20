@@ -377,8 +377,8 @@ const submitFileForm = () => {
 const handleExport = async () => {
   const params = {
     ...searchForm,
-    beginOutboundDate: inboundDate.value[0],
-    endOutboundDate: inboundDate.value[1],
+    beginOutboundDate: dateRange.value[0],
+    endOutboundDate: dateRange.value[1],
   };
   try {
     const res = await exportBusOutbound(params);
